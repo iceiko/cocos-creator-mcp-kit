@@ -19,7 +19,6 @@ const { HeadlessLink } = require("../lib/headless-link");
 const { createCreatorProbe, commandLineOpensProject } = require("../lib/creator-process");
 
 const FAKE_HOST = path.join(__dirname, "fake-headless-host.js");
-const FIXTURE = path.join(__dirname, "fixtures", "headless-project");
 
 const tempDir = (prefix) => fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
 
@@ -377,7 +376,7 @@ const skipEngine = ENGINE_ROOT ? false : "no Cocos Creator 3.8.8 engine on this 
 
 function copyFixture() {
     const dir = tempDir("cocos-mcp-headless-");
-    fs.cpSync(FIXTURE, dir, { recursive: true });
+    require("../../../scripts/verify").copySample(dir);
     return dir;
 }
 

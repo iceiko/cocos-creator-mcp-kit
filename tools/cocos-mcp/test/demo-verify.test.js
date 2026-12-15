@@ -7,7 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const script = path.resolve(__dirname, "../../../scripts/verify.js");
-const { fixture, verify } = require(script);
+const { fixture, verify, copySample } = require(script);
 const uuid = "45f260d3-efae-4e87-ae1e-dc6cbfc441c9";
 
 function demoCopy(t) {
@@ -19,7 +19,7 @@ function demoCopy(t) {
         assert.equal(path.dirname(actual), tmp);
         fs.rmSync(project, { recursive: true, maxRetries: 3 });
     });
-    fs.cpSync(fixture, project, { recursive: true });
+    copySample(project);
     const asset = (name) => path.join(project, "assets", name);
     const patch = (name, change) => {
         const json = JSON.parse(fs.readFileSync(asset(name)));

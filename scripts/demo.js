@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
-const { fixture, verify } = require("./verify");
+const { fixture, verify, copySample } = require("./verify");
 const { connect } = require("./mcp-client");
 const { resolveEngineRoot } = require("../tools/cocos-mcp/headless/engine");
 
@@ -54,8 +54,7 @@ async function main() {
         throw error;
     }
     const project = fs.mkdtempSync(path.join(os.tmpdir(), "prefab-proof-"));
-    fs.copyFileSync(path.join(fixture, "package.json"), path.join(project, "package.json"));
-    fs.cpSync(path.join(fixture, "assets"), path.join(project, "assets"), { recursive: true });
+    copySample(project);
     console.log(project);
     let client = await connect(project, engine.root);
     try {

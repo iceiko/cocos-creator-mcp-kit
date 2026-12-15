@@ -110,7 +110,19 @@ function verify(projectDir, stage) {
     return { files: originals.size, changed, uuid };
 }
 
-module.exports = { verify, fixture };
+// Copy only the reference files. Avoid recursive cp across drives on Node 22 for Windows.
+function copySample(project) {
+    const assets = path.join(project, "assets");
+    fs.mkdirSync(assets);
+    fs.copyFileSync(path.join(fixture, "package.json"), path.join(project, "package.json"), fs.constants.COPYFILE_EXCL);
+    for (const [relative, file] of manifest(fixture)) {
+        const dest = path.join(assets, relative);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.copyFileSync(file, dest, fs.constants.COPYFILE_EXCL);
+    }
+}
+
+module.exports = { verify, fixture, copySample };
 
 if (require.main === module) {
     try {
