@@ -45,6 +45,45 @@ function file(webkitRelativePath) {
     return Object.assign(data, { webkitRelativePath });
 }
 
+test("the Cloud Rail handoff gives an assistant enough saved evidence without a tool installation", () => {
+    const { elements } = explorer();
+    const prompt = elements.prompt.textContent;
+    for (const term of ["Cloud Rail", "assets/cloud-rail.png", "Board.prefab", "CloudRail.scene", "Canvas/Board", "cc.Sprite._spriteFrame"]) {
+        assert.ok(prompt.includes(term), term);
+    }
+    assert.doesNotMatch(prompt, /94a8c257|d14c13aa/);
+    assert.equal(elements.sharePaths.checked, true);
+    elements.language.onclick(new Event("click", { cancelable: true }));
+    assert.match(elements.prompt.textContent, /回归/);
+    assert.match(elements.prompt.textContent, /Canvas\/Board/);
+});
+
+test("local result paths require opt-in for each folder and remain plain data", async () => {
+    const { choose, elements } = explorer();
+    const local = (name, value) => Object.assign(new File([JSON.stringify(value)], path.basename(name)), { webkitRelativePath: name });
+    const image = "assets/header.png";
+    const uuid = "66666666-6666-4666-8666-666666666666";
+    const scene = (i) => local(`assets/team-${i}.scene`, [
+        { __type__: "cc.SceneAsset" },
+        { __type__: "cc.Sprite", _spriteFrame: { __uuid__: uuid } },
+    ]);
+    const inputs = [local(`${image}.meta`, { uuid }), ...Array.from({ length: 12 }, (_, i) => scene(i))];
+    await choose(...inputs);
+    assert.equal(elements.sharePaths.checked, false);
+    assert.match(elements.prompt.textContent, /assets\/header.png/);
+    assert.doesNotMatch(elements.prompt.textContent, /team-/);
+    elements.sharePaths.checked = true;
+    elements.sharePaths.onchange();
+    assert.match(elements.prompt.textContent, /team-/);
+    assert.match(elements.prompt.textContent, /12/);
+    assert.match(elements.prompt.textContent, /partial/i);
+    assert.ok(elements.prompt.textContent.match(/team-/g).length <= 5);
+    assert.doesNotMatch(elements.prompt.textContent, /66666666/);
+    await choose(...inputs);
+    assert.equal(elements.sharePaths.checked, false);
+    assert.doesNotMatch(elements.prompt.textContent, /team-/);
+});
+
 test("an empty change clears the previous result and prompt", async () => {
     const { choose, elements } = explorer();
     assert.ok(elements.prompt.textContent);

@@ -41,46 +41,48 @@ const tasks = {
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
 const clientNames = { codex: 'Codex', claude: 'Claude Code', cursor: 'Cursor' };
 const release = byId('zip').href;
-const archiveSha256 = 'f1e5b54f0a252f1273ca4655361de5284bed443c8aa5b5fcc0ad2caf45034673';
+const archiveSha256 = '';
 
 function setupPrompt() {
     const name = clientNames[client];
     const file = clients[client];
-    const config = `node tools/cocos-mcp/cli.js config --client ${client} --project "<project>" --engine "<engine>"`;
+    const doctor = 'node tools/cocos-mcp/cli.js doctor --project "<project>" --local';
+    const config = `node tools/cocos-mcp/cli.js config --client ${client} --project "<project>"`;
     const download = `${release}\n${release}.sha256` + (archiveSha256 ? `\nSHA-256 ${archiveSha256}` : '');
     if (lang === 'zh') {
-        return `帮我把 Cocos Creator MCP Kit v0.3.2 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8、Node.js 22+ 和本机引擎路径。有多个工程或引擎时先让我选。\n` +
+        return `帮我把 Cocos Creator MCP Kit v0.3.3 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8 和 Node.js 22+。有多个工程时先让我选。\n` +
             `下载下面的 ZIP，核对摘要。仅在一致后解压到工程外的固定新目录。\n${download}\n` +
-            `在解压目录用实际路径替换占位符。先运行 node tools/cocos-mcp/cli.js doctor --project "<project>" --engine "<engine>"，确认工程和引擎，再运行 ${config}。\n` +
-            `只允许在工程内新建 ${file}。若目标缺失，给 config 命令加 --apply。若已有配置，保留原文件，只展示 cocos 条目的合并建议，隐藏其他配置值。编辑器桥、全局设置、信任设置和项目资源由我管理。\n` +
-            `告诉我怎样重开 ${name} 并检查 cocos。连通后用 cocos_status 核对工程路径，只读查询场景中的相机节点。`;
+            `在解压目录用实际路径替换 <project>。先运行 ${doctor}，核对工程名和路径。通过后运行 ${config}。\n` +
+            `接入时只允许在工程内新建 ${file}。目标缺失时给 config 加 --apply。已有配置时保留原文件，只展示 cocos 条目的合并建议，隐藏其他配置值。编辑器桥、全局设置、信任设置和项目资源由我管理。\n` +
+            `告诉我怎样重开 ${name} 并检查 cocos。附上这段提问供我重开后使用。${strings.zh.checkPrompt}`;
     }
-    return `Connect Cocos Creator MCP Kit v0.3.2 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json, Node.js 22+ and the local engine. Ask me to choose if you find multiple projects or engines.\n` +
+    return `Connect Cocos Creator MCP Kit v0.3.3 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json and Node.js 22+. Ask me to choose if you find multiple projects.\n` +
         `Download this ZIP. Only extract it after the hash matches. Use a new permanent folder outside the project.\n${download}\n` +
-        `From the extracted folder, substitute the actual paths. Run node tools/cocos-mcp/cli.js doctor --project "<project>" --engine "<engine>" to verify the project and engine. Then run ${config}.\n` +
-        `The only permitted project change is creating ${file}. Add --apply to config if the destination is absent. If it exists, keep it intact and show only the proposed cocos entry. Leave the editor bridge, global settings, trust and game assets to me.\n` +
-        `Explain how to reopen ${name} and check cocos. Once connected, use cocos_status to confirm the project path and list the camera nodes in a scene. Read only.`;
+        `From the extracted folder, replace <project> with the actual path. Run ${doctor} and verify the project name and path. On success run ${config}.\n` +
+        `During setup, the only permitted project change is creating ${file}. Add --apply to config if the destination is absent. If it exists, keep it intact and show only the proposed cocos entry. Leave the editor bridge, global settings, trust and game assets to me.\n` +
+        `Explain how to reopen ${name} and check cocos. Give me this prompt to use after reopening. ${strings.en.checkPrompt}`;
 }
 
 const strings = {
     en: {
         language:'简体中文', start:'Connect', guides:'Workflows', first:'Connect your AI', second:'to Cocos Creator.',
         description:'Use Codex, Claude Code or Cursor to inspect a scene, trace asset references, edit animation tracks and check your game in preview.',
-        setup:'Connect your AI ↓', impact:'Trace an asset ↗', zip:'Download ZIP', source:'· Game camera', original:'Before', edited:'After UI edit',
+        setup:'Connect your AI ↓', impact:'Try a sprite lookup ↗', zip:'Download ZIP', source:'· Game camera', original:'Before', edited:'After UI edit',
         ask:'What would you ask your agent?', recorded:'Recorded results · Cloud Rail', details:'See MCP calls ↗',
-        connectTitle:'Connect your assistant', intro:'Open a trusted project copy in your coding assistant. Choose your client and paste the setup prompt into chat.',
-        agentScope:'Check the engine, verify the ZIP and create {file} if missing.',
+        connectTitle:'Connect your assistant', intro:'Open a trusted project copy. Pick your assistant and paste the setup prompt. Node.js alone lets you check the project and trace saved asset references.',
+        agentScope:'Verify the ZIP and project, then create {file} if missing.',
         showSetup:'Read the setup prompt', copySetup:'Copy setup prompt',
-        manual:'Set up from a terminal', manualHint:'Extract the ZIP. Run this command there with your own paths. Omit --apply to print the config for merging.',
+        manual:'Or use a terminal', manualHint:'Keep the extracted ZIP in a permanent folder. Run this command there with your project path. Omit --apply to preview the entry.',
         download:'Release & SHA-256', bundle:'MCPB setup',
         clientTips: {
             codex:'Codex loads {file} in trusted projects. Reopen the project and check /mcp in the CLI.',
             claude:'Reopen Claude Code and approve the project server in {file}. Check it with claude mcp get cocos.',
             cursor:'Reopen your workspace. Check that Cursor lists the cocos server from {file} in its MCP settings.',
         },
-        online:'Use the live editor', bridgeText:'Install the project bridge for open scenes, UI checks and previews. The local engine handles saved scenes and clips when Creator is closed.',
-        bridge:'Install the bridge', rules:'Project instructions', check:'Check the connection',
-        checkPrompt:'Run cocos_status with live: true and cocos_editor project_info. Report the project path, Creator version, design resolution and active scene if connected. Read only.',
+        online:'Edit and preview', bridgeText:'Install the bridge for open scenes, UI checks and previews. For a closed project, use the local engine to edit saved scenes and animation clips.',
+        bridge:'Install the bridge', engineSetup:'Set up the engine', rules:'Project instructions', check:'Ask after reopening',
+        expected:'Check the folder and creator.version in package.json. The server supports writes and keeps logs in temp/cocos-mcp/.',
+        checkPrompt:'Read only. Call cocos_status {"live":false} and verify daemon.projectDir matches the open project. Stop on a mismatch. Call cocos_editor {"op":"project_info"}. Report the path, project name, Creator version and design resolution. Mark missing values as unknown.',
         tourTitle:'Run the sample project', tourDetail:'Use your engine path. A local MCP client edits a temporary copy, restarts and checks the saved files. The sample runs without an AI account.',
         proof:'Tour results', allTasks:'11 project workflows', reference:'Tool reference', feedback:'Report an issue or suggest a task ↗',
         copy:'Copy prompt', command:'Copy command', copied:'Copied', selected:'Text selected', group:'Game camera captures', taskGroup:'Sample tasks', clientGroup:'AI client',
@@ -89,21 +91,22 @@ const strings = {
     zh: {
         language:'English', start:'接入', guides:'开发手册', first:'用 AI 编程助手', second:'开发 Cocos 项目',
         description:'用 Codex、Claude Code 或 Cursor 查场景和资源引用、改 UI 和动画、读编译报错，再预览游戏。',
-        setup:'接入编程助手 ↓', impact:'在线查资源引用 ↗', zip:'下载 ZIP', source:'· 游戏相机实拍', original:'改前', edited:'UI 改后',
+        setup:'接入编程助手 ↓', impact:'免安装试查图片引用 ↗', zip:'下载 ZIP', source:'· 游戏相机实拍', original:'改前', edited:'UI 改后',
         ask:'把开发任务交给 AI', recorded:'Cloud Rail 工程实测', details:'查看对应的 MCP 调用 ↗',
-        connectTitle:'接入编程助手', intro:'用编程助手打开可信工程的副本。选好客户端，把接入指令发给 AI。',
-        agentScope:'检查引擎，校验下载包，在缺少 {file} 时新建配置。',
+        connectTitle:'接入编程助手', intro:'用编程助手打开可信工程的副本，选好客户端，复制接入指令发给 AI。只装 Node.js 就能查工程信息和已保存的资源引用。',
+        agentScope:'校验下载包、核对工程，缺少 {file} 时创建配置。',
         showSetup:'查看接入指令全文', copySetup:'复制接入指令',
-        manual:'用终端手动接入', manualHint:'解压 ZIP，替换工程和引擎路径，在解压目录运行。去掉 --apply 可以打印配置片段供手工合并。',
+        manual:'也可以手动接入', manualHint:'把 ZIP 解压到固定位置。替换工程路径，在解压目录运行。去掉 --apply 可预览配置。',
         download:'发行说明与校验值', bundle:'导入 MCPB',
         clientTips: {
             codex:'Codex 仅在受信任工程加载 {file}。重新打开工程，在 CLI 用 /mcp 查看 cocos。',
             claude:'重开 Claude Code，批准 {file} 中的工程服务。在工程目录用 claude mcp get cocos 核对。',
             cursor:'重开工作区，在 Cursor 的 MCP 设置里检查是否已加载 {file} 中的 cocos 服务。',
         },
-        online:'连接编辑器', bridgeText:'操作当前场景、检查 UI 和启动预览时，需要在工程里安装编辑器桥。关闭 Creator 后，可用本机引擎读写已保存的场景和动画片段。',
-        bridge:'安装编辑器桥', rules:'给 AI 的工程规则', check:'检查连接',
-        checkPrompt:'先调 cocos_status，带上 live: true，再调 cocos_editor 的 project_info。只读核对工程路径、Creator 版本和设计分辨率。编辑器在线时，再告诉我当前打开的场景。',
+        online:'编辑和预览', bridgeText:'操作打开的场景、检查 UI 和启动预览时，在工程里安装编辑器桥。关闭工程后，可用本机引擎编辑已保存的场景和动画片段。',
+        bridge:'安装编辑器桥', engineSetup:'配置本机引擎', rules:'给 AI 的工程规则', check:'重开客户端后这样问',
+        expected:'对照工程目录和 package.json 核对结果。MCP 支持写入，运行日志保存在 temp/cocos-mcp/。',
+        checkPrompt:'只读。先调 cocos_status {"live":false}，核对 daemon.projectDir 与当前工程目录是否一致。路径不符就停下。一致时调 cocos_editor {"op":"project_info"}，告诉我工程路径、名称、Creator 版本和设计分辨率。缺失项标为未知。',
         tourTitle:'复跑示例工程', tourDetail:'换成本机引擎路径。自带的 MCP 客户端会在临时副本中改场景、生成动画、重启后回读文件。免配 AI 账号。',
         proof:'实测结果', allTasks:'11 个开发任务', reference:'工具清单', feedback:'反馈问题或提交开发场景 ↗',
         copy:'复制提问', command:'复制命令', copied:'已复制', selected:'文字已选中', group:'切换游戏相机实拍', taskGroup:'开发任务', clientGroup:'AI 编程助手',
@@ -124,7 +127,7 @@ const remote = location.protocol === 'https:' || location.protocol === 'http:';
 
 function docs(href) {
     const relative = href.replace(/^\.\.\//, '');
-    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.2/docs/${relative}` : docsRoot + relative;
+    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.3/docs/${relative}` : docsRoot + relative;
 }
 for (const link of document.querySelectorAll('[data-doc]')) link.href = docs(link.getAttribute('href'));
 
@@ -165,7 +168,7 @@ function displayFrame() {
 
 function displayClient() {
     const text = strings[lang];
-    byId('config').textContent = `node tools/cocos-mcp/cli.js config --client ${client} --project "D:/Games/My Project" --engine "${engine}" --apply`;
+    byId('config').textContent = `node tools/cocos-mcp/cli.js config --client ${client} --project "D:/Games/My Project" --apply`;
     byId('configNote').textContent = text.clientTips[client].replace('{file}', clients[client]);
     byId('agentTitle').textContent = lang === 'zh' ? `让 ${clientNames[client]} 帮我接入` : `Set up with ${clientNames[client]}`;
     byId('agentScope').textContent = text.agentScope.replace('{file}', clients[client]);

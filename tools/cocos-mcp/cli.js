@@ -5,11 +5,11 @@
 const path = require("node:path");
 const { parseArgs } = require("node:util");
 const { assertProjectDir } = require("./lib/paths");
-const { runtimeHash } = require("./lib/runtime-hash");
 const { help, version, selectProject, doctor, config, applyConfig, installBridge } = require("./lib/onboarding");
 
 const options = {
     project: { type: "string" },
+    local: { type: "boolean" },
     engine: { type: "string" },
     client: { type: "string" },
     apply: { type: "boolean" },
@@ -25,8 +25,10 @@ async function main() {
     if (flags.help || command === "help") return console.log(help);
     if (flags.version) return console.log(version);
     if (positional.length > (command === "call" ? 3 : 1)) throw new Error(`Unexpected arguments for ${command}. See --help.`);
+    if (flags.local && command !== "doctor") throw new Error("Use --local only with doctor.");
     if (flags.apply && command !== "install-bridge" && command !== "config") throw new Error("Use --apply only with config or install-bridge.");
     for (const [name, value] of Object.entries(flags)) {
+        if (flags.local && name !== "local" && name !== "project") throw new Error(`Use doctor --local with --project only. Omit --${name}.`);
         if (typeof value === "string" && !value.trim()) throw new Error(`Provide a value for --${name}.`);
     }
     if (flags.engine) process.env.COCOS_MCP_ENGINE_ROOT = path.resolve(flags.engine);
@@ -39,7 +41,7 @@ async function main() {
     }
     const projectDir = selectProject(flags.project);
     if (command === "doctor" || command === "install-bridge") {
-        const report = command === "doctor" ? doctor(projectDir) : installBridge(projectDir, Boolean(flags.apply));
+        const report = command === "doctor" ? doctor(projectDir, { local: flags.local }) : installBridge(projectDir, Boolean(flags.apply));
         console.log(JSON.stringify(report, null, 2));
         process.exitCode = report.ok ? 0 : 1;
         return;
@@ -47,6 +49,7 @@ async function main() {
     if (command === "config") return console.log(config(projectDir, flags.client));
 
     assertProjectDir(projectDir);
+    const { runtimeHash } = require("./lib/runtime-hash");
     const codeHash = runtimeHash(projectDir);
     if (command === "mcp") {
         const { runMcpStdio } = require("./lib/mcp-stdio");

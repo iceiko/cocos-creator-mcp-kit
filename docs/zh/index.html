@@ -40,8 +40,8 @@
       <p class="description" id="description">用 Codex、Claude Code 或 Cursor 查场景和资源引用、改 UI 和动画、读编译报错，再预览游戏。</p>
       <div class="actions">
         <a class="primary" id="setup" href="#connect">接入编程助手 ↓</a>
-        <a id="impact" href="impact.html">在线查资源引用 ↗</a>
-        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip">下载 ZIP</a>
+        <a id="impact" href="impact.html">免安装试查图片引用 ↗</a>
+        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip">下载 ZIP</a>
       </div>
     </div>
     <figure>
@@ -88,8 +88,8 @@
     <div class="titlebar"><h2 id="connectTitle">接入编程助手</h2><span class="muted">Node.js 22+ · Creator 3.8.8</span></div>
     <div class="steps">
       <div>
-        <p id="intro">用编程助手打开可信工程的副本。选好客户端，把接入指令发给 AI。</p>
-        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2">发行说明与校验值</a><a href="../usage.md#bundle" data-doc id="bundle">导入 MCPB</a></div>
+        <p id="intro">用编程助手打开可信工程的副本，选好客户端，复制接入指令发给 AI。只装 Node.js 就能查工程信息和已保存的资源引用。</p>
+        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.3">发行说明与校验值</a><a href="../usage.md#bundle" data-doc id="bundle">导入 MCPB</a></div>
       </div>
       <div class="terminal">
         <div class="switch" id="clients" role="group" aria-label="AI 编程助手">
@@ -105,14 +105,14 @@
         </details>
         <p id="configNote"></p>
       </div>
-      <div><h3 id="manual">用终端手动接入</h3><p id="manualHint"></p></div>
+      <div><h3 id="manual">也可以手动接入</h3><p id="manualHint"></p></div>
       <div class="command">
         <code id="config"></code><button type="button" data-copy="config">复制命令</button>
       </div>
-      <h3 id="online">连接编辑器</h3>
-      <div><p id="bridgeText"></p><div class="links"><a href="../usage.md#bridge" data-doc id="bridge">安装编辑器桥</a><a href="../agent-guide.md" id="rules" data-doc>给 AI 的工程规则</a></div></div>
-      <h3 id="check">检查连接</h3>
+      <div><h3 id="check">重开客户端后这样问</h3><p id="expected"></p></div>
       <div class="command"><p id="checkPrompt"></p><button type="button" data-copy="checkPrompt">复制提问</button></div>
+      <h3 id="online">编辑和预览</h3>
+      <div><p id="bridgeText"></p><div class="links"><a href="../usage.md#bridge" data-doc id="bridge">安装编辑器桥</a><a href="../usage.md#setup" data-doc id="engineSetup">配置本机引擎</a><a href="../agent-guide.md" id="rules" data-doc>给 AI 的工程规则</a></div></div>
     </div>
   </section>
   <section class="tour" id="tour">

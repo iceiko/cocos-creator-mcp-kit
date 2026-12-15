@@ -2,7 +2,7 @@
 
 **Cocos Creator 3.8.8 · Node.js 22+**
 
-[v0.3.2 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
+[v0.3.3 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
 
 [Setup · 环境](#setup) · [Clients · 客户端](#clients) · [MCPB](#bundle) · [Upgrade · 升级](#upgrade) · [Editor bridge · 编辑器桥](#bridge) · [Commands · 命令](#commands) · [Tools · 工具](#tools) · [Troubleshooting · 排错](#trouble)
 
@@ -10,32 +10,39 @@
 
 ## Check your setup · 环境检查
 
-Run these PowerShell 7 examples from the unpacked package. Point `$Project` at the folder containing your game's `package.json`. Use a trusted project copy for your first run. Headless operations can load compiled project scripts.
+Keep the extracted ZIP in a stable folder and run the PowerShell 7 examples there. Point `$Project` at a trusted copy of your game containing `package.json`. To practice, use the included `examples/cloud-rail` directory.
 
-在解压后的工具目录运行以下 PowerShell 7 命令。`$Project` 指向包含游戏 `package.json` 的目录。初次试用选可信工程的副本，无头操作可能加载已编译的项目脚本。
+把 ZIP 解压到固定位置，在解压目录运行以下 PowerShell 7 命令。`$Project` 指向可信工程副本中含有 `package.json` 的根目录。也可以先试自带的 `examples/cloud-rail`。
 
 ```powershell
 $Cli = (Resolve-Path './tools/cocos-mcp/cli.js').Path
 $Project = 'D:/Games/My Project'
-node $Cli --help
-node $Cli doctor --project $Project
+node $Cli doctor --project $Project --local
 ```
 
-`doctor` reads local files. Check `projectDir`, `creator`, `engine.available`, `bridge.state` and `nextStep`. Exit code `0` means the project targets 3.8.8 and at least one backend is installed. `bridge.live` stays `unchecked` until you run a live check with `status`.
+`doctor --local` reads the saved project files with Node.js alone. Exit code `0` confirms a Creator 3.8.8 project. Check `projectDir`, `name`, `creator` and `designResolution`. Cloud Rail reports `CloudRail`, `3.8.8`, `1200 × 800`. A missing resolution shows as `null`. Continue to [client setup](#clients) for project info and saved references.
 
-`doctor` 只读本地文件。核对项目路径、Creator 版本、引擎和桥安装状态，再看 `nextStep`。退出码 `0` 表示工程版本为 3.8.8，且找到了引擎或匹配本包的桥。`bridge.live` 显示 `unchecked`，在线状态用 `status` 查询。
+`doctor --local` 只用 Node.js 读取工程文件，退出码 `0` 表示工程声明的 Creator 版本为 3.8.8。请核对 `projectDir`、`name`、`creator` 和 `designResolution`。样例应显示 `CloudRail`、`3.8.8` 和 `1200 × 800`，分辨率缺失时返回 `null`。要查工程信息和已保存的资源引用，接下来直接[接入客户端](#clients)。
 
-**Headless · 无头读写**
+**Optional engine for closed projects · 编辑已关闭工程时配置本机引擎**
 
-Choose the engine folder that contains `bin/.cache/dev/editor/loader.js`. On Windows, look next to `CocosCreator.exe` under `resources/resources/3d/engine`. Use `--engine` for one invocation, or set the variable below for the current PowerShell session.
+Choose the engine folder that contains `bin/.cache/dev/editor/loader.js`. On Windows, look next to `CocosCreator.exe` under `resources/resources/3d/engine`.
 
-选择包含 `bin/.cache/dev/editor/loader.js` 的引擎目录。Windows 下从 `CocosCreator.exe` 所在目录进入 `resources/resources/3d/engine`。`--engine` 仅作用于本次命令，下面的环境变量可用于当前 PowerShell 会话。
+选择包含 `bin/.cache/dev/editor/loader.js` 的引擎目录。Windows 下从 `CocosCreator.exe` 所在目录进入 `resources/resources/3d/engine`。
 
 ```powershell
 $Engine = 'D:/Creator/3.8.8/resources/resources/3d/engine'
 node $Cli doctor --project $Project --engine $Engine
-$env:COCOS_MCP_ENGINE_ROOT = $Engine
+node $Cli config --client codex --project $Project --engine $Engine
 ```
+
+Use the client you chose below. Review the printed `cocos` entry and merge the engine setting into that entry. Reopen the client. For one PowerShell session, set `$env:COCOS_MCP_ENGINE_ROOT = $Engine`. A generated entry can inherit that path. Headless operations can load project scripts.
+
+替换为下方选择的客户端，核对打印出的 `cocos` 条目，将引擎设置合并到该条目，重开客户端。当前 PowerShell 会话也可设置 `$env:COCOS_MCP_ENGINE_ROOT = $Engine`，生成配置时会带上这个路径。无头读写可能加载工程脚本。
+
+`doctor` checks installed backends. Exit code `0` requires Creator 3.8.8 in the project and a detected engine or matching bridge. For live status, use `status` after enabling the [editor bridge](#bridge).
+
+`doctor` 检查后端安装情况。退出码 `0` 表示工程版本为 3.8.8，并且找到了引擎或匹配的桥。启用[编辑器桥](#bridge)后用 `status` 查询在线状态。
 
 Lookup order · 引擎查找顺序
 
@@ -49,15 +56,15 @@ Use the setup prompt for your client or follow the terminal steps below. The pro
 
 可以把接入指令发给 AI，也可以在终端按下文操作。指令附有正式版 ZIP 和 SHA-256，要求 AI 先核对环境。若已有配置，只合并它给出的 `cocos` 条目。[Codex](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=cursor#connect)
 
-Choose one client. `config --apply` requires `--project` and creates the selected file with a `cocos` entry. Omit `--apply` to print the entry for manual merging. For editor-only setup, omit `--engine` and install the bridge below.
+Choose one client. `config --apply` requires `--project` and creates the selected file with a `cocos` entry. Omit `--apply` to print the entry for manual merging. The server supports writes and records logs in `temp/cocos-mcp/`.
 
-选择一个客户端。`config --apply` 需要明确传入 `--project`，在工程内新建对应配置文件，条目名为 `cocos`。省略 `--apply` 可打印条目供手工合并。只操作在线编辑器时可省略 `--engine`，按下文安装桥。
+选择一个客户端。`config --apply` 需要明确传入 `--project`，在工程内新建对应配置文件，条目名为 `cocos`。省略 `--apply` 可打印条目供手工合并。服务支持写操作，运行日志记录在 `temp/cocos-mcp/`。
 
 | Client · 客户端 | Command · 命令 | Project file · 工程配置 |
 | --- | --- | --- |
-| Cursor | `node $Cli config --client cursor --project $Project --engine $Engine --apply` | `.cursor/mcp.json` |
-| Claude Code | `node $Cli config --client claude --project $Project --engine $Engine --apply` | `.mcp.json` |
-| Codex | `node $Cli config --client codex --project $Project --engine $Engine --apply` | `.codex/config.toml` in a trusted project / 受信任工程 |
+| Cursor | `node $Cli config --client cursor --project $Project --apply` | `.cursor/mcp.json` |
+| Claude Code | `node $Cli config --client claude --project $Project --apply` | `.mcp.json` |
+| Codex | `node $Cli config --client codex --project $Project --apply` | `.codex/config.toml` in a trusted project / 受信任工程 |
 
 `created` means the file was written. `unchanged` means an exact match. On `conflict`, check `path` and `nextStep`. For an existing regular file, run the same command without `--apply` and merge only `cocos`. A linked destination requires a regular local path.
 
@@ -67,15 +74,23 @@ The client starts `mcp` over stdio. In Claude Code, run `claude mcp get cocos` f
 
 客户端通过 stdio 启动 `mcp`。修改配置后重新打开客户端。在工程目录执行 `claude mcp get cocos` 可核对 Claude Code 条目，Codex 可用 `/mcp`。在对话中试一次只读请求。
 
-> Call `cocos_status`. Report the project path, editor state and engine availability. Only read the current state.
+> Read only. Call `cocos_status {"live":false}`. Stop if `daemon.projectDir` differs from the open project. Call `cocos_editor {"op":"project_info"}`. Report the path, name, Creator version and design resolution.
 >
-> 调用 `cocos_status`，告诉我当前工程路径、编辑器状态和引擎可用性。只查询。
+> 只读。调 `cocos_status {"live":false}`，核对 `daemon.projectDir`，与当前工程不符就停下。一致时调 `cocos_editor {"op":"project_info"}`，列出路径、名称、Creator 版本和设计分辨率。
+
+In a Cloud Rail copy, try the next request. For your project substitute a saved asset path. Check dynamic loads, overrides and unsaved edits separately. [Asset workflows](workflows.md#assets)
+
+在 Cloud Rail 副本里试下面的请求。换成自己的工程时，替换成实际资源路径。另行复核动态加载、实例覆盖和未保存的改动。[资源查询示例](workflows.md#assets)
+
+```text
+cocos_scene {"op":"asset_impact","params":{"asset":"assets/cloud-rail.png"}}
+```
 
 <a id="bundle"></a>
 
 ## Import an MCP bundle · 导入 MCPB
 
-If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit.mcpb.sha256)
+If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit.mcpb.sha256)
 
 客户端支持 MCPB 0.3、目录选择和 Node.js 22+ 时，可直接导入上面的 `.mcpb`，选好两个目录即可启动。请先选可信工程的副本。服务能写文件，加载工程组件时可能运行脚本。
 
@@ -84,7 +99,7 @@ If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pic
 | `project` | Creator 3.8.8 project root with `package.json` and `assets` · 包含这两项的工程根目录 |
 | `engine` | The folder containing `bin/.cache/dev/editor/loader.js` · Windows 示例为 `D:/Creator/3.8.8/resources/resources/3d/engine` |
 
-Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2)
+Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.3)
 
 先用上面的 `cocos_status` 请求核对工程目录和引擎状态。复跑样例、安装编辑器桥或使用 JSON/TOML 配置的客户端，请下载完整 ZIP。导入后可在客户端的扩展设置里停用或移除该包。
 
@@ -94,7 +109,7 @@ Tested with the official MCPB SDK 2.1.2 and Node.js 22.23.5 / 24.15.0 on Windows
 
 <a id="upgrade"></a>
 
-## Upgrade from v0.1.0 or v0.2.0 · 升级已有工程
+## Upgrade an existing installation · 升级已有工程
 
 1. Finish active jobs and close the client connection. Unpack the new ZIP in a fresh folder and set `$Cli` to the new CLI path. 等待运行中的任务结束并断开客户端。把新版 ZIP 解压到新目录，更新 `$Cli`。
 2. The client entry is still `cocos`. Run `config` without `--apply` and update its absolute paths in the existing file. For MCPB, disable the old bundle in the client before importing `cocos-creator-mcp-kit.mcpb`. 客户端条目仍叫 `cocos`。执行不带 `--apply` 的 `config`，在已有配置中更新绝对路径。MCPB 已更名，先在客户端停用旧包再导入新版。
@@ -225,7 +240,7 @@ For browser preview on the same computer, open `localUrl` from `cocos_editor` �
 | --- | --- |
 | `created`, but Codex cannot find `cocos` · 配置已创建，Codex 找不到服务 | Open the trusted project containing `.codex/config.toml`. Run `codex mcp list` in that directory, then check `/mcp` in a new CLI session. 在包含 `.codex/config.toml` 的受信任工程目录运行 `codex mcp list`，重开 CLI 会话后用 `/mcp` 核对服务。[Codex project configuration](https://developers.openai.com/codex/mcp#connect-codex-to-an-mcp-server) |
 | `supported: false` | Check `--project` and `package.json` → `creator.version`. 核对工程根目录，确认版本为 3.8.8。 |
-| `engine.available: false` | Check `loader.js`, then retry with `--engine`. Regenerate the client entry if it contains the old path. 核对加载器路径，用 `--engine` 重试，若客户端保留了旧路径则重新生成条目。 |
+| `doctor` exits 1 with `supported: true` · 工程版本正确，后端检查未通过 | For project info and saved asset references, run `doctor --local` and continue to [client setup](#clients). For headless edits, check `loader.js` and add `--engine`. 查询工程和已保存引用时用 `doctor --local`，然后接入客户端。无头编辑时核对加载器路径，加上 `--engine`。 |
 | `editor.state: offline` | Check `bridge.state`, enable the extension and reopen the selected project. 查看桥安装状态，启用扩展并重新打开目标工程。 |
 | `bridge.state: conflict` | Review the listed file and local edits before changing the installation. 先核对提示的文件与本地改动。 |
 | Missing project components · 项目组件缺失 | Open the project once in Creator, wait for compilation, then inspect compile errors. 在 Creator 打开工程，等编译完成后检查编译错误。 |

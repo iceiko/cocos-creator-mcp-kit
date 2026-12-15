@@ -186,6 +186,7 @@ module.exports = defineDomain({
         presets: {
             summary: "Opacity presets and frame parameters for apply_preset.",
             backend: "local",
+            skipEditorProbe: true,
             async run() {
                 return { presets: listPresets() };
             },

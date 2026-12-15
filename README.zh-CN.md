@@ -1,26 +1,60 @@
 # Cocos Creator MCP Kit
 
-[English](README.md) · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/zh/) · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip) · [11 个日常开发场景](docs/workflows.md)
+[English](README.md) · **[免安装试查图片引用](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)** · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [11 个日常开发场景](docs/workflows.md)
 
-**用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 帮你找出哪些场景引用了某张图，定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
+**用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
+
+**换一张图，要回归哪个场景？** 样例从 `cloud-rail.png` 追到 `Board.prefab`，再到 `CloudRail.scene` 的 `Canvas/Board`。打开网页就能核对，自己的文件也在浏览器内处理。[试查样例](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)
+
+本地 MCP 支持 **Creator 3.8.8** 工程和 **Node.js 22+**。先在可信副本里只读核对工程，服务也支持写入。[权限说明](SECURITY.md)
 
 [![Cloud Rail 游戏相机实拍与 CameraPan.anim 的三个采样位置，点击查看各项任务实测](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#tasks)
 
-本地 MCP 服务和命令行工具，适用于 **Cocos Creator 3.8.8** 和 **Node.js 22+**。社区独立项目 · [26 秒中文演示](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-v0.2.0-zh.webm) · [MIT](LICENSE) · [持续集成](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
+社区独立项目 · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/zh/) · [26 秒中文演示](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-v0.2.0-zh.webm) · [MIT](LICENSE) · [持续集成](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
 
-## 换了这张图，哪些场景要测？
+## 用一张图试试
 
-[打开资源引用查询](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)。从 `cloud-rail.png` 找到 `Board.prefab`，再定位到 `CloudRail.scene` 里的 `Canvas/Board`。选自己的 `assets` 目录也能查，文件只在浏览器内处理。实例覆盖和脚本动态加载还要单独复核。
+在网页点「复制提问」，把样例里的引用路径发给 AI，让它列一份回归清单。换成自己的 `assets` 目录时，提问默认包含当前资源路径和引用数量。勾选后会附上最多 5 条引用路径和节点名，粘贴前可以检查全文。实例覆盖、动态加载和未保存的改动需要另行复核。
 
-想在编程助手里随时查，可以用 GitHub CLI 把 **Cocos Asset Impact** 技能装进当前工程。`--agent` 选 `codex`、`claude-code` 或 `cursor`。只需 Node.js 就能查已保存的文件。[技能和命令行用法](docs/workflows.md#skill)
+下载并解压发行包，在解压目录执行下面的命令。只需 Node.js 22+，预期得到 1 处直接引用、1 条间接路径。[v0.3.3 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.3)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.2
+node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png
 ```
 
-## 先在样例里试一次
+日常换图可以把 **Cocos Asset Impact** 技能装进当前工程。使用支持 `gh skill` 的 GitHub CLI，`--agent` 选 `codex`、`claude-code` 或 `cursor`。[技能和命令行用法](docs/workflows.md#skill)
 
-下载并解压 [v0.3.2 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip)，在解压目录执行下面的命令。把引擎路径换成自己电脑上的目录。准备好 Node.js 和本机 Creator 引擎就能跑，AI 客户端可以稍后接入。[查找引擎目录](docs/usage.md#setup) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2)
+```sh
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.3
+```
+
+## 接入你正在用的 AI 编程助手
+
+用编程助手打开可信工程的副本，点客户端链接，把接入指令发给它。AI 会核对 ZIP 摘要和工程信息，缺少配置时新建文件。已有配置时只给合并建议。[Codex](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=cursor#connect)
+
+也可以手动接入。将解压目录放在固定位置，替换工程路径后从解压目录运行。`--client` 选 `codex`、`claude`、`cursor`。只用 Node.js 就能查工程信息和已保存的资源引用。
+
+```sh
+node tools/cocos-mcp/cli.js doctor --project "D:/Games/My Project" --local
+node tools/cocos-mcp/cli.js config --client codex --project "D:/Games/My Project" --apply
+```
+
+命令会创建 `.codex/config.toml`、`.mcp.json` 或 `.cursor/mcp.json`，服务名为 `cocos`。已有不同内容时会保留原文件并返回 `conflict`。去掉 `--apply` 可预览配置片段。[客户端接入](docs/usage.md#clients) · [MCPB 安装包](docs/usage.md#bundle) · [升级](docs/usage.md#upgrade)
+
+重开客户端。Codex 在受信任工程内用 `/mcp` 核对服务，Claude Code 用 `claude mcp get cocos`，Cursor 在 MCP 设置里查找 `cocos`。把下面这段发给 AI。
+
+> 只读。先调 `cocos_status {"live":false}`，核对 `daemon.projectDir` 与工程目录是否一致。路径不符就停下。一致时调 `cocos_editor {"op":"project_info"}`，告诉我工程路径、名称、Creator 版本和设计分辨率。
+
+使用 `examples/cloud-rail` 副本时，应看到 `CloudRail`、`3.8.8` 和 `1200 × 800`。接着问 AI「用 `cocos_scene` 的 `asset_impact` 查 `assets/cloud-rail.png`，告诉我要回归哪些场景和节点。」服务运行日志保存在 `temp/cocos-mcp/`。
+
+### 处理打开的场景和已保存的文件
+
+- **操作打开的场景、检查 UI 和预览**。运行 `node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"` 预览文件清单。确认后加 `--apply` 再运行一次，重新打开工程并启用编辑器桥。[安装编辑器桥](docs/usage.md#bridge)
+- **编辑已关闭工程的场景和动画**。在前面的 `config` 命令里用 `--engine "引擎目录"` 替换 `--apply`，把引擎设置合并到已有的 `cocos` 条目。加载组件时可能执行工程脚本。`cocos_exec` 默认关闭。[引擎配置](docs/usage.md#setup) · [排错](docs/usage.md#trouble) · [AI 协作指引](docs/agent-guide.md)
+
+## 用本机引擎复跑示例工程
+
+从解压目录运行，换成本机引擎路径。导览自带 MCP 客户端。[查找引擎目录](docs/usage.md#setup)
 
 ```sh
 node scripts/project-tour.js --lang zh --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
@@ -34,32 +68,6 @@ node scripts/project-tour.js --lang zh --engine "D:/Creator/3.8.8/resources/reso
 | 创建并采样 30 fps 的动画 | `CameraPan.anim` 第 0、15、30 帧的 x 分别为 0、90、120 |
 | 把第 15 帧的位置写入场景 | 试跑写入 0 个文件。保存后启动新进程，读回相机 x = 90 |
 | 找出 `NEW`，检查回存 | 场景和 Prefab 共命中 4 条文案路径，两个文件都通过回存检查 |
-
-## 接入你正在用的 AI 编程助手
-
-**让 AI 帮你配置。** 用编程助手打开可信工程副本，点下面的客户端链接，查看并复制接入指令。它会请 AI 检查引擎版本、核对发行包摘要，在配置缺失时创建文件。已有配置时只给出合并建议。[Codex](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=cursor#connect)
-
-### 手动接入
-
-**1. 选一个可信工程的副本。** 把解压后的工具放在固定位置，替换工程和引擎路径。在工具目录运行下面的命令，`--client` 可选 `codex`、`claude`、`cursor`。
-
-```sh
-node tools/cocos-mcp/cli.js config --client codex --project "D:/Games/My Project" --engine "D:/Creator/3.8.8/resources/resources/3d/engine" --apply
-```
-
-命令会在工程内创建对应配置，依次是 `.codex/config.toml`、`.mcp.json`、`.cursor/mcp.json`，服务名为 `cocos`。已有配置内容不同时会返回 `conflict` 并保留原文件。去掉 `--apply` 可以拿到配置片段，手工合并。[客户端接入](docs/usage.md#clients) · [MCPB 安装包](docs/usage.md#bundle) · [旧版升级](docs/usage.md#upgrade)
-
-**2. 选择 Creator 的使用方式。** 工程关闭时，本机引擎可以直接处理已保存的文件。要操作编辑器里打开的场景、读取未保存的修改或启动预览，先用下面的命令查看编辑器桥安装清单。确认后加 `--apply` 再运行一次，重新打开工程，在扩展管理器中启用桥。[编辑器桥安装步骤](docs/usage.md#bridge)
-
-```sh
-node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"
-```
-
-**3. 用 AI 客户端打开工程，重新加载 MCP。** Codex 在受信任工程内加载配置，可在 CLI 用 `/mcp` 查看。Claude Code 在工程目录运行 `claude mcp get cocos`。Cursor 在 MCP 设置里查找 `cocos`。把下面这段发给 AI，先查一次工程状态。
-
-> 先调 `cocos_status`，带上 `live: true`，再调 `cocos_editor` 的 `project_info`。告诉我工程路径、Creator 版本和设计分辨率。如果编辑器在线，查当前场景、未保存的改动和相机节点路径。如果离线，列出已保存的场景。只读。
-
-核对工程路径后再交给 AI 修改。Creator 正打开的内容走编辑器桥。`cocos_exec` 默认关闭，加载工程组件时仍可能执行工程代码。[接入排错](docs/usage.md#trouble) · [权限说明](SECURITY.md) · [可复制的 AI 协作指引](docs/agent-guide.md)
 
 ## 日常开发可以这样问
 

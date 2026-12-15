@@ -1,10 +1,10 @@
 /* cocos_editor 处理工程信息、项目设置、偏好设置、编辑器选择、控制台、窗口重载和预览。 */
 "use strict";
 
-const fs = require("node:fs");
 const path = require("node:path");
 const { defineDomain, mainExec } = require("../domain");
 const { CocosMcpError, ERROR_CODES } = require("../errors");
+const { readProjectPackage, readProjectSettings } = require("../paths");
 
 const fail = (code, message) => new CocosMcpError(code, message);
 const obj = (properties, required) => ({ type: "object", additionalProperties: false, properties, required });
@@ -16,14 +16,6 @@ const prefScope = { type: "string", enum: ["local", "global"], default: "local",
 function readPrefLayer(env, category, key, scope) {
     return mainExec(env, `return await Editor.Profile.getConfig(${JSON.stringify(category)}, ${JSON.stringify(key)}, ${JSON.stringify(scope)});`);
 }
-
-const readJson = (file) => {
-    try {
-        return JSON.parse(fs.readFileSync(file, "utf8"));
-    } catch {
-        return null;
-    }
-};
 
 const selectionType = { type: "string", enum: ["node", "asset"], default: "node" };
 
@@ -89,18 +81,18 @@ module.exports = defineDomain({
         project_info: {
             summary: "Project name, uuid, Creator version, design resolution and fit mode, user layers and sorting layers, read from package.json and settings/v2/packages/project.json. Works without Creator.",
             backend: "local",
+            skipEditorProbe: true,
             async run(env) {
-                const pkg = readJson(path.join(env.projectDir, "package.json")) || {};
-                const project = readJson(path.join(env.projectDir, "settings", "v2", "packages", "project.json")) || {};
-                const general = project.general || {};
+                const pkg = readProjectPackage(env.projectDir);
+                const { designResolution, layers, sortingLayers } = readProjectSettings(env.projectDir);
                 return {
                     projectDir: env.projectDir,
                     name: pkg.name,
                     uuid: pkg.uuid,
                     creatorVersion: pkg.creator && pkg.creator.version,
-                    designResolution: general.designResolution || null,
-                    layers: (project.layer || []).map((item) => ({ name: item.name, value: item.value })),
-                    sortingLayers: ((project["sorting-layer"] && project["sorting-layer"].layers) || []).map((item) => ({ id: item.id, name: item.name, value: item.value })),
+                    designResolution,
+                    layers: (layers || []).map((item) => ({ name: item.name, value: item.value })),
+                    sortingLayers: (sortingLayers || []).map((item) => ({ id: item.id, name: item.name, value: item.value })),
                 };
             },
         },

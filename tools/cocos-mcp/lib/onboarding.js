@@ -4,9 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { version, engines } = require("../../../package.json");
-const { TOOL_ROOT, DEFAULT_PROJECT_DIR, normalizeProjectDir, assertProjectDir } = require("./paths");
-const { resolveEngineRoot } = require("../headless/engine");
-const { inspectBridge, installBridge } = require("./onboarding-bridge");
+const { TOOL_ROOT, DEFAULT_PROJECT_DIR, normalizeProjectDir, readProjectPackage, readProjectSettings } = require("./paths");
 
 const SUPPORTED = "3.8.8";
 const CONFIG_FILES = new Map([
@@ -20,6 +18,8 @@ Usage  node tools/cocos-mcp/cli.js <command> [--project <dir>] [--engine <engine
 
 Setup
   doctor                     Check project files, engine and bridge without starting services.
+  doctor --local             Read only the project name, Creator version and design resolution.
+                             Accepts --project <dir>. Exit 0 for Creator ${SUPPORTED}, 1 otherwise.
   config --client <name>     Print a project-specific stdio entry for manual merging.
     --project <dir> --apply  Create the selected client file only when absent.
                              cursor  .cursor/mcp.json
@@ -40,23 +40,15 @@ Use --project to select a Creator project. Otherwise the current project takes p
 over the one containing the CLI. For headless use, pass --engine or set COCOS_MCP_ENGINE_ROOT.
 Use the bridge for live editor operations. Run doctor to check the local setup.`;
 
-function creatorVersion(projectDir) {
-    try {
-        return assertProjectDir(projectDir);
-    } catch {
-        return null;
-    }
-}
-
 function selectProject(requested) {
     if (requested) return normalizeProjectDir(requested);
     const cwd = normalizeProjectDir(process.cwd());
-    if (creatorVersion(cwd)) return cwd;
-    return creatorVersion(DEFAULT_PROJECT_DIR) ? normalizeProjectDir(DEFAULT_PROJECT_DIR) : cwd;
+    if (readProjectPackage(cwd).creator?.version) return cwd;
+    return readProjectPackage(DEFAULT_PROJECT_DIR).creator?.version ? normalizeProjectDir(DEFAULT_PROJECT_DIR) : cwd;
 }
 
-function projectInfo(projectDir) {
-    const creator = creatorVersion(projectDir);
+function projectInfo(projectDir, pkg = readProjectPackage(projectDir)) {
+    const creator = pkg.creator?.version || null;
     const supported = creator === SUPPORTED;
     const result = { projectDir, creator, supported, supportedCreator: SUPPORTED };
     if (!creator) result.reason = `Use --project to select a Creator ${SUPPORTED} folder with creator.version in package.json.`;
@@ -65,6 +57,7 @@ function projectInfo(projectDir) {
 }
 
 function engineInfo(projectDir) {
+    const { resolveEngineRoot } = require("../headless/engine");
     try {
         const engine = resolveEngineRoot(projectDir);
         return { available: true, source: engine.source, root: path.resolve(engine.root) };
@@ -73,8 +66,16 @@ function engineInfo(projectDir) {
     }
 }
 
-function doctor(projectDir) {
-    const project = projectInfo(projectDir);
+function doctor(projectDir, { local = false } = {}) {
+    const pkg = readProjectPackage(projectDir);
+    const project = projectInfo(projectDir, pkg);
+    if (local) {
+        const { designResolution } = readProjectSettings(projectDir);
+        const result = { ok: project.supported, version, ...project, name: pkg.name ?? null, designResolution };
+        if (project.reason) result.nextStep = project.reason;
+        return result;
+    }
+    const { inspectBridge } = require("./onboarding-bridge");
     const engine = engineInfo(projectDir);
     const bridge = inspectBridge(projectDir);
     const result = {
@@ -88,7 +89,7 @@ function doctor(projectDir) {
     if (project.reason) result.nextStep = project.reason;
     else if (bridge.installed) result.nextStep = "Enable Cocos Creator MCP Bridge in Extension Manager, then run status to check the live connection.";
     else if (engine.available) result.nextStep = "Run config --client cursor, claude or codex for headless use. Preview install-bridge for live editing.";
-    else result.nextStep = "Pass --engine with the local Creator engine directory for headless use, or run install-bridge to preview editor setup.";
+    else result.nextStep = "Run doctor --local to check project files or use cocos_scene asset_impact to trace saved references with Node.js alone. Pass --engine for headless use or run install-bridge to preview editor setup.";
     return result;
 }
 
@@ -172,6 +173,7 @@ function applyConfig(requested, client) {
 function install(projectDir, apply) {
     const project = projectInfo(projectDir);
     if (project.reason) return { ok: false, ...project, nextStep: project.reason };
+    const { installBridge } = require("./onboarding-bridge");
     return installBridge(projectDir, apply);
 }
 

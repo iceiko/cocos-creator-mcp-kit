@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "cocos-creator-mcp-kit",
   "display_name": "Cocos Creator MCP Kit",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Connect your AI coding assistant to scenes, assets, UI, animation, logs and previews in Cocos Creator 3.8.8.",
   "long_description": "Choose a trusted project and a local Creator engine. The server can edit project files and load compiled project scripts. For live editing, install the project bridge from the full CLI distribution.",
   "author": { "name": "Cocos Creator MCP Kit contributors" },

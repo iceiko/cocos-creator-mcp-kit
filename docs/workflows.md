@@ -106,9 +106,9 @@ cocos_query {"kind":"tree","find":"Badge","limit":30}
 
 **In the browser · 浏览器**
 
-[Open the explorer](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html) or double-click `docs/impact.html` in the ZIP. Select the `assets` directory of a Creator 3.8.8 project. The page indexes supported files in memory. Choose **Cloud Rail sample** to return to the example. Review the path before sharing the suggested prompt with your AI client.
+Open the explorer or double-click `docs/impact.html` in the extracted ZIP. **Copy prompt** includes the Cloud Rail example paths for a retest plan. Choose a Creator 3.8.8 project's `assets` folder to scan saved files in browser memory. For your files the prompt starts with the selected asset path and counts. You can include up to five reference paths with node names. Review the text before sending it to your AI client. [Open the explorer](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)
 
-[打开查询页](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)，也可以直接双击 ZIP 解压后的 `docs/zh/impact.html`。选择 Creator 3.8.8 工程下的 `assets` 目录。页面在浏览器内存里建立索引。点击 **Cloud Rail 样例** 可回到示例。将提问发给 AI 之前，请核对其中的资源路径。
+打开查询页或双击 ZIP 解压后的 `docs/zh/impact.html`。在 Cloud Rail 样例点「复制提问」即可把引用路径交给 AI 生成回归清单。选择 Creator 3.8.8 工程下的 `assets` 目录后，页面在浏览器内存里建立索引。自己的工程默认只带所选资源路径和引用数量，勾选后最多附上 5 条引用路径与节点名。发送前请核对提问内容。[打开查询页](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)
 
 **In an AI client · 编程助手**
 
@@ -117,8 +117,8 @@ From the game's Git repository, use a GitHub CLI version that supports `gh skill
 在游戏的 Git 仓库内运行支持 `gh skill` 的 GitHub CLI。将安装命令里的 `codex` 换成目标客户端。也可以从 ZIP 复制整个[技能目录](../skills/cocos-asset-impact)到下方位置。安装前检查是否已有同名技能。
 
 ```sh
-gh skill preview iceiko/cocos-creator-mcp-kit cocos-asset-impact@v0.3.2
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.2
+gh skill preview iceiko/cocos-creator-mcp-kit cocos-asset-impact@v0.3.3
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.3
 ```
 
 | Client | `--agent` | Project path · 工程目录 |

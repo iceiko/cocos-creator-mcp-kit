@@ -1,26 +1,60 @@
 # Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/) · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip) · [11 workflows](docs/workflows.md)
+[简体中文](README.zh-CN.md) · **[Try a sprite lookup in your browser](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [11 workflows](docs/workflows.md)
 
-**Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Ask which scene uses an asset, find the component behind a UI bug, edit animation tracks, check compilation and inspect the result in preview.
+**Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Find the node behind a UI bug, edit animation tracks, check compile errors and inspect the result in preview.
+
+**Which scene should you retest after replacing a sprite?** Follow `cloud-rail.png` through `Board.prefab` to `Canvas/Board` in `CloudRail.scene`. You can also scan your own files locally in the browser. [Open the sample](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)
+
+The local MCP server supports **Creator 3.8.8** projects and **Node.js 22+**. It can write files. Start with a read-only request in a trusted project copy. [Permissions](SECURITY.md)
 
 [![Cloud Rail game camera in Cocos Creator and three sampled positions from CameraPan.anim. Explore the recorded results.](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/#tasks)
 
-A local MCP server and CLI for **Cocos Creator 3.8.8** and **Node.js 22+**. Independent community project · [26-second tour](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-v0.2.0-en.webm) · [MIT](LICENSE) · [CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
+Independent community project · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/) · [26-second tour](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-v0.2.0-en.webm) · [MIT](LICENSE) · [CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
 
-## Which scenes should I retest after replacing a sprite?
+## Try one sprite
 
-[Open the asset explorer](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html). The sample follows `cloud-rail.png` to `Board.prefab` and then to `Canvas/Board` in `CloudRail.scene`. Select your own `assets` directory to search locally in your browser. Check instance overrides and dynamic loading separately.
+Use **Copy prompt** in the browser to ask your assistant for a retest plan based on the sample. When you choose your own `assets` folder, the prompt includes the selected asset path and counts. You can opt in to include up to five reference paths with node names. Review the text before pasting. Check instance overrides, dynamic loads and unsaved changes separately.
 
-For repeat questions, install the **Cocos Asset Impact** skill in your project with GitHub CLI. Use `codex`, `claude-code` or `cursor`. The skill reads saved files with Node.js alone. [Skill and CLI guide](docs/workflows.md#skill)
+To run the same lookup locally, download and extract the ZIP. Run this command there with Node.js 22+. Expect one direct and one indirect reference. [v0.3.3 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.3)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.2
+node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png
 ```
 
-## Try it on a sample project
+For repeat lookups, install the **Cocos Asset Impact** skill in your project with a GitHub CLI that supports `gh skill`. Choose `codex`, `claude-code` or `cursor`. [Skill and CLI guide](docs/workflows.md#skill)
 
-Download the [v0.3.2 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip) and extract it. From that folder, run the command below with your Creator engine path. The tour uses the included sample, Node.js and your local engine. You can try it before setting up an AI client. [Find the engine folder](docs/usage.md#setup) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2)
+```sh
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.3
+```
+
+## Connect your coding assistant
+
+Open a trusted project copy. Choose your client and paste the setup prompt into chat. It asks the assistant to verify the ZIP and project, create a missing config or suggest a merge for an existing one. [Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?client=cursor#connect)
+
+To set up manually, keep the extracted kit in a stable location. Run these commands there with your project path. Set `--client` to `codex`, `claude` or `cursor`. Node.js alone lets you check project info and saved asset references.
+
+```sh
+node tools/cocos-mcp/cli.js doctor --project "D:/Games/My Project" --local
+node tools/cocos-mcp/cli.js config --client codex --project "D:/Games/My Project" --apply
+```
+
+The command creates a `cocos` entry in `.codex/config.toml`, `.mcp.json` or `.cursor/mcp.json` respectively. A different existing config returns `conflict`. Omit `--apply` to preview the entry. [Client setup](docs/usage.md#clients) · [MCPB bundle](docs/usage.md#bundle) · [Upgrading](docs/usage.md#upgrade)
+
+Reopen the project. In Codex, use `/mcp` in a trusted project. In Claude Code, run `claude mcp get cocos`. In Cursor, check MCP settings. Ask your assistant this question.
+
+> Read only. Call `cocos_status {"live":false}`. Stop if `daemon.projectDir` differs from the open project. Call `cocos_editor {"op":"project_info"}`. Report the path, project name, Creator version and design resolution.
+
+For a copy of `examples/cloud-rail`, expect `CloudRail`, `3.8.8` and `1200 × 800`. Then ask “Use `cocos_scene asset_impact` on `assets/cloud-rail.png`. Which scenes and nodes should I retest?” The server logs calls in `temp/cocos-mcp/`.
+
+### Edit and preview
+
+- **Open scenes, UI checks and previews** use the editor bridge. Run `node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"` to review the file list. Run it again with `--apply`, reopen the project and enable the extension in Creator. [Editor bridge](docs/usage.md#bridge)
+- **Saved scenes and animation clips in a closed project** use the local engine for editing. In the `config` command replace `--apply` with `--engine "path/to/engine"`. Merge the engine setting into the existing `cocos` entry. Loading components can run project code. `cocos_exec` requires explicit opt-in. [Engine setup](docs/usage.md#setup) · [Troubleshooting](docs/usage.md#trouble) · [Agent guide](docs/agent-guide.md)
+
+## Run the project tour with your engine
+
+Use your local engine path and run from the extracted ZIP folder. The tour includes its own MCP client. [Find the engine folder](docs/usage.md#setup)
 
 ```sh
 node scripts/project-tour.js --lang en --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
@@ -34,32 +68,6 @@ The script talks to the MCP server over stdio. It works on a temporary copy of C
 | Create and sample a 30 fps clip | `CameraPan.anim` gives x = 0, 90 and 120 at frames 0, 15 and 30 |
 | Apply the middle sample to the scene | Dry run writes zero files. After saving, a fresh process reads back camera x = 90 |
 | Find `NEW` and check the files | Four label paths across the scene and Prefab. Both files pass the round-trip check |
-
-## Connect your coding assistant
-
-**Ask your agent to set it up.** Open a trusted project copy and choose your client below. Review and copy the setup prompt. It asks the agent to check Creator, verify the release checksum and create a project config if missing. For existing configs it proposes a merge. [Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?client=cursor#connect)
-
-### Manual setup
-
-**1. Choose a trusted project copy.** Keep the extracted kit in a stable location. Replace both paths and set `--client` to `codex`, `claude` or `cursor`. Run from the kit directory.
-
-```sh
-node tools/cocos-mcp/cli.js config --client codex --project "D:/Games/My Project" --engine "D:/Creator/3.8.8/resources/resources/3d/engine" --apply
-```
-
-The command creates a `cocos` entry in `.codex/config.toml`, `.mcp.json` or `.cursor/mcp.json` respectively. A different existing config returns `conflict`. Omit `--apply` to print the entry for manual merging. [Client setup](docs/usage.md#clients) · [MCPB bundle](docs/usage.md#bundle) · [Upgrading](docs/usage.md#upgrade)
-
-**2. Choose how to work in Creator.** For saved files in a closed project, the local engine handles headless operations. For open scenes, unsaved changes and previews, review the bridge install plan below. Run it again with `--apply`, reopen the project and enable the extension in Creator. [Editor bridge](docs/usage.md#bridge)
-
-```sh
-node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"
-```
-
-**3. Open the project in your AI client and reload MCP.** In Codex, open a trusted project and check `/mcp` in the CLI. In Claude Code, run `claude mcp get cocos`. In Cursor, look for `cocos` in MCP settings. Start with a read-only request.
-
-> Run `cocos_status` with `live: true` and `cocos_editor` with `op: project_info`. Show the project path, Creator version and design resolution. If Creator is connected, check the current scene, unsaved changes and camera paths. Otherwise list saved scenes. Read only.
-
-Check the project path before asking for changes. Use the bridge for content open in Creator. `cocos_exec` requires explicit opt-in. Loading project components can execute project code. [Troubleshooting](docs/usage.md#trouble) · [Security](SECURITY.md) · [Instructions for your AI client](docs/agent-guide.md)
 
 ## What to ask next
 

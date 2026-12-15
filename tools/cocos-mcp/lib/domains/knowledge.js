@@ -39,6 +39,7 @@ module.exports = defineDomain({
         topics: {
             summary: "Knowledge documents (path, title, source) and the project rule files with their section count.",
             backend: "local",
+            skipEditorProbe: true,
             async run(env) {
                 const entries = knowledgeEntries(knowledgeDir(), env.projectDir);
                 const docs = [...entries].map(([rel, file]) => Object.assign({ topic: rel }, describe(rel, readText(file) || "")));
@@ -50,6 +51,7 @@ module.exports = defineDomain({
         read: {
             summary: "One knowledge document in full (topic from op topics: path or bare name like first-edit).",
             backend: "local",
+            skipEditorProbe: true,
             params: obj({ topic: { type: "string", minLength: 1 } }, ["topic"]),
             async run(env, { topic }) {
                 const entries = knowledgeEntries(knowledgeDir(), env.projectDir);
@@ -60,6 +62,7 @@ module.exports = defineDomain({
         search: {
             summary: "Search knowledge documents and the project rules together (all words must match; Chinese or English). Returns matching sections with an excerpt; rule sections are marked source: rules.",
             backend: "local",
+            skipEditorProbe: true,
             params: obj({ query: { type: "string", minLength: 1 }, limit: { type: "integer", minimum: 1, maximum: 50, default: 8 } }, ["query"]),
             async run(env, { query, limit }) {
                 const rules = projectRules(env.projectDir).map((item) => Object.assign(item, { source: "rules" }));
@@ -72,6 +75,7 @@ module.exports = defineDomain({
         rules: {
             summary: "The project's rules from AGENTS.md: without query, the section titles; with query, the matching sections in full (they override generic knowledge).",
             backend: "local",
+            skipEditorProbe: true,
             params: obj({ query: { type: "string", minLength: 1 }, limit: { type: "integer", minimum: 1, maximum: 20, default: 5 } }),
             async run(env, { query, limit }) {
                 const rules = projectRules(env.projectDir);

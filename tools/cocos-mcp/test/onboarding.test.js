@@ -45,7 +45,7 @@ function sandbox(t) {
 test("help and version work outside projects, and doctor explains the next setup step", (t) => {
     const { run, json, root, project } = sandbox(t);
     const help = run(["--help"], 0, root);
-    for (const term of ["doctor", "install-bridge", "config", "--project", "--engine", "stop"]) assert.ok(help.includes(term));
+    for (const term of ["doctor --local", "install-bridge", "config", "--project", "--engine", "stop"]) assert.ok(help.includes(term));
     assert.equal(run(["--version"], 0, root), version);
     const invalid = json(["doctor"], 1, root);
     assert.equal(invalid.supported, false);
@@ -55,7 +55,75 @@ test("help and version work outside projects, and doctor explains the next setup
     assert.equal(offline.supported, true);
     assert.equal(offline.engine.available, false);
     assert.match(offline.nextStep, /--engine/);
+    assert.match(offline.nextStep, /doctor --local/);
+    assert.match(offline.nextStep, /asset_impact/);
     assert.equal(offline.bridge.live, "unchecked");
+    assert.deepEqual(fs.readdirSync(project).sort(), ["assets", "package.json"]);
+});
+
+test("doctor --local reads the selected project without an engine, bridge or MCP runtime", (t) => {
+    const { project, root } = sandbox(t);
+    // Only the CLI and local project reader are present. Loading a runtime dependency would fail.
+    const kit = path.join(root, "kit");
+    const tool = path.join(kit, "tools/cocos-mcp");
+    fs.mkdirSync(path.join(tool, "lib"), { recursive: true });
+    fs.copyFileSync(path.resolve(__dirname, "../../../package.json"), path.join(kit, "package.json"));
+    for (const name of ["cli.js", "lib/onboarding.js", "lib/paths.js"]) {
+        fs.copyFileSync(path.resolve(__dirname, "..", name), path.join(tool, name));
+    }
+    const pkg = JSON.stringify({ name: "CloudRail", creator: { version: "3.8.8" } });
+    fs.writeFileSync(path.join(project, "package.json"), pkg);
+    const settings = path.join(project, "settings/v2/packages/project.json");
+    const designResolution = { width: 1200, height: 800, fitWidth: true, fitHeight: true };
+    fs.mkdirSync(path.dirname(settings), { recursive: true });
+    const data = JSON.stringify({ general: { designResolution } });
+    fs.writeFileSync(settings, data);
+    const before = fs.readdirSync(project, { recursive: true }).sort();
+    const result = spawnSync(process.execPath, [path.join(tool, "cli.js"), "doctor", "--local", "--project", path.relative(root, project)], {
+        cwd: root, env, encoding: "utf8", timeout: 10000, windowsHide: true,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.ok, true);
+    assert.equal(report.version, version);
+    assert.equal(report.projectDir, project);
+    assert.equal(report.creator, "3.8.8");
+    assert.equal(report.supported, true);
+    assert.equal(report.name, "CloudRail");
+    assert.deepEqual(report.designResolution, designResolution);
+    assert.equal(report.engine, undefined);
+    assert.equal(report.bridge, undefined);
+    assert.deepEqual(fs.readdirSync(project, { recursive: true }).sort(), before);
+    assert.equal(fs.readFileSync(settings, "utf8"), data);
+    assert.equal(fs.readFileSync(path.join(project, "package.json"), "utf8"), pkg);
+});
+
+test("doctor --local tolerates missing or invalid settings and reports unsupported projects", (t) => {
+    const { project, root, json } = sandbox(t);
+    const args = ["doctor", "--local"];
+    const missing = json(args);
+    assert.equal(missing.name, null);
+    assert.equal(missing.designResolution, null);
+    const settings = path.join(project, "settings/v2/packages/project.json");
+    fs.mkdirSync(path.dirname(settings), { recursive: true });
+    fs.writeFileSync(settings, "{");
+    assert.equal(json(args).designResolution, null);
+    fs.writeFileSync(path.join(project, "package.json"), JSON.stringify({ creator: { version: "2.4.1" } }));
+    const unsupported = json(args, 1);
+    assert.equal(unsupported.ok, false);
+    assert.equal(unsupported.creator, "2.4.1");
+    assert.equal(unsupported.supported, false);
+    assert.match(unsupported.nextStep, /3\.8\.8/);
+    fs.writeFileSync(path.join(project, "package.json"), "{");
+    assert.equal(json(args, 1).creator, null);
+    assert.equal(json([...args, "--project", root], 1).supported, false);
+});
+
+test("--local only applies to doctor and accepts only project selection", (t) => {
+    const { project, engine, run } = sandbox(t);
+    assert.equal(run(["config", "--local", "--client", "codex", "--project", project, "--apply"], 1), "");
+    assert.equal(run(["doctor", "--local", "--engine", engine], 1), "");
+    assert.equal(run(["doctor", "--local", "--client", "codex"], 1), "");
     assert.deepEqual(fs.readdirSync(project).sort(), ["assets", "package.json"]);
 });
 

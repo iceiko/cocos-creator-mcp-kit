@@ -133,6 +133,39 @@ test("resources: a guide per enabled domain and the knowledge files", () => {
     assert.match(readResource("cocos://guide/cocos_editor", { groups: ["editor"] }).text, /^# cocos_editor/);
 });
 
+test("local read-only ops skip the editor probe while component reflection and note writes still probe", async (t) => {
+    const project = makeProject();
+    const { daemon, front, call } = await startDaemon(project);
+    t.after(() => {
+        front.peer.close();
+        daemon.stop("test");
+    });
+    const probe = t.mock.method(daemon.link, "ensureOnline");
+    const engine = t.mock.method(daemon.headless, "request", async () => ({ value: { name: "cc.Sprite", properties: [] } }));
+    const run = async (tool, op, params) => {
+        const reply = await call(tool, { op, params });
+        assert.equal(reply.ok, true, JSON.stringify(reply.error));
+        return reply.result;
+    };
+
+    const note = await run("cocos_knowledge", "note_write", { name: "guide", title: "Guide", content: "Local fixture" });
+    assert.equal(probe.mock.callCount(), 1);
+    probe.mock.resetCalls();
+    await run("cocos_editor", "project_info");
+    await run("cocos_knowledge", "topics");
+    await run("cocos_knowledge", "read", { topic: note.topic });
+    await run("cocos_knowledge", "search", { query: "fixture" });
+    await run("cocos_knowledge", "rules");
+    await run("cocos_animation", "presets");
+    assert.equal(probe.mock.callCount(), 0);
+    assert.equal(engine.mock.callCount(), 0);
+
+    const sprite = await run("cocos_knowledge", "component", { name: "Sprite" });
+    assert.equal(probe.mock.callCount(), 1);
+    assert.equal(sprite.via, "headless");
+    assert.equal(engine.mock.callCount(), 1);
+});
+
 test("cocos_editor: help, project info, and node and asset selection", async () => {
     const env = await setup();
     try {

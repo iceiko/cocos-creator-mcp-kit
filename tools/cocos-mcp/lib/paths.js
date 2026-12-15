@@ -38,15 +38,30 @@ function runtimePaths(projectDir) {
     };
 }
 
-function assertProjectDir(projectDir) {
-    const pkg = path.join(projectDir, "package.json");
-    let creator;
+function readJson(file) {
     try {
-        creator = JSON.parse(fs.readFileSync(pkg, "utf8")).creator;
+        return JSON.parse(fs.readFileSync(file, "utf8"));
     } catch {
-        creator = undefined;
+        return null;
     }
-    if (!creator || !creator.version) {
+}
+
+function readProjectPackage(projectDir) {
+    return readJson(path.join(projectDir, "package.json")) || {};
+}
+
+function readProjectSettings(projectDir) {
+    const project = readJson(path.join(projectDir, "settings", "v2", "packages", "project.json")) || {};
+    return {
+        designResolution: project.general?.designResolution || null,
+        layers: project.layer,
+        sortingLayers: project["sorting-layer"]?.layers,
+    };
+}
+
+function assertProjectDir(projectDir) {
+    const { creator } = readProjectPackage(projectDir);
+    if (!creator?.version) {
         throw new Error(`not a Cocos Creator project (package.json without creator.version): ${projectDir}`);
     }
     return creator.version;
@@ -89,6 +104,8 @@ module.exports = {
     normalizeProjectDir,
     samePath,
     runtimePaths,
+    readProjectPackage,
+    readProjectSettings,
     assertProjectDir,
     computeCodeHash,
 };
