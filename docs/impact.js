@@ -2,7 +2,8 @@
 
 const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-let lang = ['zh', 'en'].includes(params.get('lang')) ? params.get('lang') : navigator.language.startsWith('zh') ? 'zh' : 'en';
+const localizedPage = /(^|\/)zh\/impact\.html$/.test(location.pathname);
+let lang = ['zh', 'en'].includes(params.get('lang')) ? params.get('lang') : localizedPage ? 'zh' : navigator.language.startsWith('zh') ? 'zh' : 'en';
 const t = (en, zh) => lang === 'zh' ? zh : en;
 const { createIndex, accepts } = globalThis.CocosAssetImpact;
 let index;
@@ -13,6 +14,13 @@ let progress = '';
 let loadId = 0;
 let copyId = 0;
 let copyTimer;
+let selectionError = '';
+
+function selectionMessage() {
+    if (selectionError === 'project') return t('You selected the project folder. Open its assets folder and try again.', '选择的是 Cocos 工程目录，请进入它的 assets 目录后重试。');
+    if (selectionError === 'subfolder') return t('You selected a subfolder. Go back and choose the project’s assets folder.', '选择的是 assets 子目录，请返回并选择工程下的 assets 目录。');
+    return '';
+}
 
 function tag(name, value, className) {
     const node = document.createElement(name);
@@ -35,18 +43,26 @@ function controls() {
     el('search').placeholder = t('Filter by filename or path', '输入文件名或路径');
     el('ask').textContent = t('Check in your project', '让 AI 复查');
     el('skill').textContent = t('Install the AI skill ↗', '安装 AI 技能 ↗');
-    el('skill').href = location.protocol === 'file:' ? 'workflows.md#skill' : 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.0/docs/workflows.md#skill';
-    el('home').href = `index.html?lang=${lang}`;
+    el('skill').href = location.protocol === 'file:' && localizedPage ? '../workflows.md#skill' : location.protocol === 'file:' ? 'workflows.md#skill' : 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.1/docs/workflows.md#skill';
+    el('home').href = localizedPage ? '../zh/' : `index.html?lang=${lang}`;
     for (const id of ['connect', 'back']) {
-        el(id).href = `index.html?lang=${lang}#connect`;
+        el(id).href = localizedPage ? '../zh/#connect' : `index.html?lang=${lang}#connect`;
         el(id).textContent = t('Connect your assistant', '接入编程助手');
+    }
+    const languageLink = el('languageLink');
+    if (languageLink) {
+        languageLink.href = localizedPage ? '../impact.html' : 'zh/impact.html';
+        languageLink.textContent = lang === 'zh' ? 'English' : '简体中文';
     }
 }
 
 function updateStatus() {
     el('sample').setAttribute('aria-pressed', String(sample && !progress));
     el('status').setAttribute('role', 'status');
-    if (progress) el('status').textContent = t('Reading files ', '正在读取文件 ') + progress;
+    if (selectionError) {
+        el('status').setAttribute('role', 'alert');
+        el('status').textContent = selectionMessage();
+    } else if (progress) el('status').textContent = t('Reading files ', '正在读取文件 ') + progress;
     else if (!paths.length) {
         el('status').setAttribute('role', 'alert');
         el('status').textContent = t('Choose the assets directory containing Creator .meta files.', '请选择含有 Creator .meta 文件的 assets 目录。');
@@ -138,7 +154,7 @@ function drawTrace() {
     if (progress) return;
     const trace = index.trace(selected, { limit: 100, maxDepth: 8 });
     if (!selected || !trace.ok) {
-        el('results').textContent = selected ? trace.error : t('No matching assets.', '找不到匹配的资源。');
+        el('results').textContent = selected ? trace.error : selectionMessage() || t('No matching assets.', '找不到匹配的资源。');
         if (selected || !paths.length) warnings(trace);
         return;
     }
@@ -160,6 +176,7 @@ function drawTrace() {
 function display(next, isSample) {
     index = next;
     sample = isSample;
+    selectionError = '';
     progress = '';
     paths = index.list();
     selected = sample ? 'assets/cloud-rail.png' : paths[0] || '';
@@ -179,6 +196,20 @@ function showSample() {
 async function readFolder(files) {
     const token = ++loadId;
     const next = createIndex();
+    const names = files.map(file => file.webkitRelativePath || file.name);
+    const roots = new Set(names.map(name => name.split('/')[0]).filter(Boolean));
+    const root = [...roots][0] || '';
+    const projectRoot = names.some(name => /(^|\/)package\.json$/.test(name)) &&
+        names.some(name => /(^|\/)assets\//.test(name));
+    const assetsRoot = roots.size === 1 && root === 'assets' && names.some(name => name.startsWith('assets/'));
+    if (projectRoot) {
+        showInvalid('project');
+        return;
+    }
+    if (!assetsRoot) {
+        showInvalid('subfolder');
+        return;
+    }
     const inputs = files.filter(file => file.webkitRelativePath.startsWith('assets/') && accepts(file.webkitRelativePath));
     paths = [];
     progress = `0 / ${inputs.length}`;
@@ -201,6 +232,19 @@ async function readFolder(files) {
         updateStatus();
     }
     display(next, false);
+}
+
+function showInvalid(kind) {
+    index = createIndex();
+    sample = false;
+    progress = '';
+    paths = [];
+    selected = '';
+    selectionError = kind;
+    el('search').value = '';
+    el('search').disabled = false;
+    updateStatus();
+    drawAssets();
 }
 
 el('copy').onclick = async () => {

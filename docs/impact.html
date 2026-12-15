@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,7 +7,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Cocos Creator asset references · Cocos Creator MCP Kit</title>
   <meta name="description" content="Check which saved Cocos scenes, Prefabs and sprite fields use an asset. Try the included project or inspect a local assets folder in your browser.">
+  <meta property="og:title" content="Cocos Creator asset references · Cocos Creator MCP Kit">
+  <meta property="og:description" content="Trace cloud-rail.png from Board.prefab to Canvas/Board in CloudRail.scene, or inspect your saved assets locally.">
   <meta property="og:image" content="https://iceiko.github.io/cocos-creator-mcp-kit/media/kit.jpg">
+  <meta property="og:url" content="https://iceiko.github.io/cocos-creator-mcp-kit/impact.html">
+  <link rel="canonical" href="https://iceiko.github.io/cocos-creator-mcp-kit/impact.html">
+  <link rel="alternate" hreflang="en" href="https://iceiko.github.io/cocos-creator-mcp-kit/impact.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html">
+  <link rel="alternate" hreflang="x-default" href="https://iceiko.github.io/cocos-creator-mcp-kit/impact.html">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="kit.css">
   <link rel="stylesheet" href="impact.css">
@@ -20,6 +27,7 @@
   <nav>
     <a id="connect" href="index.html#connect">Connect your assistant</a>
     <a href="https://github.com/iceiko/cocos-creator-mcp-kit">GitHub ↗</a>
+    <a href="zh/impact.html" id="languageLink">简体中文</a>
     <button type="button" id="language">简体中文</button>
   </nav>
 </header>
@@ -51,7 +59,16 @@
         <p id="target"></p>
         <p id="counts"></p>
       </div>
-      <div id="results"></div>
+      <div id="results">
+        <div class="route">
+          <div class="route-label">Direct</div>
+          <div class="chain"><div class="hop"><b>assets/Board.prefab</b><code>Board → cc.Sprite._spriteFrame  cc.SpriteFrame</code></div></div>
+        </div>
+        <div class="route">
+          <div class="route-label">Indirect</div>
+          <div class="chain"><div class="hop"><b>assets/Board.prefab</b><code>Board → cc.Sprite._spriteFrame  cc.SpriteFrame</code></div><div class="hop" data-kind="scene"><b>assets/CloudRail.scene</b><code>Canvas/Board → cc.PrefabInfo.asset  cc.Prefab</code></div></div>
+        </div>
+      </div>
       <div id="warnings"></div>
       <div class="handoff" id="handoff">
         <div class="prompt-row"><h2 id="ask">Check in your project</h2><button id="copy" type="button">Copy prompt</button></div>

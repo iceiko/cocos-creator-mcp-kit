@@ -41,7 +41,7 @@ const tasks = {
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
 const clientNames = { codex: 'Codex', claude: 'Claude Code', cursor: 'Cursor' };
 const release = byId('zip').href;
-const archiveSha256 = 'd6c5a7eca3b97f32fcef15154a9f00349a80f2ecbeadedbabd36eb56e6b8012c';
+const archiveSha256 = "";
 
 function setupPrompt() {
     const name = clientNames[client];
@@ -49,13 +49,13 @@ function setupPrompt() {
     const config = `node tools/cocos-mcp/cli.js config --client ${client} --project "<project>" --engine "<engine>"`;
     const download = `${release}\n${release}.sha256` + (archiveSha256 ? `\nSHA-256 ${archiveSha256}` : '');
     if (lang === 'zh') {
-        return `帮我把 Cocos Creator MCP Kit v0.3.0 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8、Node.js 22+ 和本机引擎路径。有多个工程或引擎时先让我选。\n` +
+        return `帮我把 Cocos Creator MCP Kit v0.3.1 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8、Node.js 22+ 和本机引擎路径。有多个工程或引擎时先让我选。\n` +
             `下载下面的 ZIP，核对摘要。仅在一致后解压到工程外的固定新目录。\n${download}\n` +
             `在解压目录用实际路径替换占位符。先运行 node tools/cocos-mcp/cli.js doctor --project "<project>" --engine "<engine>"，确认工程和引擎，再运行 ${config}。\n` +
             `只允许在工程内新建 ${file}。若目标缺失，给 config 命令加 --apply。若已有配置，保留原文件，只展示 cocos 条目的合并建议，隐藏其他配置值。编辑器桥、全局设置、信任设置和项目资源由我管理。\n` +
             `告诉我怎样重开 ${name} 并检查 cocos。连通后用 cocos_status 核对工程路径，只读查询场景中的相机节点。`;
     }
-    return `Connect Cocos Creator MCP Kit v0.3.0 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json, Node.js 22+ and the local engine. Ask me to choose if you find multiple projects or engines.\n` +
+    return `Connect Cocos Creator MCP Kit v0.3.1 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json, Node.js 22+ and the local engine. Ask me to choose if you find multiple projects or engines.\n` +
         `Download this ZIP. Only extract it after the hash matches. Use a new permanent folder outside the project.\n${download}\n` +
         `From the extracted folder, substitute the actual paths. Run node tools/cocos-mcp/cli.js doctor --project "<project>" --engine "<engine>" to verify the project and engine. Then run ${config}.\n` +
         `The only permitted project change is creating ${file}. Add --apply to config if the destination is absent. If it exists, keep it intact and show only the proposed cocos entry. Leave the editor bridge, global settings, trust and game assets to me.\n` +
@@ -112,7 +112,8 @@ const strings = {
 };
 
 const params = new URLSearchParams(location.search);
-let lang = ['zh', 'en'].includes(params.get('lang')) ? params.get('lang') : navigator.language.startsWith('zh') ? 'zh' : 'en';
+const localizedPage = /(^|\/)zh\/(?:index\.html)?$/.test(location.pathname);
+let lang = ['zh', 'en'].includes(params.get('lang')) ? params.get('lang') : localizedPage ? 'zh' : navigator.language.startsWith('zh') ? 'zh' : 'en';
 let task = Object.hasOwn(tasks, params.get('task')) ? params.get('task') : 'scene';
 let client = Object.hasOwn(clients, params.get('client')) ? params.get('client') : 'codex';
 let edited = false;
@@ -121,7 +122,8 @@ const engine = 'D:/Creator/3.8.8/resources/resources/3d/engine';
 const remote = location.protocol === 'https:' || location.protocol === 'http:';
 
 function docs(href) {
-    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.0/docs/${href}` : href;
+    const relative = href.replace(/^\.\.\//, '');
+    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.1/docs/${relative}` : href;
 }
 for (const link of document.querySelectorAll('[data-doc]')) link.href = docs(link.getAttribute('href'));
 
@@ -176,11 +178,12 @@ function displayClient() {
 
 function displayImage() {
     const name = edited ? 'after' : 'before';
+    const mediaRoot = localizedPage ? '../' : '';
     byId('original').setAttribute('aria-pressed', String(!edited));
     byId('edited').setAttribute('aria-pressed', String(edited));
-    byId('fullCapture').href = `media/${name}.png`;
+    byId('fullCapture').href = `${mediaRoot}media/${name}.png`;
     byId('fullCapture').title = lang === 'zh' ? '查看 PNG 原图' : 'Open original PNG';
-    byId('capture').src = `media/${name}-preview.jpg`;
+    byId('capture').src = `${mediaRoot}media/${name}-preview.jpg`;
     byId('capture').alt = edited ? strings[lang].resultImage : strings[lang].image;
 }
 
@@ -202,7 +205,12 @@ function render() {
     byId('switcher').setAttribute('aria-label', text.group);
     byId('choices').setAttribute('aria-label', text.taskGroup);
     byId('clients').setAttribute('aria-label', text.clientGroup);
-    byId('impact').href = `impact.html?lang=${lang}`;
+    byId('impact').href = 'impact.html';
+    const languageLink = byId('languageLink');
+    if (languageLink) {
+        languageLink.href = localizedPage ? '../' : 'zh/';
+        languageLink.textContent = lang === 'zh' ? 'English' : '简体中文';
+    }
     byId('tourCommand').textContent = `node scripts/project-tour.js --lang ${lang} --engine "${engine}"`;
     resetCopy(document.querySelector('[data-copy="tourCommand"]'));
     resetCopy(document.querySelector('[data-copy="checkPrompt"]'));

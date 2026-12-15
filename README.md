@@ -1,26 +1,26 @@
 # Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en) · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.0/cocos-creator-mcp-kit-0.3.0.zip) · [11 workflows](docs/workflows.md)
+[简体中文](README.zh-CN.md) · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/) · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip) · [11 workflows](docs/workflows.md)
 
 **Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Ask which scene uses an asset, find the component behind a UI bug, edit animation tracks, check compilation and inspect the result in preview.
 
-[![Cloud Rail game camera in Cocos Creator and three sampled positions from CameraPan.anim. Explore the recorded results.](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en#tasks)
+[![Cloud Rail game camera in Cocos Creator and three sampled positions from CameraPan.anim. Explore the recorded results.](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/#tasks)
 
 A local MCP server and CLI for **Cocos Creator 3.8.8** and **Node.js 22+**. Independent community project · [26-second tour](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-v0.2.0-en.webm) · [MIT](LICENSE) · [CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
 
 ## Which scenes should I retest after replacing a sprite?
 
-[Open the asset explorer](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html?lang=en). The sample follows `cloud-rail.png` to `Board.prefab` and then to `Canvas/Board` in `CloudRail.scene`. Select your own `assets` directory to search locally in your browser. Check instance overrides and dynamic loading separately.
+[Open the asset explorer](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html). The sample follows `cloud-rail.png` to `Board.prefab` and then to `Canvas/Board` in `CloudRail.scene`. Select your own `assets` directory to search locally in your browser. Check instance overrides and dynamic loading separately.
 
 For repeat questions, install the **Cocos Asset Impact** skill in your project with GitHub CLI. Use `codex`, `claude-code` or `cursor`. The skill reads saved files with Node.js alone. [Skill and CLI guide](docs/workflows.md#skill)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.0
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.1
 ```
 
 ## Try it on a sample project
 
-Download the [v0.3.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.0/cocos-creator-mcp-kit-0.3.0.zip) and extract it. From that folder, run the command below with your Creator engine path. The tour uses the included sample, Node.js and your local engine. You can try it before setting up an AI client. [Find the engine folder](docs/usage.md#setup) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.0)
+Download the [v0.3.1 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip) and extract it. From that folder, run the command below with your Creator engine path. The tour uses the included sample, Node.js and your local engine. You can try it before setting up an AI client. [Find the engine folder](docs/usage.md#setup) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.1)
 
 ```sh
 node scripts/project-tour.js --lang en --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
@@ -37,7 +37,7 @@ The script talks to the MCP server over stdio. It works on a temporary copy of C
 
 ## Connect your coding assistant
 
-**Ask your agent to set it up.** Open a trusted project copy and choose your client below. Review and copy the setup prompt. It asks the agent to check Creator, verify the release checksum and create a project config if missing. For existing configs it proposes a merge. [Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=cursor#connect)
+**Ask your agent to set it up.** Open a trusted project copy and choose your client below. Review and copy the setup prompt. It asks the agent to check Creator, verify the release checksum and create a project config if missing. For existing configs it proposes a merge. [Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?client=cursor#connect)
 
 ### Manual setup
 

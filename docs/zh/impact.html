@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>改了这张图，哪些场景要测？ · Cocos Creator MCP Kit</title>
+  <meta name="description" content="查找 Creator 3.8.8 已保存的场景、预制体、动画和材质中的资源引用。示例路径为 cloud-rail.png → Board.prefab → CloudRail.scene 的 Canvas/Board。">
+  <meta property="og:title" content="改了这张图，哪些场景要测？ · Cocos Creator MCP Kit">
+  <meta property="og:description" content="从 cloud-rail.png 追到 Board.prefab，再定位 CloudRail.scene 的 Canvas/Board，也可以在浏览器中检查自己的 assets。">
+  <meta property="og:image" content="https://iceiko.github.io/cocos-creator-mcp-kit/media/kit.jpg">
+  <meta property="og:url" content="https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html">
+  <link rel="canonical" href="https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html">
+  <link rel="alternate" hreflang="en" href="https://iceiko.github.io/cocos-creator-mcp-kit/impact.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html">
+  <link rel="alternate" hreflang="x-default" href="https://iceiko.github.io/cocos-creator-mcp-kit/impact.html">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../kit.css">
+  <link rel="stylesheet" href="../impact.css">
+  <script defer src="../impact-data.js"></script>
+  <script defer src="../impact.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" id="home" href="../"><span class="mark" aria-hidden="true"></span>Cocos Creator MCP Kit</a>
+  <nav>
+    <a id="connect" href="../zh/#connect">接入编程助手</a>
+    <a href="https://github.com/iceiko/cocos-creator-mcp-kit">GitHub ↗</a>
+    <a href="../impact.html" id="languageLink">English</a>
+    <button type="button" id="language">English</button>
+  </nav>
+</header>
+<main>
+  <div class="intro-row">
+    <div>
+      <h1 id="title">改了这张图，哪些场景要测？</h1>
+      <p id="explain">查找 Creator 3.8.8 已保存的场景、预制体、动画和材质中的资源引用。</p>
+    </div>
+    <div class="source-buttons">
+      <button type="button" id="sample" aria-pressed="true">Cloud Rail 样例</button>
+      <input type="file" id="folder" webkitdirectory multiple hidden>
+      <button type="button" class="primary" id="choose">选择 assets 目录</button>
+    </div>
+  </div>
+  <div class="status-row">
+    <span id="status" role="status" aria-live="polite"></span>
+    <span id="local">文件只在当前浏览器标签页内处理。</span>
+  </div>
+  <div class="workspace">
+    <aside>
+      <label for="search" id="searchLabel">工程资源</label>
+      <input id="search" type="search" spellcheck="false" autocomplete="off" placeholder="输入文件名或路径">
+      <div id="assets"></div>
+      <p id="more"></p>
+    </aside>
+    <article>
+      <div class="heading">
+        <p id="target"></p>
+        <p id="counts"></p>
+      </div>
+      <div id="results">
+        <div class="route">
+          <div class="route-label">直接引用</div>
+          <div class="chain"><div class="hop"><b>assets/Board.prefab</b><code>Board → cc.Sprite._spriteFrame  cc.SpriteFrame</code></div></div>
+        </div>
+        <div class="route">
+          <div class="route-label">间接引用</div>
+          <div class="chain"><div class="hop"><b>assets/Board.prefab</b><code>Board → cc.Sprite._spriteFrame  cc.SpriteFrame</code></div><div class="hop" data-kind="scene"><b>assets/CloudRail.scene</b><code>Canvas/Board → cc.PrefabInfo.asset  cc.Prefab</code></div></div>
+        </div>
+      </div>
+      <div id="warnings"></div>
+      <div class="handoff" id="handoff">
+        <div class="prompt-row"><h2 id="ask">让 AI 复查</h2><button id="copy" type="button">复制提问</button></div>
+        <p id="prompt"></p>
+        <a id="skill" href="../workflows.md#skill">安装 AI 技能 ↗</a>
+      </div>
+    </article>
+  </div>
+</main>
+<footer><span>Cocos Creator MCP Kit · MIT</span><a id="back" href="../zh/#connect">接入编程助手 →</a></footer>
+</body>
+</html>

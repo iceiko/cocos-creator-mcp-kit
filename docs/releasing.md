@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit · Building a release · 制作发行包
 
-[v0.3.0 release · 发行文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.0) · [Source · 源码](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.0) · [Project tour · 工程导览](proof.md#tour)
+[v0.3.1 release · 发行文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.1) · [Source · 源码](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.1) · [Project tour · 工程导览](proof.md#tour)
 
 Run these commands from a source checkout with Node.js 22 or 24 and Python 3. The packager uses the Python standard library offline. Users of the runtime ZIP only need Node.js and the Creator components required by their chosen workflow.
 
@@ -36,7 +36,7 @@ Use the actual filename from the previous command. `--check` rebuilds the expect
 用上一步打印的实际文件名替换下例。`--check` 会在内存中从同一份源码重建 ZIP，对比整个文件和外部校验值。检查试用包时加 `--preview`。
 
 ```sh
-npm run release -- --check build/releases/cocos-creator-mcp-kit-0.3.0.zip
+npm run release -- --check build/releases/cocos-creator-mcp-kit-0.3.1.zip
 ```
 
 Extract the ZIP into an empty directory and run the README quick start from there. Check the sample and CLI under the conditions claimed in the release notes. Record engine-dependent skips, actual Creator editor runs and browser previews. Attach both the verified ZIP and its checksum to the release for that source revision.
@@ -50,7 +50,7 @@ Use the same source revision for the ZIP and MCPB. Use `python3` where required.
 使用同一个源码版本构建 ZIP 和 MCPB。按本机环境将 `python` 换成 `python3`。
 
 ```sh
-python -B scripts/bundle.py build/releases/cocos-creator-mcp-kit-0.3.0.zip --check-registry
+python -B scripts/bundle.py build/releases/cocos-creator-mcp-kit-0.3.1.zip --check-registry
 ```
 
 The packager checks the runtime files against the source tree and writes `cocos-creator-mcp-kit.mcpb` and its SHA-256 to `build/bundles/`. For a new release, first build without `--check-registry`, then update the version, HTTPS download URL and hash in `server.json` and rerun with the flag. Download the published files and verify both hashes. [MCPB package requirements](https://modelcontextprotocol.io/registry/package-types#mcpb-packages)
@@ -67,13 +67,13 @@ For an archival rebuild, use the `v0.1.0` tag for the original ZIP. Use the firs
 
 `node scripts/build-impact.js` 从技能扫描器和 Cloud Rail 的 5 份文件重建 `docs/impact-data.js`，CI 逐字节检查。打包时将 `docs/kit.js` 中的 `archiveSha256` 设为空字符串，提示词会给出校验文件的链接。发布后给网站补上已验证的 ZIP 摘要。
 
-To rebuild the published v0.3.0 ZIP, check out [its tag](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.0). The live site can advance independently. Its AI setup prompt pins the URL and digest of a published ZIP. Update the prompt after publishing each new ZIP so the archive never needs to include its own digest.
+To rebuild the published v0.3.1 ZIP, check out [its tag](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.1). The live site can advance independently. Its AI setup prompt pins the URL and digest of a published ZIP. Update the prompt after publishing each new ZIP so the archive never needs to include its own digest.
 
-复建已发布的 v0.3.0 ZIP 请用[对应标签](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.0)。在线演示页可以单独更新。AI 接入指令引用已发布的 ZIP 和摘要，因此每次正式发布 ZIP 后再同步网页指令，避免包内包含自身摘要。
+复建已发布的 v0.3.1 ZIP 请用[对应标签](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.1)。在线演示页可以单独更新。AI 接入指令引用已发布的 ZIP 和摘要，因此每次正式发布 ZIP 后再同步网页指令，避免包内包含自身摘要。
 
-The source manifest in `scripts/release.py` names each included file. Add new runtime dependencies there. The guides and web pages, media and Cloud Rail project are three optional groups. Every group present needs all its listed files. The packager rejects symbolic links and junctions in the input paths.
+The source manifest in `scripts/release.py` names each included file. Add new runtime dependencies there. The guides and web pages, localized web pages, media and Cloud Rail project are optional groups. Every group present needs all its listed files. The packager rejects symbolic links and junctions in the input paths.
 
-源码仓库的 `scripts/release.py` 逐个列出要打包的文件，新增运行依赖时同步更新清单。指南与网页、媒体文件、Cloud Rail 工程各为一组，每组可整体省略，一旦加入就要配齐。输入路径中的符号链接和目录联接会触发报错。
+源码仓库的 `scripts/release.py` 逐个列出要打包的文件，新增运行依赖时同步更新清单。指南与网页、中文网页、媒体文件、Cloud Rail 工程各为一组，每组可整体省略，一旦加入就要配齐。输入路径中的符号链接和目录联接会触发报错。
 
 Each entry uses a fixed timestamp and file mode. Sorted entries use ZIP's uncompressed storage for repeatable bytes. `SHA256SUMS` lists each payload file. To check an extracted package on Linux, run `sha256sum -c SHA256SUMS` in the extracted directory. On macOS use `shasum -a 256 -c SHA256SUMS`. On Windows compare `Get-FileHash -Algorithm SHA256 <zip-path>` with the published `.zip.sha256` before extracting.
 
