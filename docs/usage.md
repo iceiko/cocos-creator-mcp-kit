@@ -1,0 +1,192 @@
+# Using Prefab Proof · 使用指南
+
+**Cocos Creator 3.8.8 · Node.js 22+**
+
+[Check your setup · 环境检查](#setup) · [Connect an AI client · 接入客户端](#clients) · [Editor bridge · 编辑器桥](#bridge) · [Everyday commands · 日常命令](#commands) · [Tool reference · 工具](#tools) · [Troubleshooting · 排错](#trouble)
+
+<a id="setup"></a>
+
+## Check your setup · 环境检查
+
+Run these PowerShell 7 examples from the unpacked package. Point `$Project` at the folder containing your game's `package.json`. Use a trusted project copy for your first run. Headless operations can load compiled project scripts.
+
+在解压后的工具目录运行以下 PowerShell 7 命令。`$Project` 指向包含游戏 `package.json` 的目录。初次试用选可信工程的副本，无头操作可能加载已编译的项目脚本。
+
+```powershell
+$Cli = (Resolve-Path './tools/cocos-mcp/cli.js').Path
+$Project = 'D:/Games/My Project'
+node $Cli --help
+node $Cli doctor --project $Project
+```
+
+`doctor` reads local files. Check `projectDir`, `creator`, `engine.available`, `bridge.state` and `nextStep`. Exit code `0` means the project targets 3.8.8 and at least one backend is installed. `bridge.live` stays `unchecked` until you run a live check with `status`.
+
+`doctor` 只读本地文件。核对项目路径、Creator 版本、引擎和桥安装状态，再看 `nextStep`。退出码 `0` 表示工程版本为 3.8.8，且找到了引擎或匹配本包的桥。`bridge.live` 显示 `unchecked`，在线状态用 `status` 查询。
+
+**Headless · 无头读写**
+
+Choose the engine folder that contains `bin/.cache/dev/editor/loader.js`. On Windows, look next to `CocosCreator.exe` under `resources/resources/3d/engine`. Use `--engine` for one invocation, or set the variable below for the current PowerShell session.
+
+选择包含 `bin/.cache/dev/editor/loader.js` 的引擎目录。Windows 下从 `CocosCreator.exe` 所在目录进入 `resources/resources/3d/engine`。`--engine` 仅作用于本次命令，下面的环境变量可用于当前 PowerShell 会话。
+
+```powershell
+$Engine = 'D:/Creator/3.8.8/resources/resources/3d/engine'
+node $Cli doctor --project $Project --engine $Engine
+$env:COCOS_MCP_ENGINE_ROOT = $Engine
+```
+
+Lookup order · 引擎查找顺序
+
+`--engine` → `COCOS_MCP_ENGINE_ROOT` → Creator custom engine profile / 自定义引擎设置 → `<project>/engine-workspaces/cocos-3.8.8` → built-in engine beside `COCOS_CREATOR_EXECUTABLE` / 可执行文件旁的内置引擎。
+
+<a id="clients"></a>
+
+## Connect an AI client · 接入客户端
+
+Choose one command. Merge its output into the corresponding file under `$Project`, preserving other servers. The paths are absolute. Generate a fresh entry on each machine or after moving a folder. For editor-only setup, omit `--engine` and use the bridge below.
+
+任选一条命令，把输出合并到 `$Project` 下对应的配置文件，保留已有条目。路径为本机绝对路径，换电脑或移动目录后重新生成。仅操作在线编辑器时可省略 `--engine`，按下一节安装桥。
+
+| Client · 客户端 | Command · 命令 | Project file · 工程配置 |
+| --- | --- | --- |
+| Cursor | `node $Cli config --client cursor --project $Project --engine $Engine` | `.cursor/mcp.json` |
+| Claude Code | `node $Cli config --client claude --project $Project --engine $Engine` | `.mcp.json` |
+| Codex | `node $Cli config --client codex --project $Project --engine $Engine` | `.codex/config.toml` in a trusted project / 受信任工程 |
+
+The client starts `mcp` over stdio. In Claude Code, run `claude mcp get cocos` from the project folder to check the entry. In Codex, use `/mcp`. Reopen the client after editing its config. [Codex MCP guide](https://developers.openai.com/codex/mcp)
+
+客户端通过 stdio 启动 `mcp`。修改配置后重新打开客户端。在工程目录执行 `claude mcp get cocos` 可核对 Claude Code 条目，Codex 可用 `/mcp`。在对话中试一次只读请求。
+
+> Call `cocos_status`. Report the project path, editor state and engine availability. Only read the current state.
+>
+> 调用 `cocos_status`，告诉我当前工程路径、编辑器状态和引擎可用性。只查询。
+
+<a id="bridge"></a>
+
+## Editor bridge · 编辑器桥
+
+Preview the files first. `--apply` installs `extensions/cocos-client-mcp-bridge` in the selected project. Repeating an identical installation returns `changed: false`. The installer stops on local changes or conflicting files.
+
+先预览文件清单，核对工程路径。加 `--apply` 后安装到该工程的 `extensions/cocos-client-mcp-bridge`。重复安装相同内容返回 `changed: false`。遇到已有改动或同名冲突会停止。
+
+```powershell
+node $Cli install-bridge --project $Project
+node $Cli install-bridge --project $Project --apply
+```
+
+Open or reload the project in Creator. Enable **Cocos Creator MCP Bridge** in **Extension Manager**. Check `editor.state` for `online`. Read `sceneReady` and `dirty` before editing an open scene.
+
+打开或重新加载工程，在 Creator **扩展管理器** 中启用 **Cocos Creator MCP Bridge**。运行下列查询，确认 `editor.state` 为 `online`。编辑当前场景前查看 `sceneReady` 和 `dirty`。
+
+```powershell
+node $Cli status --project $Project
+node $Cli call cocos_query '{"kind":"scene"}' --project $Project
+node $Cli call cocos_query '{"kind":"tree","limit":20}' --project $Project
+```
+
+<a id="commands"></a>
+
+## Everyday commands · 日常命令
+
+`call` takes a tool name and one JSON object. Pass the same object as the tool arguments in an MCP client. Include `--project` when switching projects. When omitted, the CLI first checks the working directory, then the project containing the CLI.
+
+`call` 接工具名和一个 JSON 对象。在 MCP 客户端中把同一对象作为工具参数。切换工程时建议明确写 `--project`。省略时优先使用当前工作目录的 Creator 工程，其次使用工具所在的工程。
+
+**Inspect a saved Prefab · 读取已保存的 Prefab**
+
+`kind: tree` and `kind: node` with `target` read the file from disk through the headless engine. Replace the example file and node paths with your own. Use the editor backend for files open in Creator.
+
+`tree` 和 `node` 指定 `target` 后通过无头引擎读取磁盘文件。把示例路径替换成工程里的文件和节点名。Creator 正在打开的文件应通过编辑器后端修改。
+
+```powershell
+node $Cli call cocos_query '{"kind":"tree","target":"db://assets/Title.prefab"}' --project $Project
+node $Cli call cocos_query '{"kind":"node","target":"db://assets/Title.prefab","node":"Title/Badge","components":["cc.Label"]}' --project $Project
+node $Cli call cocos_query '{"kind":"check","target":"db://assets/Title.prefab"}' --project $Project
+```
+
+`check` reports missing scripts, missing assets and whether re-saving would change the file. For a tested edit and independent byte comparison, follow the [demo](proof.md).
+
+`check` 检查缺失脚本、缺失资源和回存差异。修改演示与独立逐字节验收见[示例说明](proof.md)。
+
+**Project notes · 工程笔记**
+
+`rules` reads the project's root `AGENTS.md`. `note_write` creates or replaces `.cocos-mcp/notes/<name>.md`. Names use lowercase letters, digits and hyphens. Use `read` with the topic returned by `topics`.
+
+`rules` 读取工程根目录的 `AGENTS.md`。`note_write` 会创建或替换 `.cocos-mcp/notes/<name>.md`。名称可用小写英文、数字和连字符。用 `topics` 查看条目，再把 `topic` 交给 `read`。
+
+```powershell
+node $Cli call cocos_knowledge '{"op":"rules"}' --project $Project
+node $Cli call cocos_knowledge '{"op":"topics"}' --project $Project
+node $Cli call cocos_knowledge '{"op":"search","params":{"query":"Prefab"}}' --project $Project
+```
+
+**Jobs and logs · 任务与日志**
+
+A call returning `status: running` is still active. Poll its `jobId` before retrying a write. Log sources are `editor`, `compile`, `calls`, `daemon` and `headless`.
+
+若返回 `status: running`，先用原 `jobId` 查结果，避免重复提交写入。可选日志源为 `editor`、`compile`、`calls`、`daemon`、`headless`。
+
+```powershell
+node $Cli call cocos_job '{"action":"list"}' --project $Project
+node $Cli call cocos_job '{"action":"wait","jobId":"REPLACE_WITH_JOB_ID"}' --project $Project
+node $Cli call cocos_logs '{"source":"compile","level":"error","limit":10}' --project $Project
+```
+
+**Stop and disable · 退出和停用**
+
+Close the MCP client connection and let running jobs finish. Disable **Cocos Creator MCP Bridge** in the project's Extension Manager to disconnect Creator. Use `stop` to shut down the shared project daemon. A second `stop` can confirm `no daemon running`. `status` starts it again. To disconnect permanently, remove this project's `cocos` entry from the client configuration.
+
+关闭客户端连接，等进行中的任务完成。在工程扩展管理器停用 **Cocos Creator MCP Bridge** 可断开编辑器。`stop` 关闭该工程共享的守护进程。稍后再次执行 `stop`，可确认 `no daemon running`。执行 `status` 会重新启动进程。长期停用时再移除客户端配置里的 `cocos` 条目。
+
+```powershell
+node $Cli stop --project $Project
+```
+
+<a id="tools"></a>
+
+## Tool reference · 工具清单
+
+Eight core tools and eight domain tools are available by default. Use `{"op":"help"}` on a domain tool to see parameters and backends. MCP clients with resource support can read `cocos://guide/cocos_ui` or the equivalent URI for another domain.
+
+默认提供 8 个核心工具和 8 个领域工具。领域工具用 `{"op":"help"}` 查看操作、参数和后端。支持资源的 MCP 客户端还能读取 `cocos://guide/<工具名>`。
+
+```powershell
+node $Cli call cocos_ui '{"op":"help"}' --project $Project
+node $Cli call cocos_editor '{"op":"preview_info"}' --project $Project
+```
+
+| Group · 分组 | Tool · 工具 | Purpose · 用途 |
+| --- | --- | --- |
+| `core` | `cocos_status`, `cocos_job` | Check state and jobs · 检查状态与任务 |
+| `core` | `cocos_refresh`, `cocos_logs` | Refresh imports and inspect logs · 刷新资源与查日志 |
+| `core` | `cocos_query`, `cocos_edit` | Inspect and edit nodes · 查询与批量编辑节点 |
+| `core` | `cocos_asset`, `cocos_capture` | Manage assets and capture views · 管理资源与截图 |
+| `editor` | `cocos_editor` | Project settings, preview, selection · 工程设置、预览和选中对象 |
+| `scene` | `cocos_scene` | Scene and Prefab lifecycle · 场景与 Prefab 操作 |
+| `view` | `cocos_view` | Scene view and focus · 场景视图与定位 |
+| `animation` | `cocos_animation` | Clips and animation mode · 动画片段与编辑模式 |
+| `spine` | `cocos_spine` | Skeletons and sockets · 骨骼与挂点 |
+| `text` | `cocos_text` | Find and edit text · 查找与修改文本 |
+| `ui` | `cocos_ui` | Controls, layout and checks · 控件、布局与检查 |
+| `knowledge` | `cocos_knowledge` | Project rules, component metadata and notes · 工程规则、组件信息和笔记 |
+
+Set `COCOS_MCP_GROUPS=core,ui` or `COCOS_MCP_EXCLUDE_GROUPS=animation,spine` in the client entry's `env`, then reconnect. Core tools include writes. `cocos_exec` is disabled by default. Setting `COCOS_MCP_ALLOW_EXEC=1` enables direct JavaScript execution with local process privileges.
+
+可在客户端条目的 `env` 里设置 `COCOS_MCP_GROUPS=core,ui` 或 `COCOS_MCP_EXCLUDE_GROUPS=animation,spine`，再重新连接。核心工具包含写操作。`cocos_exec` 默认关闭。设置 `COCOS_MCP_ALLOW_EXEC=1` 会允许使用本地进程权限直接执行 JavaScript。
+
+<a id="trouble"></a>
+
+For browser preview on the same computer, open `localUrl` from `cocos_editor` → `preview_info`. On narrow windows use Web Fullscreen in the device menu to see the complete sample. `platform` is a preference. To verify Game panel playback, check the panel and the current `[PreviewInEditor]` log entries.
+
+同机预览时，使用 `cocos_editor` 的 `preview_info` 返回的 `localUrl`。侧边浏览器窗口窄时，打开机型菜单选择“网页全屏”可显示完整样例。`platform` 是偏好设置。确认编辑器内预览时，查看 Game 面板和本次的 `[PreviewInEditor]` 日志。
+
+## Troubleshooting · 排错
+
+| Symptom · 现象 | Next step · 处理 |
+| --- | --- |
+| `supported: false` | Check `--project` and `package.json` → `creator.version`. 核对工程根目录，确认版本为 3.8.8。 |
+| `engine.available: false` | Check `loader.js`, then retry with `--engine`. Regenerate the client entry if it contains the old path. 核对加载器路径，用 `--engine` 重试，若客户端保留了旧路径则重新生成条目。 |
+| `editor.state: offline` | Check `bridge.state`, enable the extension and reopen the selected project. 查看桥安装状态，启用扩展并重新打开目标工程。 |
+| `bridge.state: conflict` | Review the listed file and local edits before changing the installation. 先核对提示的文件与本地改动。 |
+| Missing project components · 项目组件缺失 | Open the project once in Creator, wait for compilation, then inspect compile errors. 在 Creator 打开工程，等编译完成后检查编译错误。 |
+| Slow first `status` · 首次状态查询较慢 | `status` waits for the live bridge. Use `doctor` for local setup or `call cocos_status '{"live":false}'` for cached state. 在线检查会等桥重连。环境检查用 `doctor`，查询缓存状态可传 `live:false`。 |

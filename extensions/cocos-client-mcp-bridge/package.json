@@ -1,0 +1,76 @@
+{
+  "name": "cocos-client-mcp-bridge",
+  "title": "Cocos Creator MCP Bridge",
+  "package_version": 2,
+  "version": "0.1.0",
+  "author": "Cocos Creator MCP contributors",
+  "description": "Connect this project to the local Prefab Proof MCP server for editing and live Creator status.",
+  "main": "./dist/source-project-main.js",
+  "contributions": {
+    "scene": {
+      "script": "./dist/scene.js"
+    },
+    "messages": {
+      "programming:compile-start": {
+        "methods": [
+          "onCompileStart"
+        ]
+      },
+      "programming:compiled": {
+        "methods": [
+          "onCompiled"
+        ]
+      },
+      "programming:pack-build-end": {
+        "methods": [
+          "onPackBuildEnd"
+        ]
+      },
+      "asset-db:ready": {
+        "methods": [
+          "onAssetDbReady"
+        ]
+      },
+      "asset-db:close": {
+        "methods": [
+          "onAssetDbClose"
+        ]
+      },
+      "asset-db:refresh-finish": {
+        "methods": [
+          "onRefreshFinish"
+        ]
+      },
+      "asset-db:asset-change": {
+        "methods": [
+          "onAssetChange"
+        ]
+      },
+      "asset-db:asset-add": {
+        "methods": [
+          "onAssetAdd"
+        ]
+      },
+      "asset-db:asset-delete": {
+        "methods": [
+          "onAssetDelete"
+        ]
+      },
+      "scene:ready": {
+        "methods": [
+          "onSceneReady"
+        ]
+      },
+      "scene:close": {
+        "methods": [
+          "onSceneClose"
+        ]
+      },
+      "query-bridge-state": {
+        "methods": [
+          "queryBridgeState"
+        ]
+      }
+    }
+  }
+}

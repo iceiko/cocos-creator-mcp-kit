@@ -1,0 +1,16 @@
+{
+  "name": "cocos-mcp-prefab-proof",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Inspect, edit and verify Cocos Creator 3.8.8 scenes and prefabs with MCP or a local CLI.",
+  "engines": { "node": ">=22" },
+  "bin": { "prefab-proof": "tools/cocos-mcp/cli.js" },
+  "scripts": {
+    "test": "node --test tools/cocos-mcp/test/*.test.js",
+    "demo": "node scripts/demo.js",
+    "demo:cloud-rail": "node scripts/cloud-rail.js",
+    "release": "node scripts/release.js",
+    "check:serializer": "node tools/cocos-cli-vendor/build.mjs --check"
+  },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

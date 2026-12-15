@@ -1,0 +1,31 @@
+name: Workflow request · 工作场景建议
+description: Describe a task and how to tell it worked. 描述日常任务和验收办法。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or 中文. Use invented names and sample data. This issue is public.
+        此表单公开可见。请用虚构名称和示例数据，删去凭据、个人路径和私有资源。
+
+        **Security issues · 安全漏洞** → **Security → Report a vulnerability**
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do? · 想完成什么任务？
+      description: Where does the current approach slow you down? 现在哪一步最费时间？
+      placeholder: I check the same three Prefabs after every translation update. 每次更新翻译，我都要重查三个预制体。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How would you check the result? · 怎样验收？
+      description: Give one example with a visible or measurable outcome. 举一个能看到或测量结果的例子。
+      placeholder: List the labels that overflow and their node paths. 列出文本溢出的标签及其节点路径。
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: Where would you use it? · 在什么环境用？
+      placeholder: Creator version, client or CLI, editor or browser preview

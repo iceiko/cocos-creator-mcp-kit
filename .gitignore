@@ -1,0 +1,11 @@
+node_modules/
+temp/
+library/
+profiles/
+local/
+build/
+.cocos-mcp/
+.env*
+.DS_Store
+*.log
+*.stackdump

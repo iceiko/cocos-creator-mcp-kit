@@ -1,0 +1,35 @@
+name: Bug report · 问题复现
+description: Share the shortest steps that show what went wrong. 用最短步骤复现问题。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or 中文. This issue is public. Use dummy data and remove secrets, personal paths and private assets.
+        此表单公开可见。请用示例数据，删去凭据、个人路径和私有资源。
+
+        **Security issues · 安全漏洞** → **Security → Report a vulnerability**
+  - type: input
+    id: environment
+    attributes:
+      label: Versions and environment · 版本与环境
+      description: List what you know. 请填已知信息。
+      placeholder: MCP version or commit, Creator 3.8.8, Node 22, Windows, client or CLI
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 复现步骤
+      description: Include the tool call or command if available. Mention whether Creator was open. 可附调用参数或命令，说明 Creator 是否打开。
+      placeholder: |
+        1. Create Shop/Buy and Gift/Buy in a blank scene.
+        2. Change the label on Shop/Buy, save and reopen.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result · 预期与实际结果
+      description: Which step differed? Paste a short redacted error if relevant. 哪一步与预期不同？可附脱敏后的简短报错。
+    validations:
+      required: true
