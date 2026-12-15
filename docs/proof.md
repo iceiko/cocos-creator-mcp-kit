@@ -11,6 +11,12 @@
 | Claude Code, Cursor, Codex | Created each client configuration twice in a path with spaces and Chinese characters. Each returned `created` then `unchanged`. Starting the configured stdio command returned 14 scene nodes in all three cases. Also checked project registration with `claude mcp get cocos` in Claude Code 2.1.346. 三种配置在带中文和空格的路径下都完成了创建和重复执行检查。按配置启动 stdio 均读到 14 个节点。另用 Claude Code 核对工程注册状态。 |
 | [Hosted CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml) | OS and Node.js matrix using fixtures and a simulated editor. Engine tests run when a local engine is available. 系统和 Node.js 组合测试使用夹具与模拟编辑器，真引擎测试需要本机引擎。 |
 
+### Codex and Cloud Rail · Codex 工程实测
+
+Codex 0.177.3 loaded the generated `.codex/config.toml` in a trusted Cloud Rail copy from the public ZIP. In an ephemeral app-server thread, Codex listed 16 tools and 8 resources. Four read-only calls verified the project, Creator 3.8.8, 1200 × 800 resolution, 14 nodes, `Canvas/Camera` and the linked Board instance. All eight sample files matched their original bytes. The test called the MCP tools directly with zero model turns. [Codex MCP setup](https://developers.openai.com/codex/mcp#connect-codex-to-an-mcp-server)
+
+在公开 ZIP 的 Cloud Rail 可信副本里，Codex 0.177.3 加载了生成的 `.codex/config.toml`。通过 app-server 临时线程列出 16 个工具和 8 个资源，4 次只读调用核对了工程、Creator 3.8.8、1200 × 800 分辨率、14 个节点、`Canvas/Camera` 和 Board 实例关联。8 个样例文件逐字节一致。测试直接调用 MCP 工具，模型对话为 0 轮。
+
 <a id="tour"></a>
 
 ## Project tour · 工程导览

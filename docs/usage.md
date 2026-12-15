@@ -45,6 +45,10 @@ Lookup order · 引擎查找顺序
 
 ## Connect an AI client · 接入客户端
 
+Use the setup prompt for your client or follow the terminal steps below. The prompt pins the published ZIP and SHA-256, then asks the agent to check your environment. Keep an existing configuration and merge just the proposed `cocos` entry. [Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=cursor#connect)
+
+可以把接入指令发给 AI，也可以在终端按下文操作。指令附有正式版 ZIP 和 SHA-256，要求 AI 先核对环境。若已有配置，只合并它给出的 `cocos` 条目。[Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh&client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh&client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh&client=cursor#connect)
+
 Choose one client. `config --apply` requires `--project` and creates the selected file with a `cocos` entry. Omit `--apply` to print the entry for manual merging. For editor-only setup, omit `--engine` and install the bridge below.
 
 选择一个客户端。`config --apply` 需要明确传入 `--project`，在工程内新建对应配置文件，条目名为 `cocos`。省略 `--apply` 可打印条目供手工合并。只操作在线编辑器时可省略 `--engine`，按下文安装桥。
@@ -219,6 +223,7 @@ For browser preview on the same computer, open `localUrl` from `cocos_editor` �
 
 | Symptom · 现象 | Next step · 处理 |
 | --- | --- |
+| `created`, but Codex cannot find `cocos` · 配置已创建，Codex 找不到服务 | Open the trusted project containing `.codex/config.toml`. Run `codex mcp list` in that directory, then check `/mcp` in a new CLI session. 在包含 `.codex/config.toml` 的受信任工程目录运行 `codex mcp list`，重开 CLI 会话后用 `/mcp` 核对服务。[Codex project configuration](https://developers.openai.com/codex/mcp#connect-codex-to-an-mcp-server) |
 | `supported: false` | Check `--project` and `package.json` → `creator.version`. 核对工程根目录，确认版本为 3.8.8。 |
 | `engine.available: false` | Check `loader.js`, then retry with `--engine`. Regenerate the client entry if it contains the old path. 核对加载器路径，用 `--engine` 重试，若客户端保留了旧路径则重新生成条目。 |
 | `editor.state: offline` | Check `bridge.state`, enable the extension and reopen the selected project. 查看桥安装状态，启用扩展并重新打开目标工程。 |

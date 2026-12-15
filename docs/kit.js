@@ -39,14 +39,45 @@ const tasks = {
     },
 };
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
+const clientNames = { codex: 'Codex', claude: 'Claude Code', cursor: 'Cursor' };
+const release = byId('zip').href;
+const archiveSha256 = '42b2e46ac87a82fe4940de11f4ad460c4639d5076e1404f42e8cfa04afeb9472';
+
+function setupPrompt() {
+    const name = clientNames[client];
+    const file = clients[client];
+    const config = `node tools/cocos-mcp/cli.js config --client ${client} --project "<project>" --engine "<engine>"`;
+    const download = `${release}\nSHA-256 ${archiveSha256}`;
+    if (lang === 'zh') {
+        return `帮我把 Cocos Creator MCP Kit v0.2.0 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8、Node.js 22+ 和本机引擎路径。有多个工程或引擎时先让我选。\n` +
+            `下载下面的 ZIP，核对摘要。仅在一致后解压到工程外的固定新目录。\n${download}\n` +
+            `在解压目录用实际路径替换占位符。先运行 node tools/cocos-mcp/cli.js doctor --project "<project>" --engine "<engine>"，确认工程和引擎，再运行 ${config}。\n` +
+            `只允许在工程内新建 ${file}。若目标缺失，给 config 命令加 --apply。若已有配置，保留原文件，只展示 cocos 条目的合并建议，隐藏其他配置值。编辑器桥、全局设置、信任设置和项目资源由我管理。\n` +
+            `告诉我怎样重开 ${name} 并检查 cocos。连通后用 cocos_status 核对工程路径，只读查询场景中的相机节点。`;
+    }
+    return `Connect Cocos Creator MCP Kit v0.2.0 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json, Node.js 22+ and the local engine. Ask me to choose if you find multiple projects or engines.\n` +
+        `Download this ZIP. Only extract it after the hash matches. Use a new permanent folder outside the project.\n${download}\n` +
+        `From the extracted folder, substitute the actual paths. Run node tools/cocos-mcp/cli.js doctor --project "<project>" --engine "<engine>" to verify the project and engine. Then run ${config}.\n` +
+        `The only permitted project change is creating ${file}. Add --apply to config if the destination is absent. If it exists, keep it intact and show only the proposed cocos entry. Leave the editor bridge, global settings, trust and game assets to me.\n` +
+        `Explain how to reopen ${name} and check cocos. Once connected, use cocos_status to confirm the project path and list the camera nodes in a scene. Read only.`;
+}
+
 const strings = {
     en: {
         language:'简体中文', start:'Connect', guides:'Workflows', first:'Connect your AI', second:'to Cocos Creator.',
         description:'Use Codex, Claude Code or Cursor to inspect a scene, trace asset references, edit animation tracks and check your game in preview.',
         setup:'Connect your assistant ↓', zip:'Download ZIP', source:'· Game camera', original:'Before', edited:'After UI edit',
         ask:'What would you ask your agent?', recorded:'Recorded results · Cloud Rail', details:'See MCP calls ↗',
-        connectTitle:'Connect your assistant', intro:'Unzip the kit. Run the command from the extracted folder with paths to a trusted project and your local engine.',
-        download:'Release & SHA-256', bundle:'MCPB setup', configNote:'Creates {file} if missing. If it already differs, omit --apply and merge the printed entry. Reopen the client and approve the cocos server.',
+        connectTitle:'Connect your assistant', intro:'Open a trusted project copy in your coding assistant. Choose your client and paste the setup prompt into chat.',
+        agentScope:'Check the engine, verify the ZIP and create {file} if missing.',
+        showSetup:'Read the setup prompt', copySetup:'Copy setup prompt',
+        manual:'Set up from a terminal', manualHint:'Extract the ZIP. Run this command there with your own paths. Omit --apply to print the config for merging.',
+        download:'Release & SHA-256', bundle:'MCPB setup',
+        clientTips: {
+            codex:'Codex loads {file} in trusted projects. Reopen the project and check /mcp in the CLI.',
+            claude:'Reopen Claude Code and approve the project server in {file}. Check it with claude mcp get cocos.',
+            cursor:'Reopen your workspace. Check that Cursor lists the cocos server from {file} in its MCP settings.',
+        },
         online:'Use the live editor', bridgeText:'Install the project bridge for open scenes, UI checks and previews. The local engine handles saved scenes and clips when Creator is closed.',
         bridge:'Install the bridge', rules:'Project instructions', check:'Check the connection',
         checkPrompt:'Run cocos_status with live: true and cocos_editor project_info. Report the project path, Creator version, design resolution and active scene if connected. Read only.',
@@ -60,8 +91,16 @@ const strings = {
         description:'用 Codex、Claude Code 或 Cursor 查场景和资源引用、改 UI 和动画、读编译报错，再预览游戏。',
         setup:'接入编程助手 ↓', zip:'下载 ZIP', source:'· 游戏相机实拍', original:'改前', edited:'UI 改后',
         ask:'把开发任务交给 AI', recorded:'Cloud Rail 工程实测', details:'查看对应的 MCP 调用 ↗',
-        connectTitle:'接入编程助手', intro:'下载 ZIP 并解压。选择你在用的编程助手，把路径换成可信工程和本机引擎目录，在解压目录运行命令。',
-        download:'发行说明与校验值', bundle:'导入 MCPB', configNote:'首次创建 {file}。如与已有配置冲突，去掉 --apply，手工合并输出的条目。重开客户端并批准 cocos 服务。',
+        connectTitle:'接入编程助手', intro:'用编程助手打开可信工程的副本。选好客户端，把接入指令发给 AI。',
+        agentScope:'检查引擎，校验下载包，在缺少 {file} 时新建配置。',
+        showSetup:'查看接入指令全文', copySetup:'复制接入指令',
+        manual:'用终端手动接入', manualHint:'解压 ZIP，替换工程和引擎路径，在解压目录运行。去掉 --apply 可以打印配置片段供手工合并。',
+        download:'发行说明与校验值', bundle:'导入 MCPB',
+        clientTips: {
+            codex:'Codex 仅在受信任工程加载 {file}。重新打开工程，在 CLI 用 /mcp 查看 cocos。',
+            claude:'重开 Claude Code，批准 {file} 中的工程服务。在工程目录用 claude mcp get cocos 核对。',
+            cursor:'重开工作区，在 Cursor 的 MCP 设置里检查是否已加载 {file} 中的 cocos 服务。',
+        },
         online:'连接编辑器', bridgeText:'操作当前场景、检查 UI 和启动预览时，需要在工程里安装编辑器桥。关闭 Creator 后，可用本机引擎读写已保存的场景和动画片段。',
         bridge:'安装编辑器桥', rules:'给 AI 的工程规则', check:'检查连接',
         checkPrompt:'先调 cocos_status，带上 live: true，再调 cocos_editor 的 project_info。只读核对工程路径、Creator 版本和设计分辨率。编辑器在线时，再告诉我当前打开的场景。',
@@ -122,8 +161,13 @@ function displayFrame() {
 }
 
 function displayClient() {
+    const text = strings[lang];
     byId('config').textContent = `node tools/cocos-mcp/cli.js config --client ${client} --project "D:/Games/My Project" --engine "${engine}" --apply`;
-    byId('configNote').textContent = strings[lang].configNote.replace('{file}', clients[client]);
+    byId('configNote').textContent = text.clientTips[client].replace('{file}', clients[client]);
+    byId('agentTitle').textContent = lang === 'zh' ? `让 ${clientNames[client]} 帮我接入` : `Set up with ${clientNames[client]}`;
+    byId('agentScope').textContent = text.agentScope.replace('{file}', clients[client]);
+    byId('setupPrompt').textContent = setupPrompt();
+    resetCopy(document.querySelector('[data-copy="setupPrompt"]'));
     resetCopy(document.querySelector('[data-copy="config"]'));
     for (const button of document.querySelectorAll('[data-client]')) {
         button.setAttribute('aria-pressed', String(button.dataset.client === client));
@@ -141,14 +185,16 @@ const copyState = new WeakMap();
 function resetCopy(button) {
     clearTimeout(copyState.get(button)?.timer);
     copyState.delete(button);
-    button.textContent = ['prompt', 'checkPrompt'].includes(button.dataset.copy) ? strings[lang].copy : strings[lang].command;
+    const field = button.dataset.copy;
+    if (field === 'setupPrompt') button.textContent = strings[lang].copySetup;
+    else button.textContent = ['prompt', 'checkPrompt'].includes(field) ? strings[lang].copy : strings[lang].command;
 }
 
 function render() {
     const text = strings[lang];
     document.documentElement.lang = lang;
     for (const [key, value] of Object.entries(text)) {
-        if (key !== 'configNote' && byId(key)) byId(key).textContent = value;
+        if (typeof value === 'string' && byId(key)) byId(key).textContent = value;
     }
     byId('switcher').setAttribute('aria-label', text.group);
     byId('choices').setAttribute('aria-label', text.taskGroup);
@@ -198,6 +244,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
             button.textContent = strings[lang].copied;
         } catch {
             if (copyState.get(button) !== request) return;
+            if (field.id === 'setupPrompt') byId('setupDetails').open = true;
             getSelection().selectAllChildren(field);
             button.textContent = strings[lang].selected;
         }

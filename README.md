@@ -1,12 +1,12 @@
 # Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) · [Setup](docs/usage.md) · [11 workflows](docs/workflows.md)
+[简体中文](README.zh-CN.md) · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en) · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) · [11 workflows](docs/workflows.md)
 
 **Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Ask which scene uses an asset, find the component behind a UI bug, edit animation tracks, check compilation and inspect the result in preview.
 
 [![Cloud Rail game camera in Cocos Creator and three sampled positions from CameraPan.anim. Explore the recorded results.](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en#tasks)
 
-A local MCP server and CLI for **Cocos Creator 3.8.8** and **Node.js 22+**. Independent community project · [MIT](LICENSE) · [CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
+A local MCP server and CLI for **Cocos Creator 3.8.8** and **Node.js 22+**. Independent community project · [26-second tour](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-v0.2.0-en.webm) · [MIT](LICENSE) · [CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
 
 ## Try it on a sample project
 
@@ -27,6 +27,10 @@ The script talks to the MCP server over stdio. It works on a temporary copy of C
 
 ## Connect your coding assistant
 
+**Ask your agent to set it up.** Open a trusted project copy and choose your client below. Review and copy the setup prompt. It asks the agent to check Creator, verify the release checksum and create a project config if missing. For existing configs it proposes a merge. [Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en&client=cursor#connect)
+
+### Manual setup
+
 **1. Choose a trusted project copy.** Keep the extracted kit in a stable location. Replace both paths and set `--client` to `codex`, `claude` or `cursor`. Run from the kit directory.
 
 ```sh
@@ -41,7 +45,7 @@ The command creates a `cocos` entry in `.codex/config.toml`, `.mcp.json` or `.cu
 node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"
 ```
 
-**3. Open the project in your AI client and reload MCP.** Start with a read-only request.
+**3. Open the project in your AI client and reload MCP.** In Codex, open a trusted project and check `/mcp` in the CLI. In Claude Code, run `claude mcp get cocos`. In Cursor, look for `cocos` in MCP settings. Start with a read-only request.
 
 > Run `cocos_status` with `live: true` and `cocos_editor` with `op: project_info`. Show the project path, Creator version and design resolution. If Creator is connected, check the current scene, unsaved changes and camera paths. Otherwise list saved scenes. Read only.
 

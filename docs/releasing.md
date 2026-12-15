@@ -62,6 +62,10 @@ For an archival rebuild, use the `v0.1.0` tag for the original ZIP. Use the firs
 
 ## Reproducible inputs · 可复现输入
 
+To rebuild the published v0.2.0 ZIP, check out [its tag](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.2.0). The live site can advance independently. Its AI setup prompt pins the URL and digest of a published ZIP. Update the prompt after publishing each new ZIP so the archive never needs to include its own digest.
+
+复建已发布的 v0.2.0 ZIP 请用[对应标签](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.2.0)。在线演示页可以单独更新。AI 接入指令引用已发布的 ZIP 和摘要，因此每次正式发布 ZIP 后再同步网页指令，避免包内包含自身摘要。
+
 The source manifest in `scripts/release.py` names each included file. Add new runtime dependencies there. The guides and web pages, media and Cloud Rail project are three optional groups. Every group present needs all its listed files. The packager rejects symbolic links and junctions in the input paths.
 
 源码仓库的 `scripts/release.py` 逐个列出要打包的文件，新增运行依赖时同步更新清单。指南与网页、媒体文件、Cloud Rail 工程各为一组，每组可整体省略，一旦加入就要配齐。输入路径中的符号链接和目录联接会触发报错。

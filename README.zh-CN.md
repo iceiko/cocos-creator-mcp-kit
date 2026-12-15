@@ -1,12 +1,12 @@
 # Cocos Creator MCP Kit
 
-[English](README.md) · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) · [接入指南](docs/usage.md) · [11 个日常开发场景](docs/workflows.md)
+[English](README.md) · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh) · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) · [11 个日常开发场景](docs/workflows.md)
 
 **用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 帮你找出哪些场景引用了某张图，定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
 
 [![Cloud Rail 游戏相机实拍与 CameraPan.anim 的三个采样位置，点击查看各项任务实测](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh#tasks)
 
-本地 MCP 服务和命令行工具，适用于 **Cocos Creator 3.8.8** 和 **Node.js 22+**。社区独立项目 · [MIT](LICENSE) · [持续集成](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
+本地 MCP 服务和命令行工具，适用于 **Cocos Creator 3.8.8** 和 **Node.js 22+**。社区独立项目 · [26 秒中文演示](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-v0.2.0-zh.webm) · [MIT](LICENSE) · [持续集成](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
 
 ## 先在样例里试一次
 
@@ -27,6 +27,10 @@ node scripts/project-tour.js --lang zh --engine "D:/Creator/3.8.8/resources/reso
 
 ## 接入你正在用的 AI 编程助手
 
+**让 AI 帮你配置。** 用编程助手打开可信工程副本，点下面的客户端链接，查看并复制接入指令。它会请 AI 检查引擎版本、核对发行包摘要，在配置缺失时创建文件。已有配置时只给出合并建议。[Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh&client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh&client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh&client=cursor#connect)
+
+### 手动接入
+
 **1. 选一个可信工程的副本。** 把解压后的工具放在固定位置，替换工程和引擎路径。在工具目录运行下面的命令，`--client` 可选 `codex`、`claude`、`cursor`。
 
 ```sh
@@ -41,7 +45,7 @@ node tools/cocos-mcp/cli.js config --client codex --project "D:/Games/My Project
 node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"
 ```
 
-**3. 用 AI 客户端打开工程，重新加载 MCP。** 把这段发给 AI，先查一次工程状态。
+**3. 用 AI 客户端打开工程，重新加载 MCP。** Codex 在受信任工程内加载配置，可在 CLI 用 `/mcp` 查看。Claude Code 在工程目录运行 `claude mcp get cocos`。Cursor 在 MCP 设置里查找 `cocos`。把下面这段发给 AI，先查一次工程状态。
 
 > 先调 `cocos_status`，带上 `live: true`，再调 `cocos_editor` 的 `project_info`。告诉我工程路径、Creator 版本和设计分辨率。如果编辑器在线，查当前场景、未保存的改动和相机节点路径。如果离线，列出已保存的场景。只读。
 

@@ -80,15 +80,26 @@
     <div class="titlebar"><h2 id="connectTitle">Connect your assistant</h2><span class="muted">Node.js 22+ · Creator 3.8.8</span></div>
     <div class="steps">
       <div>
-        <p id="intro">Unzip the kit. Run the command from the extracted folder with your own project and engine paths.</p>
+        <p id="intro">Open a trusted project copy in your coding assistant. Choose your client and paste the setup prompt into chat.</p>
         <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.2.0">Release &amp; SHA-256</a><a href="usage.md#bundle" data-doc id="bundle">MCPB setup</a></div>
       </div>
       <div class="terminal">
         <div class="switch" id="clients" role="group" aria-label="AI client">
           <button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude" aria-pressed="false">Claude Code</button><button data-client="cursor" aria-pressed="false">Cursor</button>
         </div>
-        <div class="command"><code id="config"></code><button type="button" data-copy="config">Copy command</button></div>
+        <div class="command setup-prompt">
+          <div><h3 id="agentTitle">Set up with Codex</h3><p id="agentScope"></p></div>
+          <button type="button" data-copy="setupPrompt">Copy setup prompt</button>
+        </div>
+        <details id="setupDetails">
+          <summary id="showSetup">Read the setup prompt</summary>
+          <p id="setupPrompt"></p>
+        </details>
         <p id="configNote"></p>
+      </div>
+      <div><h3 id="manual">Set up from a terminal</h3><p id="manualHint"></p></div>
+      <div class="command">
+        <code id="config"></code><button type="button" data-copy="config">Copy command</button>
       </div>
       <h3 id="online">Use the live editor</h3>
       <div><p id="bridgeText"></p><div class="links"><a href="usage.md#bridge" data-doc id="bridge">Install the bridge</a><a href="agent-guide.md" id="rules" data-doc>Project instructions</a></div></div>
