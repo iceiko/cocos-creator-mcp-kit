@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit
 
-[English](README.md) · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh) · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) · [11 个日常开发场景](docs/workflows.md)
+[English](README.md) · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh) · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.0/cocos-creator-mcp-kit-0.3.0.zip) · [11 个日常开发场景](docs/workflows.md)
 
 **用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 帮你找出哪些场景引用了某张图，定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
 
@@ -8,9 +8,19 @@
 
 本地 MCP 服务和命令行工具，适用于 **Cocos Creator 3.8.8** 和 **Node.js 22+**。社区独立项目 · [26 秒中文演示](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-v0.2.0-zh.webm) · [MIT](LICENSE) · [持续集成](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
 
+## 换了这张图，哪些场景要测？
+
+[打开资源引用查询](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html?lang=zh)。从 `cloud-rail.png` 找到 `Board.prefab`，再定位到 `CloudRail.scene` 里的 `Canvas/Board`。选自己的 `assets` 目录也能查，文件只在浏览器内处理。实例覆盖和脚本动态加载还要单独复核。
+
+想在编程助手里随时查，可以用 GitHub CLI 把 **Cocos Asset Impact** 技能装进当前工程。`--agent` 选 `codex`、`claude-code` 或 `cursor`。只需 Node.js 就能查已保存的文件。[技能和命令行用法](docs/workflows.md#skill)
+
+```sh
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.0
+```
+
 ## 先在样例里试一次
 
-下载并解压 [v0.2.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip)，在解压目录执行下面的命令。把引擎路径换成自己电脑上的目录。准备好 Node.js 和本机 Creator 引擎就能跑，AI 客户端可以稍后接入。[查找引擎目录](docs/usage.md#setup) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.2.0)
+下载并解压 [v0.3.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.0/cocos-creator-mcp-kit-0.3.0.zip)，在解压目录执行下面的命令。把引擎路径换成自己电脑上的目录。准备好 Node.js 和本机 Creator 引擎就能跑，AI 客户端可以稍后接入。[查找引擎目录](docs/usage.md#setup) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.0)
 
 ```sh
 node scripts/project-tour.js --lang zh --engine "D:/Creator/3.8.8/resources/resources/3d/engine"

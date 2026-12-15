@@ -21,14 +21,57 @@ class JsonlWriter {
         return path.join(this.logDir, `${this.prefix}-${dayStamp(time)}.jsonl`);
     }
 
-    write(record) {
+    entry(record) {
         const time = Date.now();
+        const line = JSON.stringify(Object.assign({ at: new Date(time).toISOString() }, record)) + "\n";
+        return { file: this.file(time), line };
+    }
+
+    write(record) {
         try {
+            const { file, line } = this.entry(record);
             fs.mkdirSync(this.logDir, { recursive: true });
-            fs.appendFileSync(this.file(time), JSON.stringify(Object.assign({ at: new Date(time).toISOString() }, record)) + "\n");
+            fs.appendFileSync(file, line);
         } catch {
             // 日志目录不可写时忽略
         }
+    }
+}
+
+// Diagnostic writes can stall for seconds on a cold filesystem. Keep the most
+// recent events in order and bound the backlog while the disk is busy.
+class AsyncJsonlWriter extends JsonlWriter {
+    queue = [];
+    pending = null;
+
+    write(record) {
+        let entry;
+        try {
+            entry = this.entry(record);
+        } catch {
+            return;
+        }
+        if (entry.line.length > 16384) return;
+        if (this.queue.length >= 256) this.queue.shift();
+        this.queue.push(entry);
+        if (!this.pending) this.pending = this.drain();
+    }
+
+    async drain() {
+        while (this.queue.length) {
+            const { file, line } = this.queue.shift();
+            try {
+                await fs.promises.mkdir(this.logDir, { recursive: true });
+                await fs.promises.appendFile(file, line);
+            } catch {
+                // A failed diagnostic write must allow later records to proceed.
+            }
+        }
+        this.pending = null;
+    }
+
+    flush() {
+        return this.pending || Promise.resolve();
     }
 }
 
@@ -156,6 +199,7 @@ function clip(text, max) {
 
 module.exports = {
     JsonlWriter,
+    AsyncJsonlWriter,
     dayStamp,
     fileSize,
     readRange,

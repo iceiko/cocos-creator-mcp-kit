@@ -11,7 +11,7 @@ from release import CLI, REQUIRED, ROOT, build_archive, digest, output_name, rea
 
 def is_runtime(name):
     return (name in {CLI, "package.json", "docs/prefab-diff.js", "SECURITY.md", "THIRD_PARTY_NOTICES.md"}
-            or name.startswith(("tools/cocos-mcp/lib/", "tools/cocos-mcp/headless/",
+            or name.startswith(("skills/cocos-asset-impact/", "tools/cocos-mcp/lib/", "tools/cocos-mcp/headless/",
                                 "tools/cocos-cli-vendor/", "extensions/cocos-client-mcp-bridge/")))
 
 

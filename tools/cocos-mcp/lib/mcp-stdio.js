@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const readline = require("node:readline");
 const { DEFAULT_WAIT_MS } = require("./tools");
 const { allowedToolNames, clientScope, listResources, readResource } = require("./surface");
-const { connectOrSpawn } = require("./discovery");
+const { connectFront } = require("./front-connection");
 const { CocosMcpError, ERROR_CODES, toWireError } = require("./errors");
 
 const SERVER_INFO = { name: "cocos-mcp", version: require("../../../package.json").version };
@@ -30,7 +30,7 @@ function runMcpStdio(options) {
     async function daemon() {
         if (connection && !connection.peer.closed) return connection.peer;
         if (!connecting) {
-            connecting = connectOrSpawn(options.projectDir, { role: "front", client: "mcp-stdio", pid: process.pid, allowedTools }, { codeHash: options.codeHash, log })
+            connecting = connectFront(options.projectDir, { role: "front", client: "mcp-stdio", pid: process.pid, allowedTools }, { codeHash: options.codeHash, log })
                 .then((result) => {
                     connection = result;
                     result.peer.once("close", () => {

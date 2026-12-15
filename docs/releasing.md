@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit · Building a release · 制作发行包
 
-[v0.2.0 release · 发行文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.2.0) · [Source · 源码](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.2.0) · [Project tour · 工程导览](proof.md#tour)
+[v0.3.0 release · 发行文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.0) · [Source · 源码](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.0) · [Project tour · 工程导览](proof.md#tour)
 
 Run these commands from a source checkout with Node.js 22 or 24 and Python 3. The packager uses the Python standard library offline. Users of the runtime ZIP only need Node.js and the Creator components required by their chosen workflow.
 
@@ -22,6 +22,7 @@ npm run release -- --preview --out build/try
 ```sh
 npm ci
 npm test
+node scripts/build-impact.js --check
 npm run check:serializer
 npm run release
 ```
@@ -35,7 +36,7 @@ Use the actual filename from the previous command. `--check` rebuilds the expect
 用上一步打印的实际文件名替换下例。`--check` 会在内存中从同一份源码重建 ZIP，对比整个文件和外部校验值。检查试用包时加 `--preview`。
 
 ```sh
-npm run release -- --check build/releases/cocos-creator-mcp-kit-0.2.0.zip
+npm run release -- --check build/releases/cocos-creator-mcp-kit-0.3.0.zip
 ```
 
 Extract the ZIP into an empty directory and run the README quick start from there. Check the sample and CLI under the conditions claimed in the release notes. Record engine-dependent skips, actual Creator editor runs and browser previews. Attach both the verified ZIP and its checksum to the release for that source revision.
@@ -49,7 +50,7 @@ Use the same source revision for the ZIP and MCPB. Use `python3` where required.
 使用同一个源码版本构建 ZIP 和 MCPB。按本机环境将 `python` 换成 `python3`。
 
 ```sh
-python -B scripts/bundle.py build/releases/cocos-creator-mcp-kit-0.2.0.zip --check-registry
+python -B scripts/bundle.py build/releases/cocos-creator-mcp-kit-0.3.0.zip --check-registry
 ```
 
 The packager checks the runtime files against the source tree and writes `cocos-creator-mcp-kit.mcpb` and its SHA-256 to `build/bundles/`. For a new release, first build without `--check-registry`, then update the version, HTTPS download URL and hash in `server.json` and rerun with the flag. Download the published files and verify both hashes. [MCPB package requirements](https://modelcontextprotocol.io/registry/package-types#mcpb-packages)
@@ -62,9 +63,13 @@ For an archival rebuild, use the `v0.1.0` tag for the original ZIP. Use the firs
 
 ## Reproducible inputs · 可复现输入
 
-To rebuild the published v0.2.0 ZIP, check out [its tag](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.2.0). The live site can advance independently. Its AI setup prompt pins the URL and digest of a published ZIP. Update the prompt after publishing each new ZIP so the archive never needs to include its own digest.
+`node scripts/build-impact.js` rebuilds `docs/impact-data.js` from the skill scanner and five saved Cloud Rail files. CI compares the result byte for byte. Before making the ZIP, set `archiveSha256` in `docs/kit.js` to an empty string. The setup prompt then uses the checksum sidecar. After publishing, set it to the verified ZIP digest on the website.
 
-复建已发布的 v0.2.0 ZIP 请用[对应标签](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.2.0)。在线演示页可以单独更新。AI 接入指令引用已发布的 ZIP 和摘要，因此每次正式发布 ZIP 后再同步网页指令，避免包内包含自身摘要。
+`node scripts/build-impact.js` 从技能扫描器和 Cloud Rail 的 5 份文件重建 `docs/impact-data.js`，CI 逐字节检查。打包时将 `docs/kit.js` 中的 `archiveSha256` 设为空字符串，提示词会给出校验文件的链接。发布后给网站补上已验证的 ZIP 摘要。
+
+To rebuild the published v0.3.0 ZIP, check out [its tag](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.0). The live site can advance independently. Its AI setup prompt pins the URL and digest of a published ZIP. Update the prompt after publishing each new ZIP so the archive never needs to include its own digest.
+
+复建已发布的 v0.3.0 ZIP 请用[对应标签](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.3.0)。在线演示页可以单独更新。AI 接入指令引用已发布的 ZIP 和摘要，因此每次正式发布 ZIP 后再同步网页指令，避免包内包含自身摘要。
 
 The source manifest in `scripts/release.py` names each included file. Add new runtime dependencies there. The guides and web pages, media and Cloud Rail project are three optional groups. Every group present needs all its listed files. The packager rejects symbolic links and junctions in the input paths.
 

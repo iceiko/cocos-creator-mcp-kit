@@ -10,7 +10,7 @@ const { CocosMcpError, ERROR_CODES, toWireError } = require("./errors");
 const { JobManager } = require("./jobs");
 const { EditorLink } = require("./editor-link");
 const { HeadlessLink } = require("./headless-link");
-const { JsonlWriter, dayStamp, clip } = require("./logs");
+const { JsonlWriter, AsyncJsonlWriter, dayStamp, clip } = require("./logs");
 const { runtimePaths, samePath } = require("./paths");
 const { validateArguments } = require("./schema");
 const { createTools, MAX_WAIT_MS } = require("./tools");
@@ -37,14 +37,14 @@ function createDaemon(options) {
     const token = crypto.randomBytes(18).toString("base64url");
     const startedAt = Date.now();
     const callLog = new JsonlWriter(paths.logDir, "calls");
-    const daemonLog = new JsonlWriter(paths.logDir, "daemon");
+    const daemonLog = new AsyncJsonlWriter(paths.logDir, "daemon");
     const link = new EditorLink({ startupGraceMs: options.startupGraceMs });
     const jobs = new JobManager();
     const fronts = new Set();
     let server = null;
     let lastActivity = Date.now();
     let idleTimer = null;
-    let stopping = false;
+    let stopping = null;
 
     const log = (level, message, extra) => daemonLog.write(Object.assign({ level, message, pid: process.pid }, extra || {}));
     const headless = new HeadlessLink(Object.assign({ projectDir, logDir: paths.logDir, log }, options.headless));
@@ -250,16 +250,17 @@ function createDaemon(options) {
     }
 
     function stop(reason) {
-        if (stopping) return;
-        stopping = true;
+        if (stopping) return stopping;
         log("info", "daemon stopping", { reason });
         clearInterval(idleTimer);
         removeDaemonFile();
         for (const peer of fronts) peer.close();
         if (link.peer) link.peer.close();
-        headless.stop("daemon stopping");
         if (server) server.close();
-        if (options.onStop) options.onStop(reason);
+        stopping = headless.stop("daemon stopping")
+            .then(() => daemonLog.flush())
+            .then(() => { if (options.onStop) options.onStop(reason); });
+        return stopping;
     }
 
     return { start, stop, link, headless, jobs, callTool, paths, get token() { return token; } };

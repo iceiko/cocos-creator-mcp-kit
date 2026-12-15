@@ -13,6 +13,10 @@
 
 ### Codex and Cloud Rail · Codex 工程实测
 
+In a separate run with the project skill installed, Codex 0.177.3 discovered `cocos-asset-impact` at repository scope. The standalone CLI and the `cocos_scene` operation `asset_impact` reported the same SpriteFrame, `Board.prefab` and scene node `Canvas/Board`. The engine host stayed stopped. The eight sample files passed a byte comparison. [Reproduce this check](workflows.md#skill)
+
+安装工程技能后，Codex 0.177.3 在仓库作用域发现 `cocos-asset-impact`。独立 CLI 与 `cocos_scene` 的 `asset_impact` 均定位到同一 SpriteFrame、`Board.prefab` 和场景节点 `Canvas/Board`。全程引擎宿主状态为停止，样例 8 个文件逐字节核对通过。[复跑步骤](workflows.md#skill)
+
 Codex 0.177.3 loaded the generated `.codex/config.toml` in a trusted Cloud Rail copy from the public ZIP. In an ephemeral app-server thread, Codex listed 16 tools and 8 resources. Four read-only calls verified the project, Creator 3.8.8, 1200 × 800 resolution, 14 nodes, `Canvas/Camera` and the linked Board instance. All eight sample files matched their original bytes. The test called the MCP tools directly with zero model turns. [Codex MCP setup](https://developers.openai.com/codex/mcp#connect-codex-to-an-mcp-server)
 
 在公开 ZIP 的 Cloud Rail 可信副本里，Codex 0.177.3 加载了生成的 `.codex/config.toml`。通过 app-server 临时线程列出 16 个工具和 8 个资源，4 次只读调用核对了工程、Creator 3.8.8、1200 × 800 分辨率、14 个节点、`Canvas/Camera` 和 Board 实例关联。8 个样例文件逐字节一致。测试直接调用 MCP 工具，模型对话为 0 轮。

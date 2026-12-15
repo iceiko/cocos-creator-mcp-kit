@@ -96,6 +96,66 @@ cocos_query {"kind":"tree","find":"Badge","limit":30}
 
 ## Trace asset dependencies and users · 查依赖和引用
 
+<a id="skill"></a>
+
+### Cocos Asset Impact · 查换图影响范围
+
+> I'm replacing `assets/cloud-rail.png`. Trace it through its SpriteFrame to the UI and list the scenes and nodes I should retest. Read only.
+
+> 我要换掉 `assets/cloud-rail.png`。从 SpriteFrame 追到 UI，给我需要回归的场景和节点。只读。
+
+**In the browser · 浏览器**
+
+[Open the explorer](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html?lang=en) or double-click `docs/impact.html` in the ZIP. Select the `assets` directory of a Creator 3.8.8 project. The page indexes supported files in memory. Choose **Cloud Rail sample** to return to the example. Review the path before sharing the suggested prompt with your AI client.
+
+[打开查询页](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html?lang=zh)，也可以直接双击 ZIP 解压后的 `docs/impact.html`。选择 Creator 3.8.8 工程下的 `assets` 目录。页面在浏览器内存里建立索引。点击 **Cloud Rail 样例** 可回到示例。将提问发给 AI 之前，请核对其中的资源路径。
+
+**In an AI client · 编程助手**
+
+From the game's Git repository, use a GitHub CLI version that supports `gh skill`. Choose your agent for the install command. It writes the skill into the current repository. Alternatively, copy the entire [skill folder](../skills/cocos-asset-impact) from the ZIP to the destination below. Check for a previous copy before installing.
+
+在游戏的 Git 仓库内运行支持 `gh skill` 的 GitHub CLI。将安装命令里的 `codex` 换成目标客户端。也可以从 ZIP 复制整个[技能目录](../skills/cocos-asset-impact)到下方位置。安装前检查是否已有同名技能。
+
+```sh
+gh skill preview iceiko/cocos-creator-mcp-kit cocos-asset-impact@v0.3.0
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.0
+```
+
+| Client | `--agent` | Project path · 工程目录 |
+| --- | --- | --- |
+| Codex | `codex` | `.agents/skills/cocos-asset-impact/` |
+| Claude Code | `claude-code` | `.claude/skills/cocos-asset-impact/` |
+| Cursor | `cursor` | `.agents/skills/cocos-asset-impact/` shared with Codex · 与 Codex 共享 |
+
+Reload the client and ask the question above with your own image path. If the kit is connected over MCP, use the same read-only operation directly. [GitHub CLI](https://cli.github.com/manual/gh_skill_install) · [Skill instructions](../skills/cocos-asset-impact/SKILL.md)
+
+重新打开客户端，替换提问中的图片路径后交给 AI。已接入 MCP 的工程可直接调用下方只读操作。
+
+```text
+cocos_scene {"op":"asset_impact","params":{"asset":"assets/cloud-rail.png","maxDepth":8,"limit":50}}
+```
+
+**From a terminal · 终端**
+
+Use Node.js 22+ from the extracted ZIP directory. For a project of your own, replace `examples/cloud-rail` with its root path. The script reads saved files without starting Creator or loading game scripts.
+
+在解压目录用 Node.js 22+ 执行。查自己的工程时，将 `examples/cloud-rail` 换成工程根目录。命令只读已保存文件，运行时无需启动 Creator 或加载游戏脚本。
+
+```sh
+node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --list --filter rail
+node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png --json
+```
+
+`--json` returns `ok`, `target`, `direct`, `indirect`, `stats`, `warnings` and `truncated` for a successful trace. An unresolved target returns `ok: false` and `error` with exit code 1. Check `--list` for an exact path. Usage or project errors exit with 2. The default trace limits are 50 results and 8 levels. Adjust `--limit` up to 500 and `--max-depth` up to 16.
+
+样例直接命中 `Board.prefab` 中 `Board` 节点的 `cc.Sprite._spriteFrame`，子资源 UUID 以 `@f9941` 结尾。间接命中 `CloudRail.scene` 中的 `Canvas/Board`。该实例有覆盖属性。`--json` 中 `direct` 和 `indirect` 分别列出直接和间接引用。找不到目标时退出码为 1，先用 `--list` 核对路径。工程或参数有误时退出码为 2。默认返回 50 条结果、最多 8 层。`--limit` 上限 500，`--max-depth` 上限 16。
+
+**Coverage · 能查到什么**
+
+The scan follows serialized `__uuid__` references in `.scene`, `.prefab`, `.anim` and `.mtl` using `.meta` files. The browser shows up to 100 results. Files over 32 MiB, invalid files and unreadable paths can leave gaps. Inspect warnings, runtime loads, script references, overrides and unsaved changes before removing an asset.
+
+扫描器根据 `.meta` 解析 `.scene`、`.prefab`、`.anim` 和 `.mtl` 中的 `__uuid__` 引用。网页最多展示 100 条。单文件超过 32 MiB、内容无效或读取失败会导致缺项。删除资源前请结合警告、运行时动态加载、脚本引用、实例覆盖和未保存的改动复核。
+
 **Editor · 在线**
 
 > Before we move Board.prefab, list its dependencies, the assets that use it and the nodes that reference it in the open scene. Stop after the report.

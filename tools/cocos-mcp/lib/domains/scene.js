@@ -75,8 +75,30 @@ module.exports = defineDomain({
     name: "cocos_scene",
     group: "scene",
     description:
-        "The scene or prefab open in Creator as a whole: open, save, create, close, reload; undo recording; prefab instance apply/revert/unlink; reset nodes, components and properties; copy/cut/paste nodes (also across scenes); call a component method; list component classes; find nodes that use an asset. Edits stay unsaved unless save: true.",
+        "Trace saved asset references across the project with asset_impact, even with Creator closed. In Creator: open, save, create, close or reload a scene or prefab, record undo, apply/revert/unlink instances, reset nodes and components, copy/cut/paste nodes across scenes, call component methods, list classes and locate nodes using an asset. Edits stay unsaved unless save: true.",
     ops: {
+        asset_impact: {
+            summary: "Read saved references to an asset, including its subassets, and follow them to nodes and scenes. Check warnings and truncated. Dynamic loads and unsaved changes need separate review. Works with Node.js alone.",
+            backend: "local",
+            skipEditorProbe: true,
+            params: obj({
+                asset: { type: "string", minLength: 1, description: "Project path, db://assets URL, unique filename or UUID." },
+                limit: { type: "integer", minimum: 1, maximum: 500, default: 50 },
+                maxDepth: { type: "integer", minimum: 1, maximum: 16, default: 8 },
+            }, ["asset"]),
+            async run(env, params) {
+                const { scanProject } = require("../../../../skills/cocos-asset-impact/scripts/trace.cjs");
+                let result;
+                try {
+                    result = await scanProject(env.projectDir, params, env.job);
+                } catch (error) {
+                    if (error instanceof CocosMcpError) throw error;
+                    throw fail(ERROR_CODES.INVALID_PARAMS, error.message);
+                }
+                if (!result.ok) throw new CocosMcpError(ERROR_CODES.INVALID_PARAMS, result.error, { details: result.warnings });
+                return result;
+            },
+        },
         open: {
             summary: "Open a scene or prefab (prefab edit mode) in Creator and wait until it is ready.",
             backend: "editor",

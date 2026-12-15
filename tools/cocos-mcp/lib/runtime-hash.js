@@ -10,6 +10,8 @@ function runtimeHash(projectDir, env) {
     return createHash("sha256")
         .update(computeCodeHash(projectDir, env))
         .update(fs.readFileSync(require.resolve("../../../docs/prefab-diff.js")))
+        .update(fs.readFileSync(require.resolve("../../../skills/cocos-asset-impact/scripts/impact.js")))
+        .update(fs.readFileSync(require.resolve("../../../skills/cocos-asset-impact/scripts/trace.cjs")))
         .digest("hex").slice(0, 12);
 }
 

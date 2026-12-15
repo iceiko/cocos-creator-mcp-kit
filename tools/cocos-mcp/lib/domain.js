@@ -99,7 +99,7 @@ function createDomainHandler(spec, { runJob, requireEditor, env }) {
         const args = validateArguments(entry.params || EMPTY_PARAMS, params);
         if (entry.backend === "editor") await requireEditor();
         // 其他后端的 op 也按 link.online 决定是否通知或改走编辑器：守护进程刚换代、桥还没重连时先等一等，等不到就按离线处理
-        else if (env.link && env.link.ensureOnline) await env.link.ensureOnline().catch(() => {});
+        else if (!entry.skipEditorProbe && env.link && env.link.ensureOnline) await env.link.ensureOnline().catch(() => {});
         return runJob({
             tool: spec.name,
             summary: op,

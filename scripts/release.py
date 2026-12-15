@@ -24,11 +24,12 @@ def files(directory, names):
 REQUIRED = [
     "package.json", "README.md", "README.zh-CN.md", "THIRD_PARTY_NOTICES.md", "SECURITY.md",
     "docs/releasing.md", "docs/prefab-diff.js", "CONTRIBUTING.md",
+    *files("skills/cocos-asset-impact", "SKILL.md agents/openai.yaml package.json scripts/impact.js scripts/trace.cjs"),
     *files("scripts", "demo.js verify.js mcp-client.js cloud-rail.js project-tour.js review.js"),
     CLI,
     *files("tools/cocos-mcp/lib", """
         component-reflect.js creator-process.js daemon.js discovery.js domain.js
-        editor-link.js editor-ops.js errors.js game-capture.js headless-link.js jobs.js
+        editor-link.js editor-ops.js errors.js front-connection.js game-capture.js headless-link.js jobs.js
         knowledge.js logs.js mcp-stdio.js message-recorder.js onboarding-bridge.js
         onboarding.js paths.js runtime-hash.js schema.js surface.js tools-scene.js tools.js ui-check.js wire.js
     """),
@@ -52,7 +53,7 @@ REQUIRED = [
 ]
 
 OPTIONAL_GROUPS = [
-    files("docs", "usage.md proof.md index.html kit.css kit.js workflows.md agent-guide.md review.html"),
+    files("docs", "usage.md proof.md index.html kit.css kit.js workflows.md agent-guide.md review.html impact.html impact.css impact.js impact-data.js"),
     files("docs/media", "before.png after.png before-preview.jpg after-preview.jpg kit.jpg"),
     files("examples/cloud-rail", """
         package.json assets/CloudRail.scene assets/CloudRail.scene.meta

@@ -66,7 +66,8 @@ async function main() {
         return;
     }
 
-    const { connectOrSpawn, connectDaemon } = require("./lib/discovery");
+    const { connectDaemon } = require("./lib/discovery");
+    const { connectFront } = require("./lib/front-connection");
     if (command === "stop") {
         const connection = await connectDaemon(projectDir, { role: "front", client: "cli" });
         if (!connection) {
@@ -87,7 +88,7 @@ async function main() {
             return;
         }
         const args = command === "status" ? {} : positional[2] ? JSON.parse(positional[2]) : {};
-        const connection = await connectOrSpawn(projectDir, { role: "front", client: "cli" }, { codeHash, log: (m) => process.stderr.write(m + "\n") });
+        const connection = await connectFront(projectDir, { role: "front", client: "cli" }, { codeHash, log: (m) => process.stderr.write(m + "\n") });
         const waitMs = Number.isInteger(args.waitMs) ? args.waitMs : 25000;
         const outcome = await connection.peer.request("tools/call", { name, arguments: args }, waitMs + 30000);
         connection.peer.close();

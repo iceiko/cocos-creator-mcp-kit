@@ -30,6 +30,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm test
+      - run: node scripts/build-impact.js --check
       - run: npm run check:serializer
       - name: Check both Prefab challenges offline
         run: node bench/replay.mjs

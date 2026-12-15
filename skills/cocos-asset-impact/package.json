@@ -1,0 +1,6 @@
+{
+  "name": "cocos-asset-impact",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=22" }
+}

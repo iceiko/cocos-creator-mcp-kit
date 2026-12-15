@@ -1,0 +1,62 @@
+.intro-row, .status-row, .source-buttons, .heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.intro-row { padding:40px 0 22px }
+h1, html[lang=zh] h1 { margin:0 0 10px; font-size:clamp(28px,3.7vw,48px); line-height:1.13; letter-spacing:-.036em }
+#explain { color:var(--muted); max-width:58ch }
+.source-buttons { justify-content:flex-start; gap:9px }
+.source-buttons [aria-pressed=true] { color:var(--mint); border-color:#3d766d }
+.source-buttons .primary { padding:10px 16px }
+.status-row { border-bottom:1px solid var(--rule); padding:0 0 22px; color:var(--muted); font-size:14px }
+#status { color:var(--mint) }
+#status[role=alert] { color:var(--gold) }
+.workspace { display:grid; grid-template-columns:minmax(220px,28%) minmax(0,1fr); gap:clamp(20px,4.5vw,70px); padding:28px 0 44px; border-bottom:1px solid var(--rule) }
+aside, article { min-width:0; padding:0; overflow-wrap:anywhere }
+label, #target { font-weight:650; font-size:20px; letter-spacing:-.02em }
+input[type=search] { display:block; width:100%; margin:12px 0; padding:12px; border:1px solid #3c4b61; background:#111927; border-radius:8px; color:var(--paper); font:inherit; font-size:15px }
+input[type=search]:focus-visible { outline:2px solid var(--mint) }
+input::placeholder { color:#92a2bd }
+#assets { max-height:55vh; overflow:auto; overscroll-behavior:contain }
+#assets button { display:block; text-align:left; width:100%; padding:12px 14px; border:none; margin-bottom:3px; font-size:15px; overflow-wrap:anywhere }
+#assets button:focus-visible { outline-offset:-3px }
+#assets small { display:block; color:var(--muted); font:13px/1.55 var(--mono); margin-top:3px }
+#assets button[aria-pressed=true] { background:#172e36; color:var(--mint) }
+#more, #counts { font-size:14px; color:var(--muted) }
+#counts { font-family:var(--mono) }
+#results { margin-top:16px; max-height:58vh; overflow:auto }
+.route { display:flex; align-items:stretch; gap:12px; border-top:1px solid var(--rule); padding:18px 0 }
+.route:first-child { border-top:none; padding-top:6px }
+.route-label { color:var(--muted); font-size:14px; width:76px; padding-top:15px; flex-shrink:0 }
+.chain { flex:1; min-width:0; display:flex; flex-direction:column; gap:18px }
+.hop { position:relative; padding:13px 18px 14px; border-left:3px solid var(--mint); background:#141e2d; border-radius:0 10px 10px 0 }
+.hop + .hop:before { content:'↓'; color:var(--muted); font-size:15px; position:absolute; top:-22px; left:13px }
+.hop[data-kind=scene] { border-left-color:var(--gold) }
+.hop b { font-size:16px; font-weight:650 }
+.hop code { display:block; color:var(--mint); margin-top:4px }
+.hop[data-kind=scene] code { color:var(--gold) }
+.hop small { color:var(--muted); font-size:13px; display:block; margin-top:5px }
+#warnings { color:var(--muted); font-size:14px; line-height:1.6 }
+#warnings p { margin:5px 0 }
+#warnings .important { color:var(--gold) }
+#warnings summary { width:auto }
+.handoff { border-top:1px solid var(--rule); padding-top:20px; margin-top:25px }
+.prompt-row { align-items:center }
+.prompt-row h2 { font-size:20px }
+#copy { color:var(--mint); flex-shrink:0 }
+#prompt { margin:10px 0; color:var(--muted); font-size:15px }
+#skill { font-size:14px }
+@media(max-width:760px) {
+    .intro-row { padding-top:24px }
+    .workspace { grid-template-columns:minmax(0,1fr); gap:16px; padding-top:17px }
+    .source-buttons button { font-size:13px; padding:9px }
+    .source-buttons .primary { padding:10px 12px }
+    .status-row { gap:5px; padding-bottom:14px }
+    #assets { display:flex; gap:6px; overflow:auto }
+    #assets button { flex:none; width:max-content; max-width:240px; padding:9px 12px; background:#111927; font-size:14px }
+    #results { max-height:max(560px,75vh) }
+    #assets small { max-width:220px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
+    .heading { gap:4px }
+    .route { display:block; padding:12px 0 }
+    .route-label { margin-bottom:7px; padding:0; width:auto }
+    .hop { padding:11px 12px }
+    .prompt-row { flex-direction:row; gap:5px }
+    .prompt-row h2 { font-size:18px }
+}
