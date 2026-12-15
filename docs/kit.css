@@ -41,6 +41,7 @@ html[lang=zh] h1 { font-size:clamp(36px,4.4vw,57px); line-height:1.24; letter-sp
 .primary { display:inline-block; padding:13px 20px; border-radius:8px; color:var(--ink); background:var(--mint); font-weight:700 }
 .primary:hover { background:#b1f7e5; text-decoration:none }
 figure img { display:block; width:100%; height:auto; aspect-ratio:3/2; border-radius:17px; background:#173775 }
+#fullCapture { display:block; cursor:zoom-in; border-radius:17px }
 figcaption { margin-top:12px; font-size:13px; gap:8px }
 figcaption b, code, output { font:14px/1.6 var(--mono); overflow-wrap:anywhere }
 .switch { justify-content:flex-start; gap:3px; padding:3px; border-radius:10px; background:#1f2838; width:fit-content; flex-shrink:0 }

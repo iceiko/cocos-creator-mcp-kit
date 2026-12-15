@@ -53,7 +53,7 @@ REQUIRED = [
 
 OPTIONAL_GROUPS = [
     files("docs", "usage.md proof.md index.html kit.css kit.js workflows.md agent-guide.md review.html"),
-    files("docs/media", "before.png after.png kit.jpg"),
+    files("docs/media", "before.png after.png before-preview.jpg after-preview.jpg kit.jpg"),
     files("examples/cloud-rail", """
         package.json assets/CloudRail.scene assets/CloudRail.scene.meta
         assets/cloud-rail.png assets/cloud-rail.png.meta assets/Board.prefab

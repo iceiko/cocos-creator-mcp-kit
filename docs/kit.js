@@ -175,9 +175,12 @@ function displayClient() {
 }
 
 function displayImage() {
+    const name = edited ? 'after' : 'before';
     byId('original').setAttribute('aria-pressed', String(!edited));
     byId('edited').setAttribute('aria-pressed', String(edited));
-    byId('capture').src = `media/${edited ? 'after' : 'before'}.png`;
+    byId('fullCapture').href = `media/${name}.png`;
+    byId('fullCapture').title = lang === 'zh' ? '查看 PNG 原图' : 'Open original PNG';
+    byId('capture').src = `media/${name}-preview.jpg`;
     byId('capture').alt = edited ? strings[lang].resultImage : strings[lang].image;
 }
 
