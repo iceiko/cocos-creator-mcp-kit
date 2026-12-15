@@ -41,7 +41,7 @@ const tasks = {
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
 const clientNames = { codex: 'Codex', claude: 'Claude Code', cursor: 'Cursor' };
 const release = byId('zip').href;
-const archiveSha256 = '';
+const archiveSha256 = 'f1e5b54f0a252f1273ca4655361de5284bed443c8aa5b5fcc0ad2caf45034673';
 
 function setupPrompt() {
     const name = clientNames[client];
