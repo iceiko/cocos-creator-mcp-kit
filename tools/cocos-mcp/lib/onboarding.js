@@ -1,6 +1,7 @@
-/* Local setup commands. These read files only, except for install-bridge --apply. */
+/* Local setup commands. Config and bridge installation write only with --apply. */
 "use strict";
 
+const fs = require("node:fs");
 const path = require("node:path");
 const { version, engines } = require("../../../package.json");
 const { TOOL_ROOT, DEFAULT_PROJECT_DIR, normalizeProjectDir, assertProjectDir } = require("./paths");
@@ -8,13 +9,19 @@ const { resolveEngineRoot } = require("../headless/engine");
 const { inspectBridge, installBridge } = require("./onboarding-bridge");
 
 const SUPPORTED = "3.8.8";
+const CONFIG_FILES = new Map([
+    ["cursor", ".cursor/mcp.json"],
+    ["claude", ".mcp.json"],
+    ["codex", ".codex/config.toml"],
+]);
 const help = `Cocos Creator MCP ${version}  |  Creator ${SUPPORTED}  |  Node.js ${engines.node}
 
 Usage  node tools/cocos-mcp/cli.js <command> [--project <dir>] [--engine <engine-dir>]
 
 Setup
   doctor                     Check project files, engine and bridge without starting services.
-  config --client <name>     Print a project-specific stdio entry. Merge it into the client file.
+  config --client <name>     Print a project-specific stdio entry for manual merging.
+    --project <dir> --apply  Create the selected client file only when absent.
                              cursor  .cursor/mcp.json
                              claude  .mcp.json (Claude Code)
                              codex   .codex/config.toml (trusted projects)
@@ -86,7 +93,7 @@ function doctor(projectDir) {
 }
 
 function config(projectDir, client) {
-    if (!["cursor", "claude", "codex"].includes(client)) throw new Error("Choose --client cursor, --client claude or --client codex.");
+    if (!CONFIG_FILES.has(client)) throw new Error("Choose --client cursor, --client claude or --client codex.");
     const project = projectInfo(projectDir);
     if (project.reason) throw new Error(project.reason);
     const command = process.execPath;
@@ -109,10 +116,63 @@ function config(projectDir, client) {
     return JSON.stringify({ mcpServers: { cocos: entry } }, null, 2);
 }
 
+function regularDirectory(dir) {
+    for (let current = dir; ; current = path.dirname(current)) {
+        if (!fs.lstatSync(current).isDirectory()) return false;
+        if (path.dirname(current) === current) break;
+    }
+    return path.relative(dir, fs.realpathSync.native(dir)) === "";
+}
+
+function applyConfig(requested, client) {
+    if (!requested) throw new Error("config --apply requires an explicit --project <dir>.");
+    const relative = CONFIG_FILES.get(client);
+    if (!relative) throw new Error("Choose --client cursor, --client claude or --client codex.");
+    const projectDir = path.resolve(requested);
+    const file = path.join(projectDir, relative);
+    const parent = path.dirname(file);
+    const report = { ok: false, client, projectDir, path: file, changed: false };
+    const conflict = reason => ({
+        ...report, state: "conflict",
+        nextStep: `${reason} Check the destination, then rerun config --client ${client} with the same options except --apply and merge the cocos entry manually.`,
+    });
+    try {
+        if (!regularDirectory(projectDir)) return conflict("Choose a regular project directory without links.");
+        const pkg = fs.lstatSync(path.join(projectDir, "package.json"), { throwIfNoEntry: false });
+        if (!pkg?.isFile() || pkg.nlink !== 1) return conflict("Choose a Creator project with a regular package.json.");
+        const content = Buffer.from(config(projectDir, client) + "\n");
+        if (parent !== projectDir && !fs.lstatSync(parent, { throwIfNoEntry: false })) {
+            try {
+                fs.mkdirSync(parent, { mode: 0o700 });
+            } catch (error) {
+                if (error.code !== "EEXIST") throw error;
+            }
+        }
+        if (!regularDirectory(parent)) return conflict("The client configuration folder must be a regular directory.");
+        const ready = { ...report, ok: true, nextStep: "Reopen the project in your client, approve the cocos entry and call cocos_status." };
+        let existing = fs.lstatSync(file, { throwIfNoEntry: false });
+        if (!existing) {
+            try {
+                // Exclusive creation also protects a file created between inspection and open.
+                fs.writeFileSync(file, content, { flag: "wx", mode: 0o600 });
+                return { ...ready, state: "created", changed: true };
+            } catch (error) {
+                if (error.code !== "EEXIST") throw error;
+                existing = fs.lstatSync(file);
+            }
+        }
+        if (!existing.isFile() || existing.nlink !== 1) return conflict("The destination must be a regular, unlinked file.");
+        if (existing.size === content.length && fs.readFileSync(file).equals(content)) return { ...ready, state: "unchanged" };
+        return conflict("The existing client configuration differs.");
+    } catch (error) {
+        return { ...report, state: "error", nextStep: error.message };
+    }
+}
+
 function install(projectDir, apply) {
     const project = projectInfo(projectDir);
     if (project.reason) return { ok: false, ...project, nextStep: project.reason };
     return installBridge(projectDir, apply);
 }
 
-module.exports = { help, version, selectProject, doctor, config, installBridge: install };
+module.exports = { help, version, selectProject, doctor, config, applyConfig, installBridge: install };

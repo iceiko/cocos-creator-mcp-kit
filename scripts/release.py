@@ -23,14 +23,14 @@ def files(directory, names):
 
 REQUIRED = [
     "package.json", "README.md", "README.zh-CN.md", "THIRD_PARTY_NOTICES.md", "SECURITY.md",
-    "docs/releasing.md", "CONTRIBUTING.md",
-    *files("scripts", "demo.js verify.js mcp-client.js cloud-rail.js"),
+    "docs/releasing.md", "docs/prefab-diff.js", "CONTRIBUTING.md",
+    *files("scripts", "demo.js verify.js mcp-client.js cloud-rail.js project-tour.js review.js"),
     CLI,
     *files("tools/cocos-mcp/lib", """
         component-reflect.js creator-process.js daemon.js discovery.js domain.js
         editor-link.js editor-ops.js errors.js game-capture.js headless-link.js jobs.js
         knowledge.js logs.js mcp-stdio.js message-recorder.js onboarding-bridge.js
-        onboarding.js paths.js schema.js surface.js tools-scene.js tools.js ui-check.js wire.js
+        onboarding.js paths.js runtime-hash.js schema.js surface.js tools-scene.js tools.js ui-check.js wire.js
     """),
     *files("tools/cocos-mcp/lib/domains", """
         animation.js common.js editor.js index.js knowledge.js scene.js spine.js text.js ui.js view.js
@@ -52,8 +52,8 @@ REQUIRED = [
 ]
 
 OPTIONAL_GROUPS = [
-    files("docs", "usage.md proof.md index.html"),
-    files("docs/media", "before.png after.png social-card.jpg"),
+    files("docs", "usage.md proof.md index.html kit.css kit.js workflows.md agent-guide.md review.html"),
+    files("docs/media", "before.png after.png kit.jpg"),
     files("examples/cloud-rail", """
         package.json assets/CloudRail.scene assets/CloudRail.scene.meta
         assets/cloud-rail.png assets/cloud-rail.png.meta assets/Board.prefab

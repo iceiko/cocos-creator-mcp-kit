@@ -1,6 +1,6 @@
 # Headless serializer for Cocos Creator 3.8.8
 
-The runtime ZIP includes the compiled serializer and Prefab helpers. The headless backend loads the bundle and resolves `cc` and `cc/*` from your local Creator engine. [Runtime bundle](dist/cocos-cli-serializer.js) · [Setup guide](../../docs/usage.md)
+The runtime ZIP includes the compiled serializer and Prefab helpers. The headless backend loads the bundle and resolves `cc` and `cc/*` from your local Creator engine. [Runtime bundle](dist/cocos-cli-serializer.js) · [Setup guide](https://github.com/iceiko/cocos-creator-mcp-kit/blob/main/docs/usage.md)
 
 The source comes from `cocos/cocos-cli`. Copyright (c) 2025 SUD. [Upstream commit cde05f0](https://github.com/cocos/cocos-cli/commit/cde05f0f57db6a9df7d0ae65e03875efa21a1432) · [MIT license](LICENSE)
 
@@ -36,6 +36,6 @@ Set `COCOS_MCP_ENGINE_ROOT` to the local Creator 3.8.8 engine directory to inclu
 
 ## 中文说明
 
-运行包已含编译好的序列化器与 Prefab 工具。适配层先注册 `EditorExtends`，再从本机 Creator 加载引擎和依赖 `cc` 的 Prefab 工具。两处 3.8.8 适配分别跳过值为 `undefined` 的字段，并保留缺失脚本需要的 `__editorExtras__`。[运行文件](dist/cocos-cli-serializer.js) · [使用说明](../../docs/usage.md)
+运行包已含编译好的序列化器与 Prefab 工具。适配层先注册 `EditorExtends`，再从本机 Creator 加载引擎和依赖 `cc` 的 Prefab 工具。两处 3.8.8 适配分别跳过值为 `undefined` 的字段，并保留缺失脚本需要的 `__editorExtras__`。[运行文件](dist/cocos-cli-serializer.js) · [使用说明](https://github.com/iceiko/cocos-creator-mcp-kit/blob/main/docs/usage.md)
 
 同版本源码中的 `tools/cocos-cli-vendor/src/` 保留 75 个上游文件的路径，首行标明来源。在含 `package-lock.json` 的源码根目录执行上面的命令可核对或重建入库产物。设置 `COCOS_MCP_ENGINE_ROOT` 后，确认测试包含真实引擎的回存验证。分发源码或构建产物时请附上完整的上游版权与许可声明。[MIT 许可](LICENSE)

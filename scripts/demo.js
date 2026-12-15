@@ -69,9 +69,12 @@ async function main() {
         const preview = await client.call("cocos_edit", { ...edit, dryRun: true });
         assert.equal(preview.saved, false);
         assert.equal(preview.changed, true);
+        assert.equal(preview.review.total, 2);
+        assert.equal(preview.review.needsReview, false);
+        assert.ok(preview.review.changes.every(row => row.path === first));
         verify(project, "original");
         say("3/5  Dry run passed. 0 files changed.", "3/5  试跑通过，改动 0 个文件。");
-        const change = await client.call("cocos_edit", edit);
+        const change = await client.call("cocos_edit", { ...edit, expectedSha256: preview.sourceSha256 });
         assert.equal(change.saved, true);
         const proof = verify(project, "edited");
         console.log(`     ${proof.changed.join(", ")}  ${first}  new → SALE  #ffbd39`);

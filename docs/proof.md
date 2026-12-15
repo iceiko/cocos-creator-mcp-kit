@@ -1,6 +1,6 @@
-# Reproduce the two badge edits · 复跑两份角标样例
+# Cocos Creator MCP Kit · Project tour and verification · 工程导览与验收
 
-[English home](../README.md) · [中文首页](../README.zh-CN.md) · [CLI and editor setup · 命令与接入](usage.md)
+[Project tour · 工程导览](#tour) · [Editor · 在线检查](#editor) · [Concurrent edits · 协作修改](#concurrency) · [Layout · 排版](#layout) · [Daily workflows · 日常开发](workflows.md) · [Setup · 接入](usage.md)
 
 ## What has been tested · 实测范围
 
@@ -8,20 +8,63 @@
 | --- | --- |
 | Windows x64, Creator 3.8.8, Node.js 22.23.5 and 24.15.0 | Both sample replays, including paths with spaces and Chinese characters. 两份样例均完成回读和恢复，包含中文和空格路径。 |
 | Windows x64, Creator 3.8.8, Node.js 24.15.0 | Project bridge, Prefab reopen, game-camera captures and browser preview. The Game panel emitted initialization logs. 工程桥、重开预制体、相机实拍与浏览器预览。编辑器内预览已验证启动日志。 |
-| Claude Code, Cursor, Codex | Launched the generated stdio commands and read a Prefab. Also checked Claude Code 2.1.346 project configuration with `claude mcp get cocos`. 三种配置均启动 stdio 并读回 Prefab。另用 Claude Code 核对项目级配置。 |
-| [Hosted CI](https://github.com/iceiko/cocos-mcp-prefab-proof/actions/workflows/ci.yml) | OS and Node.js matrix using fixtures and a simulated editor. Engine tests run when a local engine is available. 系统和 Node.js 组合测试使用夹具与模拟编辑器，真引擎测试需要本机引擎。 |
+| Claude Code, Cursor, Codex | Created each client configuration twice in a path with spaces and Chinese characters. Each returned `created` then `unchanged`. Starting the configured stdio command returned 14 scene nodes in all three cases. Also checked project registration with `claude mcp get cocos` in Claude Code 2.1.346. 三种配置在带中文和空格的路径下都完成了创建和重复执行检查。按配置启动 stdio 均读到 14 个节点。另用 Claude Code 核对工程注册状态。 |
+| [Hosted CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml) | OS and Node.js matrix using fixtures and a simulated editor. Engine tests run when a local engine is available. 系统和 Node.js 组合测试使用夹具与模拟编辑器，真引擎测试需要本机引擎。 |
 
-Use Node.js 22+ and a local Creator 3.8.8 engine. Both demos work on temporary copies. In PowerShell 7, set the engine path for the current session, then run either command from the package root.
+<a id="tour"></a>
 
-本机需要 Node.js 22+ 和 Creator 3.8.8 引擎。两个脚本都会创建临时副本。下面用 PowerShell 7 在工具根目录设置引擎路径，再任选一个脚本运行。
+## Project tour · 工程导览
+
+Use Node.js 22+ and a local Creator 3.8.8 engine. Run the tour from the extracted ZIP in PowerShell 7. It uses a temporary project copy and a local stdio MCP connection. [Project tour script](../scripts/project-tour.js)
+
+准备 Node.js 22+ 和本机 Creator 3.8.8 引擎。在 ZIP 解压目录用 PowerShell 7 启动导览。脚本通过本地 stdio MCP 连接操作临时工程副本。
 
 ```powershell
 $env:COCOS_MCP_ENGINE_ROOT = 'D:/Creator/3.8.8/resources/resources/3d/engine'
+node scripts/project-tour.js --lang zh
+```
+
+| Check · 检查 | Cloud Rail result · 样例结果 |
+| --- | --- |
+| Scene · 场景 | `CloudRail.scene` · 14 nodes · 14 个节点 · `Canvas/Camera` at `(0, 0, 1000)` |
+| Animation · 动画 | `CameraPan.anim` · 30 fps · frames 0, 15, 30 → x = 0, 90, 120 · 第 15 帧的 x 为 90 |
+| Scene edit · 场景修改 | Dry run changed 0 files. The save changed only the camera's local x. 试跑写入 0 个文件，保存仅改变相机本地 x 坐标。 |
+| Restart · 重启 | A fresh process read x = 90 and the original Board link. 新进程读回 x = 90 和原 Board 实例关联。 |
+| Text · 文案 | `NEW` appeared at four paths across the Prefab and its scene instance. 两个角标分别在源 Prefab 和场景实例中命中，共 4 条路径。 |
+| Round trip · 回存 | 2/2 matched with zero missing scripts or assets. 场景和 Prefab 均通过回存检查，缺失脚本和资源均为 0。 |
+
+The tour checks the eight original files by SHA-256. It samples the animation curves directly and applies the frame 15 position to the temporary scene. [Animation calls](workflows.md#animation)
+
+导览核对 8 个原始工程文件的 SHA-256。脚本直接求动画曲线值，把第 15 帧的位置写入临时场景。[动画调用](workflows.md#animation)
+
+<a id="editor"></a>
+
+## Live Creator checks · 编辑器在线实测
+
+With `CloudRail.scene` open in Creator 3.8.8, the bridge returned 14 nodes and `Canvas/Camera` at `(0, 0, 1000)`. The asset database reported one dependency and one user for `Board.prefab`. `nodes_using_asset` located `Canvas/Board`. The UI check covered 12 nodes in that subtree and reported zero issues. One browser preview page was connected. The game camera produced a 1200 × 800 PNG. [Repeat the checks](workflows.md#assets)
+
+用 Creator 3.8.8 打开 `CloudRail.scene`，桥返回 14 个节点，`Canvas/Camera` 位于 `(0, 0, 1000)`。资源库报告 `Board.prefab` 有 1 个依赖和 1 个引用方。`nodes_using_asset` 定位到 `Canvas/Board`，该子树的 UI 检查覆盖 12 个节点，报告 0 个问题。浏览器预览连接了 1 个页面，游戏相机输出 1200 × 800 的 PNG。[复跑步骤](workflows.md#assets)
+
+With Creator connected, `clip_create` imported `CameraPan.anim` through the asset database. `clip_info` returned the same UUID. Frame 15 sampled at `(90, 0, 1000)`. A second create at the same URL returned `conflict`. The clip kept its SHA-256 and the scene stayed clean. [Animation calls](workflows.md#animation)
+
+编辑器在线时，`clip_create` 经资源库导入了 `CameraPan.anim`，`clip_info` 返回相同的 UUID，第 15 帧的位置为 `(90, 0, 1000)`。同名创建返回 `conflict`，片段摘要与首次保存时一致，场景保持已保存状态。[动画调用](workflows.md#animation)
+
+<a id="concurrency"></a>
+
+## Two clients editing the same Prefab · 双客户端修改同一 Prefab
+
+Two stdio clients used the headless backend on one Cloud Rail copy. Both started with the same `sourceSha256`. Client A previewed the ticket change. Client B saved `GIFT` on the gift box first. A's save with the old `expectedSha256` returned `conflict` and wrote zero files. A repeated the dry run and saved with the new hash. A fresh daemon and engine host read back `SALE #ffbd39`, `GIFT #88eedb`, alpha 255, the original Prefab link and four instance overrides. [Conditional save](workflows.md#verify)
+
+两个 stdio 客户端通过无头后端操作同一份 Cloud Rail 副本，首次试跑得到相同的 `sourceSha256`。A 预览车票改动，B 先将礼盒保存为 `GIFT`。A 带旧 `expectedSha256` 保存时收到 `conflict`，写入 0 个文件。A 重新试跑，用新哈希保存。重启守护进程和引擎宿主后，读回 `SALE #ffbd39`、`GIFT #88eedb`、透明度 255、原 Prefab 引用和 4 条实例覆盖。[条件保存](workflows.md#verify)
+
+## Prefab examples · Prefab 修改样例
+
+```powershell
 node scripts/cloud-rail.js
 node scripts/demo.js --lang zh
 ```
 
-## Cloud Rail · 车票打折
+### Cloud Rail · 车票打折
 
 The [Cloud Rail project](../examples/cloud-rail) has a scene with a linked `Board.prefab`. The script checks both text and color through the scene instance, compares the instance's Prefab UUID against `Board.prefab.meta` and checks the eight project files including the image, metadata and settings. It uses the CLI and the headless engine. A successful run removes its temporary copy. A failure prints its location for inspection.
 
@@ -79,7 +122,7 @@ Our Creator 3.8.8 run on Windows measured `Board/Tickets/Badge` at **81.6553** u
    node $Cli call cocos_edit '{"target":"db://assets/Board.prefab","ops":[{"op":"set","node":"Board/Tickets/Badge","component":"cc.Label","props":{"string":"NEW","color":"#88eedb"}}]}' --project $Project
    ```
 
-## The failing batch · 故障样例
+### The failing batch · 故障样例
 
 `scripts/demo.js` starts a real MCP stdio session. A bad second operation must leave the first edit unsaved. A dry run must also leave the original files intact. After a valid save, a new process reads `Title/Badge`, `Title/Sub/Badge2` and the linked `Canvas/Linked` instance. The sample includes one deliberately missing script in `ui.scene` so the comparison can distinguish a pre-existing issue from a new one.
 

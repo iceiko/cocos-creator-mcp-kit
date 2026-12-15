@@ -4,6 +4,7 @@
 
 const assert = require("node:assert/strict");
 const { execFile } = require("node:child_process");
+const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -332,6 +333,19 @@ test("cocos_edit backend headless validates its options, refuses files open in C
         assert.match((await env.err("cocos_edit", { backend: "headless", ops })).message, /needs target/);
         assert.match((await env.err("cocos_edit", { backend: "headless", target: "db://assets/Panel.prefab", ops, save: false })).message, /dryRun/);
         assert.match((await env.err("cocos_edit", { backend: "headless", target: "db://assets/Panel.prefab", ops, discardUnsaved: true })).message, /editor backend only/);
+        const expectedSha256 = "a".repeat(64);
+        for (const backend of [undefined, "editor"]) {
+            const error = await env.err("cocos_edit", { backend, ops, expectedSha256 });
+            assert.equal(error.code, "invalid_params");
+            assert.match(error.message, /expectedSha256/);
+        }
+        for (const bad of ["", "x".repeat(64), "a".repeat(63), "a".repeat(65), null, 123]) {
+            const error = await env.err("cocos_edit", {
+                backend: "headless", target: "db://assets/Panel.prefab", ops, expectedSha256: bad,
+            });
+            assert.equal(error.code, "invalid_params");
+            assert.match(error.message, /expectedSha256/);
+        }
 
         const open = await env.err("cocos_edit", { backend: "headless", target: "db://assets/main.scene", ops });
         assert.equal(open.code, "conflict");
@@ -343,11 +357,13 @@ test("cocos_edit backend headless validates its options, refuses files open in C
         assert.equal(dry.editorRefreshed, undefined);
         assert.equal(env.fake.calls.some((call) => call.message === "refresh-asset"), false);
 
-        const saved = await env.ok("cocos_edit", { backend: "headless", target: "db://assets/Panel.prefab", ops });
+        const saved = await env.ok("cocos_edit", { backend: "headless", target: "db://assets/Panel.prefab", ops, expectedSha256 });
         assert.equal(saved.backend, "headless");
         assert.equal(saved.saved, true);
         assert.equal(saved.editorRefreshed, true);
-        assert.deepEqual(JSON.parse(fs.readFileSync(env.touch, "utf8")).ops, ops);
+        const request = JSON.parse(fs.readFileSync(env.touch, "utf8"));
+        assert.deepEqual(request.ops, ops);
+        assert.equal(request.expectedSha256, expectedSha256);
         const refresh = env.fake.calls.filter((call) => call.message === "refresh-asset");
         assert.deepEqual(refresh.map((call) => call.args), [["db://assets/Panel.prefab"]]);
         // 编辑器里打开的场景没有被动过
@@ -359,6 +375,62 @@ test("cocos_edit backend headless validates its options, refuses files open in C
     } finally {
         await env.close();
     }
+});
+
+test("clip_create reserves a new .anim under assets and preserves existing files, links and concurrent writes", async (t) => {
+    const projectDir = makeProject();
+    const file = (name) => path.join(projectDir, "assets", name);
+    const create = require("../lib/domains/animation").ops.clip_create.run;
+    const env = { projectDir, link: { online: false }, headless: { request: async () => ({ text: "new clip" }) } };
+    const run = (name) => create(env, { url: `db://assets/${name}` });
+    for (const name of ["../outside.anim", "folder/../clip.anim", "folder\\clip.anim", "folder//clip.anim", "folder/.anim", "C:/clip.anim"]) {
+        await assert.rejects(run(name), { code: "invalid_params" });
+    }
+    assert.equal(fs.existsSync(path.join(projectDir, "outside.anim")), false);
+    assert.equal((await run("new/folder/clip.anim")).imported, false);
+    assert.equal(fs.readFileSync(file("new/folder/clip.anim"), "utf8"), "new clip");
+    write(file("taken.anim"), "original");
+    write(file("orphan.anim.meta"), "existing uuid");
+    await assert.rejects(run("taken.anim"), { code: "conflict" });
+    await assert.rejects(run("orphan.anim"), { code: "conflict" });
+    assert.equal(fs.readFileSync(file("taken.anim"), "utf8"), "original");
+    assert.equal(fs.existsSync(file("orphan.anim")), false);
+
+    const other = path.join(projectDir, "other");
+    fs.mkdirSync(other);
+    fs.symlinkSync(other, file("linked"), process.platform === "win32" ? "junction" : "dir");
+    fs.symlinkSync(path.join(other, "missing.anim"), file("dangling.anim"), process.platform === "win32" ? "junction" : "file");
+    await assert.rejects(run("linked/clip.anim"), { code: "conflict" });
+    await assert.rejects(run("dangling.anim"), { code: "conflict" });
+    assert.deepEqual(fs.readdirSync(other), []);
+
+    // Place another writer's clip after the final check, just before the actual open.
+    const writeFile = fs.writeFileSync;
+    const race = t.mock.method(fs, "writeFileSync", (target, ...args) => {
+        if (target === file("race.anim")) writeFile(target, "first writer", { flag: "wx" });
+        return writeFile(target, ...args);
+    });
+    await assert.rejects(run("race.anim"), { code: "conflict" });
+    race.mock.restore();
+    assert.equal(fs.readFileSync(file("race.anim"), "utf8"), "first writer");
+
+    env.link.online = true;
+    env.ops = {
+        resolveAsset: async () => { write(file("late.anim"), "awaiting import"); },
+        msg: () => assert.fail("Creator should not receive a create request for a file awaiting import"),
+    };
+    await assert.rejects(run("late.anim"), { code: "conflict" });
+    assert.equal(fs.readFileSync(file("late.anim"), "utf8"), "awaiting import");
+
+    let imported;
+    env.ops = {
+        resolveAsset: async () => imported,
+        async msg(...args) {
+            assert.deepEqual(args, ["asset-db", "create-asset", "db://assets/import.anim", "new clip", { overwrite: false, rename: false }]);
+            imported = { uuid: "imported-clip" };
+        },
+    };
+    assert.equal((await run("import.anim")).uuid, imported.uuid);
 });
 
 // ---- 真实引擎 ----
@@ -536,6 +608,80 @@ test("headless engine: files saved by Creator re-save byte-identically, edits ar
             assert.match(error.message, pattern);
         }
         assert.equal(read("assets/made/Card.prefab"), before);
+    });
+
+    await t.test("dry run reviews the Prefab and conditional edits check the raw bytes before parsing", async () => {
+        const file = path.join(project, "assets/Title.prefab");
+        const original = fs.readFileSync(file);
+        const sha = bytes => createHash("sha256").update(bytes).digest("hex");
+        const edit = {
+            backend: "headless", target: "db://assets/Title.prefab",
+            ops: [{ op: "set", node: "Title/Badge", component: "cc.Label", props: { string: "SALE", color: "#ffbd39" } }],
+        };
+        const dry = await ok("cocos_edit", { ...edit, dryRun: true });
+        assert.equal(dry.sourceSha256, sha(original));
+        assert.equal(dry.review.needsReview, false);
+        assert.deepEqual(dry.review.changes.map(row => [row.path, row.field, row.after]), [
+            ["Title/Badge", "_color", "#ffbd39"], ["Title/Badge", "_string", "SALE"],
+        ]);
+        assert.deepEqual(fs.readFileSync(file), original);
+        const crlf = Buffer.from(original.toString("utf8").replace(/\r?\n/g, "\r\n"));
+        assert.notEqual(sha(crlf), dry.sourceSha256);
+        try {
+            for (const replacement of [Buffer.from("{"), Buffer.from([0xff]), crlf]) {
+                fs.writeFileSync(file, replacement);
+                const stale = await editError({ ...edit, expectedSha256: dry.sourceSha256 });
+                assert.equal(stale.code, "conflict");
+                assert.match(stale.message, /dry run/);
+                assert.deepEqual(fs.readFileSync(file), replacement);
+            }
+            const staleDry = await editError({ ...edit, dryRun: true, expectedSha256: dry.sourceSha256 });
+            assert.equal(staleDry.code, "conflict");
+            const fresh = await ok("cocos_edit", { ...edit, dryRun: true });
+            assert.equal(fresh.sourceSha256, sha(crlf));
+            assert.equal(fresh.review.needsReview, true);
+            assert(fresh.review.warnings.includes("format"));
+            const saved = await ok("cocos_edit", { ...edit, expectedSha256: fresh.sourceSha256.toUpperCase() });
+            assert.equal(saved.saved, true);
+            assert.equal(saved.review, undefined);
+            assert.equal(JSON.parse(fs.readFileSync(file))[5]._string, "SALE");
+            assert.equal((await editError({ ...edit, expectedSha256: fresh.sourceSha256 })).code, "conflict");
+        } finally {
+            fs.writeFileSync(file, original);
+        }
+    });
+
+    await t.test("oversized Prefab reviews stay bounded and keep the source hash usable", async () => {
+        const file = path.join(project, "assets/Title.prefab");
+        const original = fs.readFileSync(file);
+        const target = "db://assets/Title.prefab";
+        const ops = Array.from({ length: 10 }, (_, i) => ({ op: "create_node", parent: "Title", name: "星".repeat(110) + i }));
+        const many = await ok("cocos_edit", { backend: "headless", target, dryRun: true, ops });
+        assert(many.review.needsReview && many.review.truncated);
+        assert(many.review.warnings.includes("truncated"));
+        assert(many.review.total > many.review.changes.length);
+        assert(Buffer.byteLength(JSON.stringify(many.review)) < 4000);
+        try {
+            fs.appendFileSync(file, " ".repeat(2 * 1024 * 1024));
+            const batch = { backend: "headless", target, ops: [{ op: "set", node: "Title/Badge", props: { active: false } }] };
+            const preview = await ok("cocos_edit", { ...batch, dryRun: true });
+            assert.deepEqual(preview.review, { total: null, needsReview: true, truncated: true, warnings: ["size"], changes: [] });
+            assert.equal(preview.sourceSha256, createHash("sha256").update(fs.readFileSync(file)).digest("hex"));
+            assert.equal((await ok("cocos_edit", { ...batch, expectedSha256: preview.sourceSha256 })).saved, true);
+        } finally {
+            fs.writeFileSync(file, original);
+        }
+    });
+
+    await t.test("a scene dry run returns a file hash without a Prefab review", async () => {
+        const edit = {
+            backend: "headless", target: "db://assets/ui.scene", dryRun: true,
+            ops: [{ op: "set", node: "Main Camera", component: "cc.Camera", props: { orthoHeight: 400 } }],
+        };
+        const dry = await ok("cocos_edit", edit);
+        assert.equal(dry.sourceSha256, createHash("sha256").update(read("assets/ui.scene")).digest("hex"));
+        assert.equal(dry.review, undefined);
+        assert.equal((await editError({ ...edit, expectedSha256: "0".repeat(64) })).code, "conflict");
     });
 
     await t.test("a batch on a prefab is saved, reads back, and re-saves identically", async () => {
@@ -730,6 +876,13 @@ test("headless engine: files saved by Creator re-save byte-identically, edits ar
         });
         assert.equal(created.imported, false);
         assert.equal(created.clip.frames, 30, "1 second by default, longer only when keys go past it");
+        const pending = await anim("clip_info", { clip: created.created });
+        assert.equal(pending.uuid, null);
+        assert.equal(pending.frames, 30);
+        const midpoint = await anim("value_at", { clip: "assets/anim/pop.anim", frame: 5, property: "position" });
+        assert.equal(midpoint.values[0].value.x, 75);
+        assert.equal((await animError("clip_edit", { clip: created.created, ops: [{ op: "move_keys", offset: 1 }] })).code, "not_found");
+        assert.equal(fs.existsSync(path.join(project, "assets/anim/pop.anim.meta")), false);
         fs.writeFileSync(path.join(project, "assets/anim/pop.anim.meta"), JSON.stringify({ ver: "2.0.4", importer: "animation-clip", imported: true, uuid: "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", files: [".bin"], subMetas: {}, userData: { name: "pop" } }));
         const pop = await anim("clip_info", { clip: "db://assets/anim/pop.anim" });
         const labels = pop.tracks.map((track) => `${track.node}:${track.component}.${track.property}:${track.kind}`);

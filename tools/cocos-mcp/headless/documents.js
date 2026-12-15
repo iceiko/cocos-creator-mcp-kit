@@ -150,20 +150,21 @@ class Workspace {
         return asset;
     }
 
-    /** 打开一个 Prefab 或场景文件。ref 是 db:// 地址、路径或 UUID。 */
-    open(ref) {
+    /** 打开 Prefab 或场景。编辑可在 UTF-8 解码和反序列化之前校验磁盘原始字节。 */
+    open(ref, checkSource) {
         const entry = this.assets.resolve(ref);
         if (!entry) throw fail("not_found", `asset not found: ${ref}`);
         const extension = path.extname(entry.file).toLowerCase();
         const kind = extension === ".prefab" ? "prefab" : extension === ".scene" ? "scene" : null;
         if (!kind || entry.uuid.includes("@")) throw fail("invalid_params", `not a prefab or scene file: ${entry.url}`);
-        let text;
+        let bytes;
         try {
-            text = fs.readFileSync(entry.file, "utf8");
+            bytes = fs.readFileSync(entry.file);
         } catch (error) {
             throw fail("not_found", `cannot read ${entry.file}: ${error.message}`);
         }
-        return this.openText({ kind, text, url: entry.url, uuid: entry.uuid, file: entry.file });
+        if (checkSource) checkSource(bytes);
+        return this.openText({ kind, text: bytes.toString("utf8"), url: entry.url, uuid: entry.uuid, file: entry.file });
     }
 
     /** 从文本打开（open 的后半段，也用于保存后的自检）。 */

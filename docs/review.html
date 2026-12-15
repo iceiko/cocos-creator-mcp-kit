@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1+nDnqn7miVGVhbCSos57AHyuIjvv9akT67TbG8fKuk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Compare Prefabs · Cocos Creator MCP Kit</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#0e121c; --paper:#f8f6ea; --muted:#b3bfd2; --rule:#354158; --mint:#8aebd6; --gold:#ffbf49 }
+body { margin:0 auto; width:min(920px,90%); background:var(--ink); color:var(--paper); font:16px/1.55 Inter,'Segoe UI','Microsoft YaHei',sans-serif }
+header,.actions { display:flex; align-items:center; gap:16px }
+header { justify-content:space-between; min-height:76px; border-bottom:1px solid var(--rule) }
+a { color:var(--mint); text-underline-offset:4px }
+header a:first-child { color:var(--paper); font-weight:650; text-decoration:none }
+header a:last-child { flex:none }
+main { padding:clamp(28px,6vw,60px) 0 }
+h1 { font-size:clamp(32px,5vw,46px); line-height:1.15; letter-spacing:-.04em; margin:0 0 14px }
+p { margin:0; color:var(--muted) }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.pickers { margin:28px 0 20px }
+label { display:block; min-width:0; padding:21px; background:#161e2e; border:1px solid var(--rule); border-radius:12px }
+label strong { color:var(--gold) }
+label + label strong { color:var(--mint) }
+input { display:block; width:100%; margin-top:12px; color:var(--muted); font:inherit; font-size:14px }
+input::file-selector-button,button { font:inherit; font-weight:650; padding:10px 16px; border-radius:7px; cursor:pointer }
+input::file-selector-button { background:var(--ink); border:1px solid #586886; color:var(--paper); margin-right:10px }
+input::file-selector-button:hover { border-color:var(--mint) }
+button { color:var(--ink); background:var(--mint); border:0 }
+button:enabled:hover { background:#b9f5e9 }
+button:disabled { opacity:.48; cursor:default }
+#clear { color:var(--paper); background:transparent }
+#clear:enabled:hover { text-decoration:underline }
+:focus-visible { outline:3px solid var(--gold); outline-offset:4px }
+.note { border-top:1px solid var(--rule); padding-top:18px; font-size:14px }
+#status { margin:24px 0 12px; color:var(--mint); font-size:20px; font-weight:650; overflow-wrap:anywhere }
+#status[data-alert] { color:var(--gold) }
+#warnings { padding-left:20px; color:var(--muted) }
+#changes { list-style:none; padding:0; margin:0 0 28px }
+#changes li { padding:18px 0; border-top:1px solid var(--rule); overflow-wrap:anywhere }
+#changes strong,#changes code { display:block }
+code { font:14px/1.55 'IBM Plex Mono',Consolas,monospace; color:var(--muted); white-space:pre-wrap }
+.values { margin-top:12px }
+.values div { background:#161e2e; padding:10px 14px; border-radius:6px }
+.values small { color:var(--gold) }
+.values div + div small { color:var(--mint) }
+.values code { color:var(--paper); font-size:16px }
+.swatch { display:inline-block; width:.9em; height:.9em; margin-right:8px; border:1px solid #ffffff55; border-radius:3px }
+@media (max-width:620px) {
+  .pair { grid-template-columns:minmax(0,1fr); gap:10px }
+  label { padding:15px }
+  header { font-size:14px }
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="./index.html">← Cocos Creator MCP Kit</a>
+  <a id="language" href="?lang=zh" lang="zh">中文</a>
+</header>
+<main>
+  <h1 data-zh="对比预制体">Compare Prefabs</h1>
+  <p data-zh="选择同一份 Creator 3.8.8 预制体的两个版本。每个文件限 2 MiB，使用 UTF-8 编码。">Choose two versions of the same Creator 3.8.8 Prefab. Each file must be UTF-8 and at most 2 MiB.</p>
+  <p data-zh="文件只在当前页面的内存里读取。点击清空即可移除选择和结果。">Files are read locally in this page’s memory. Clear removes the selections and results.</p>
+  <div class="pair pickers">
+    <label><strong id="oldLabel" data-zh="改前">Before</strong><input type="file" id="before" accept=".prefab" autocomplete="off"></label>
+    <label><strong id="newLabel" data-zh="改后">After</strong><input type="file" id="after" accept=".prefab" autocomplete="off"></label>
+  </div>
+  <div class="actions">
+    <button id="compare" type="button" disabled data-zh="对比">Compare</button>
+    <button id="clear" type="button" disabled data-zh="清空">Clear</button>
+  </div>
+  <noscript>Enable JavaScript to compare files locally. 请启用 JavaScript 进行本地对比。</noscript>
+  <p id="status" role="status" aria-live="polite"></p>
+  <ul id="warnings"></ul>
+  <ol id="changes"></ol>
+  <p class="note" data-zh="按序列化对象的行号对比属性。对象重排可能带来额外差异。最多显示 80 项，长值会截短。请在 Creator 中检查布局、脚本行为和场景实例关联。">Properties are compared by serialized row. Reordering objects may create extra differences. Up to 80 changes are shown and long values are shortened. Verify layout, script behavior and scene instance links in Creator.</p>
+</main>
+<script src="prefab-diff.js"></script>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const zh = new URLSearchParams(location.search).get('lang') === 'zh';
+  const text = (en, cn) => zh ? cn : en;
+  if (zh) {
+    document.documentElement.lang = 'zh';
+    document.title = '对比预制体 · Cocos Creator MCP Kit';
+    for (const item of document.querySelectorAll('[data-zh]')) item.textContent = item.dataset.zh;
+    const language = byId('language');
+    language.textContent = 'English';
+    language.href = '?lang=en';
+    language.lang = 'en';
+  }
+  const inputs = [byId('before'), byId('after')];
+  const sides = [byId('oldLabel').textContent, byId('newLabel').textContent];
+  const compare = byId('compare');
+  const clear = byId('clear');
+  const diff = globalThis.PrefabDiff;
+  const maxBytes = 2 * 1024 * 1024;
+  const errors = {
+    size: text('File exceeds 2 MiB.', '文件超过 2 MiB。'),
+    utf8: text('Use UTF-8 encoding.', '请使用 UTF-8 编码。'),
+    read: text('Could not read the file. Choose it again.', '文件读取失败，请重新选择。'),
+    prefab: text('Choose two Creator Prefab files.', '请选择两份 Creator 预制体文件。'),
+    json: text('Check both files for invalid JSON.', '请检查两份文件的 JSON 格式。'),
+    limit: text('This object table exceeds the comparison limits.', '对象表过大或嵌套过深，超出对比限制。'),
+    missing: text('Keep prefab-diff.js beside review.html and reload.', '请把 prefab-diff.js 放在 review.html 同一目录，再刷新。'),
+  };
+  const notes = {
+    structure: text('Check the hierarchy and object order.', '核对层级和对象顺序。'),
+    reference: text('Check object references and file IDs.', '核对对象引用和文件 ID。'),
+    unknown: text('Some types or values need inspection in Creator.', '部分类型或值需在 Creator 中检查。'),
+    format: text('Check serialization, formatting and duplicate keys.', '核对序列化格式和重复键。'),
+    multiple: text('Several labels changed.', '多个 Label 有改动。'),
+    other: text('Fields beyond label text or RGB changed.', '有文案和 RGB 以外的属性变化。'),
+    truncated: text('Some values or changes were shortened or omitted.', '部分值或差异已截短或省略。'),
+  };
+  let revision = 0;
+
+  function status(message, alert = false) {
+    byId('status').textContent = message;
+    byId('status').toggleAttribute('data-alert', alert);
+  }
+
+  function resetView() {
+    revision++;
+    byId('warnings').replaceChildren();
+    byId('changes').replaceChildren();
+    const selected = inputs.map(input => input.files[0]);
+    const large = selected.findIndex(file => file && file.size > maxBytes);
+    clear.disabled = !selected.some(Boolean);
+    compare.disabled = !diff || !selected.every(Boolean) || large !== -1;
+    if (!diff) status(errors.missing, true);
+    else if (large !== -1) status(`${sides[large]} · ${errors.size}`, true);
+    else status('');
+  }
+
+  function clearAll() {
+    for (const input of inputs) input.value = '';
+    resetView();
+  }
+
+  function add(parent, element, value) {
+    const child = document.createElement(element);
+    if (value !== undefined) child.textContent = value;
+    parent.append(child);
+    return child;
+  }
+
+  function show(result) {
+    if (!result.ok) return status(errors[result.error] || errors.prefab, true);
+    const summary = result.same ? text('Identical Prefab text', '两份预制体文本一致')
+      : text(`Changed fields · ${result.total}`, `差异字段 · ${result.total} 项`);
+    status(result.review ? summary + text(' · Review required', ' · 需人工复核') : summary, result.review);
+    for (const warning of result.warnings) add(byId('warnings'), 'li', notes[warning] || notes.unknown);
+    for (const change of result.changes) {
+      const item = add(byId('changes'), 'li');
+      add(item, 'strong', change.path);
+      add(item, 'code', `${change.component}.${change.field}`);
+      const values = add(item, 'div');
+      values.className = 'pair values';
+      for (const [side, value] of [change.before, change.after].entries()) {
+        const cell = add(values, 'div');
+        add(cell, 'small', sides[side]);
+        const code = add(cell, 'code', value);
+        if (change.kind === 'color' && /^#[0-9a-f]{6}$/i.test(value)) {
+          const swatch = document.createElement('span');
+          swatch.className = 'swatch';
+          swatch.style.backgroundColor = value;
+          code.prepend(swatch);
+        }
+      }
+    }
+  }
+
+  compare.addEventListener('click', async () => {
+    resetView();
+    if (compare.disabled) return;
+    compare.disabled = true;
+    const active = revision;
+    status(text('Comparing…', '正在对比…'));
+    try {
+      const contents = [];
+      for (const [index, input] of inputs.entries()) {
+        try {
+          const bytes = await input.files[0].arrayBuffer();
+          if (revision !== active) return;
+          contents.push(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+        } catch (error) {
+          if (revision === active) status(`${sides[index]} · ${error instanceof TypeError ? errors.utf8 : errors.read}`, true);
+          return;
+        }
+      }
+      show(diff.compare(...contents));
+    } finally {
+      if (revision === active) compare.disabled = false;
+    }
+  });
+  for (const input of inputs) input.addEventListener('change', resetView);
+  clear.addEventListener('click', clearAll);
+  window.addEventListener('pagehide', clearAll);
+  clearAll();
+})();
+</script>
+</body>
+</html>

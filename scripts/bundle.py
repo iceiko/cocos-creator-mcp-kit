@@ -10,7 +10,7 @@ from release import CLI, REQUIRED, ROOT, build_archive, digest, output_name, rea
 
 
 def is_runtime(name):
-    return (name in {CLI, "package.json", "SECURITY.md", "THIRD_PARTY_NOTICES.md"}
+    return (name in {CLI, "package.json", "docs/prefab-diff.js", "SECURITY.md", "THIRD_PARTY_NOTICES.md"}
             or name.startswith(("tools/cocos-mcp/lib/", "tools/cocos-mcp/headless/",
                                 "tools/cocos-cli-vendor/", "extensions/cocos-client-mcp-bridge/")))
 
@@ -48,7 +48,7 @@ def check_registry(data):
     repository = manifest["repository"]["url"]
     expected = {
         "registryType": "mcpb",
-        "identifier": f"{repository}/releases/download/v{version}/prefab-proof.mcpb",
+        "identifier": f"{repository}/releases/download/v{version}/cocos-creator-mcp-kit.mcpb",
         "fileSha256": digest(data),
         "transport": {"type": "stdio"},
     }
@@ -64,7 +64,7 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "bundles")
     parser.add_argument("--check-registry", action="store_true", help="compare server.json with the built bundle offline")
     args = parser.parse_args()
-    output = args.out / "prefab-proof.mcpb"
+    output = args.out / "cocos-creator-mcp-kit.mcpb"
     source = args.source or ROOT / "build" / "releases" / output_name(read_source("package.json"), False)
     data = bundle(source)
     if args.check_registry:

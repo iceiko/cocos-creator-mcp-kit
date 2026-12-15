@@ -1,62 +1,67 @@
-# Prefab Proof · Cocos Creator MCP
+# Cocos Creator MCP Kit
 
-[English](README.md) · **[在线对照改稿](https://iceiko.github.io/cocos-mcp-prefab-proof/?lang=zh)** · **[下载 ZIP · 7.0 MB](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/cocos-mcp-prefab-proof-0.1.0.zip)** · [接入客户端](docs/usage.md#clients) · [工具清单](docs/usage.md#tools) · [MIT 许可](LICENSE)
+[English](README.md) · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) · [接入指南](docs/usage.md) · [11 个日常开发场景](docs/workflows.md)
 
-**两个角标都写着 NEW，车票打折了，只改左边那个。** 两个节点都叫 `Badge`，都在场景引用的同一个 Prefab 里。AI 改完后，怎么确认它改对了？
+**用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 帮你找出哪些场景引用了某张图，定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
 
-| 改前 · 车票和礼包都在上新 | 改后 · 车票打折，礼包继续上新 |
+[![Cloud Rail 游戏相机实拍与 CameraPan.anim 的三个采样位置，点击查看各项任务实测](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=zh#tasks)
+
+本地 MCP 服务和命令行工具，适用于 **Cocos Creator 3.8.8** 和 **Node.js 22+**。社区独立项目 · [MIT](LICENSE) · [持续集成](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
+
+## 先在样例里试一次
+
+下载并解压 [v0.2.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip)，在解压目录执行下面的命令。把引擎路径换成自己电脑上的目录。准备好 Node.js 和本机 Creator 引擎就能跑，AI 客户端可以稍后接入。[查找引擎目录](docs/usage.md#setup) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.2.0)
+
+```sh
+node scripts/project-tour.js --lang zh --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
+```
+
+导览通过 stdio 调用本机 MCP 服务，在 Cloud Rail 临时副本里操作，最后核对 8 个原文件的 SHA-256。[完整验收记录](docs/proof.md#tour)
+
+| 任务 | 你能核对的结果 |
 | --- | --- |
-| [![Creator 实拍，车票和礼包均为绿色 NEW](docs/media/before.png)](docs/media/before.png) | [![Creator 实拍，车票变成金色 SALE，礼包仍为绿色 NEW](docs/media/after.png)](docs/media/after.png) |
+| 读场景树 | 14 个节点，找到 `Canvas/Camera` 和关联源 Prefab 的 `Board` 实例 |
+| 创建并采样 30 fps 的动画 | `CameraPan.anim` 第 0、15、30 帧的 x 分别为 0、90、120 |
+| 把第 15 帧的位置写入场景 | 试跑写入 0 个文件。保存后启动新进程，读回相机 x = 90 |
+| 找出 `NEW`，检查回存 | 场景和 Prefab 共命中 4 条文案路径，两个文件都通过回存检查 |
 
-Prefab Proof 是给 **Cocos Creator 3.8.8** 用的本地 MCP 服务和命令行工具。可以查场景、按路径改节点、试跑一组修改，再核对保存结果。上图来自 Creator 游戏相机，工程随包提供。[打开 Cloud Rail 样例](examples/cloud-rail) · [观看 15 秒改稿对照](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/cloud-rail-15s.webm)
+## 接入你正在用的 AI 编程助手
 
-## 亲手跑一遍图里的修改
-
-**第一次用，下载 ZIP。** 包里有两份演示、命令行工具和编辑器桥安装器。Codex、Claude Code、Cursor 都可以用这份包。已有工程，且客户端支持导入 MCPB 时，也可以[选两个目录直接接入](docs/usage.md#bundle)。[下载和校验文件](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/tag/v0.1.0)
-
-本机需要 **Node.js 22+** 和 **Creator 3.8.8**。演示自带序列化器，免装 npm 依赖，免配 AI 账号。在解压目录执行下面的命令，把示例路径换成包含 `bin/.cache/dev/editor/loader.js` 的引擎目录。
-
-```sh
-node scripts/cloud-rail.js --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
-```
-
-脚本在临时副本里修改 `Board/Tickets/Badge`，重启工程守护进程，再从 `CloudRail.scene` 中的实例读回结果。最后反向修改，核对 8 个项目文件的 SHA-256。终端会输出 JSON 报告。
-
-| 核对项 | 保存后 | 恢复后 |
-| --- | --- | --- |
-| `Board/Tickets/Badge` | `SALE` · `#ffbd39` | `NEW` · `#88eedb` |
-| `Board/Gifts/Badge` | `NEW` · `#88eedb` | `NEW` · `#88eedb` |
-| 变动文件 | `assets/Board.prefab` | 0 个 |
-
-涉及排版时，用 Creator 打开样例副本看画面。我们实测发现，编辑器会按 `SALE` 重新测量文字宽度，无头保存则保留了 `NEW` 的原始宽度。[宽度实测和编辑器复跑步骤](docs/proof.md#layout)
-
-**如果场景里的实例被顺手挪了一个单位，你的工具能发现吗？** 让两个工具各做一次同一份改稿，交给独立的 Node.js 脚本核对文件和实例覆盖。[从源码运行两道 Prefab 改稿题](https://github.com/iceiko/cocos-mcp-prefab-proof/tree/main/bench)
-
-## 故意给一个错误节点
+**1. 选一个可信工程的副本。** 把解压后的工具放在固定位置，替换工程和引擎路径。在工具目录运行下面的命令，`--client` 可选 `codex`、`claude`、`cursor`。
 
 ```sh
-node scripts/demo.js --lang zh --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
+node tools/cocos-mcp/cli.js config --client codex --project "D:/Games/My Project" --engine "D:/Creator/3.8.8/resources/resources/3d/engine" --apply
 ```
 
-第二份样例通过 stdio 调用 MCP。一组操作里有一个节点写错时，9 个资源文件都应保持原值。脚本随后试跑正确修改，保存，启动新进程读回，再由独立的 Node 脚本验收。加 `--keep-edited` 可保留改后的副本，终端会给出单独校验的命令。[查看验收器源码](scripts/verify.js)
+命令会在工程内创建对应配置，依次是 `.codex/config.toml`、`.mcp.json`、`.cursor/mcp.json`，服务名为 `cocos`。已有配置内容不同时会返回 `conflict` 并保留原文件。去掉 `--apply` 可以拿到配置片段，手工合并。[客户端接入](docs/usage.md#clients) · [MCPB 安装包](docs/usage.md#bundle) · [旧版升级](docs/usage.md#upgrade)
 
-## 接入自己的工程
-
-建议先选可信的工程副本。两份演示只需本机引擎和包内工具，开发时再接入 AI 客户端。
+**2. 选择 Creator 的使用方式。** 工程关闭时，本机引擎可以直接处理已保存的文件。要操作编辑器里打开的场景、读取未保存的修改或启动预览，先用下面的命令查看编辑器桥安装清单。确认后加 `--apply` 再运行一次，重新打开工程，在扩展管理器中启用桥。[编辑器桥安装步骤](docs/usage.md#bridge)
 
 ```sh
-node tools/cocos-mcp/cli.js doctor --project "D:/Games/My Project" --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
-node tools/cocos-mcp/cli.js config --client claude --project "D:/Games/My Project" --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
+node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"
 ```
 
-`--client` 可选 `claude`、`cursor` 或 `codex`。把生成的条目合并到客户端配置里。操作 Creator 打开的场景时，先用 `install-bridge` 查看安装清单，确认后加 `--apply` 安装。[接入、退出与排错](docs/usage.md)
+**3. 用 AI 客户端打开工程，重新加载 MCP。** 把这段发给 AI，先查一次工程状态。
 
-> 查一下场景树，把两个角标的完整路径列给我。只试改车票角标。先展示改动，等我确认后再保存。
+> 先调 `cocos_status`，带上 `live: true`，再调 `cocos_editor` 的 `project_info`。告诉我工程路径、Creator 版本和设计分辨率。如果编辑器在线，查当前场景、未保存的改动和相机节点路径。如果离线，列出已保存的场景。只读。
 
-编辑器桥用于当前场景、未保存状态和截图。关闭工程后，无头后端可以直接读取已保存的文件。一个工程的多次请求可以复用同一个守护进程和引擎。`cocos_exec` 需要显式开启。加载项目组件时可能执行脚本，请使用可信工程和客户端。[安全与权限](SECURITY.md)
+核对工程路径后再交给 AI 修改。Creator 正打开的内容走编辑器桥。`cocos_exec` 默认关闭，加载工程组件时仍可能执行工程代码。[接入排错](docs/usage.md#trouble) · [权限说明](SECURITY.md) · [可复制的 AI 协作指引](docs/agent-guide.md)
 
-## 有更难改的 Prefab？
+## 日常开发可以这样问
 
-欢迎提交一个最小复现。附上目标节点、允许修改的内容，以及重开后的实际结果。维护者可据此补充回归用例。[提交工作场景](https://github.com/iceiko/cocos-mcp-prefab-proof/issues/new?template=workflow.yml) · [参与贡献](CONTRIBUTING.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [发行校验](docs/releasing.md)
+| 发给 AI 的任务 | 提问和 MCP 调用示例 |
+| --- | --- |
+| 哪个场景用了 `Board.prefab`？定位引用节点，再查它依赖的图片。 | [工程](docs/workflows.md#project) · [场景](docs/workflows.md#scene) · [资源](docs/workflows.md#assets) |
+| 我刚改了脚本，Creator 重新编译了吗？帮我找到第一条报错和对应文件。 | [编译与日志](docs/workflows.md#compile) |
+| 哪个按钮的触控区太小？这句文案还出现在哪些界面？ | [UI](docs/workflows.md#ui) · [文案](docs/workflows.md#text) |
+| 动画过半时相机在哪？这个节点绑定的是哪份骨骼数据？ | [动画](docs/workflows.md#animation) · [Spine](docs/workflows.md#spine) |
+| 分别检查浏览器预览和编辑器 Game 面板预览，截一张游戏相机画面。 | [预览](docs/workflows.md#preview) · [截图](docs/workflows.md#capture) |
+| 只改车票角标，先把试跑结果给我看。保存后重开文件，核对车票和礼包两个角标。 | [试跑与保存](docs/workflows.md#verify) · [多人协作](docs/proof.md#concurrency) |
 
-代码、文档和示例工程采用 [MIT 许可](LICENSE)。Cloud Rail 底图为本示例使用 AI 生成，文字、场景和 Prefab 在 Creator 内制作。序列化器包含 `cocos/cocos-cli` 的代码，保留其 [MIT 许可及署名](tools/cocos-cli-vendor/LICENSE)。
+在样例工程里，编辑器桥定位到了 `Canvas/Board`，检查了 12 个 UI 节点，拿到一张 1200 × 800 的游戏相机截图。浏览器预览已连通，编辑器 Game 面板已验到启动日志。[编辑器实测](docs/proof.md#editor) · [工具清单](docs/usage.md#tools) · [Prefab 回归用例](https://github.com/iceiko/cocos-creator-mcp-kit/tree/main/bench)
+
+## 告诉我们你的使用场景
+
+你写代码时，最常切回 Creator 检查哪件事？用虚构的节点名举个例子，写下具体任务和判断做对了的办法就行。[提交工作场景](https://github.com/iceiko/cocos-creator-mcp-kit/issues/new?template=workflow.yml) · [参与贡献](CONTRIBUTING.md)
+
+Cloud Rail 样例的背景插画由 AI 生成，场景、文字和 Prefab 在 Creator 中制作。序列化器包含来自 `cocos/cocos-cli` 的代码。[第三方声明](THIRD_PARTY_NOTICES.md) · [上游 MIT 许可](tools/cocos-cli-vendor/LICENSE) · [发布检查](docs/releasing.md)

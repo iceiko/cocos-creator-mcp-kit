@@ -1,8 +1,8 @@
-# Did the right badge change? · 改对角标了吗？
+# Cocos Creator MCP Kit · Prefab regression tests · Prefab 回归测试
 
-Compare your usual tools (A) with Prefab Proof (B) on two copies of the same closed Creator project. The judge uses Node.js 22+ and reads the saved files directly. Real model runs, timing and costs are pending.
+Check a Prefab edit against its original files. The Node.js 22+ verifier checks the selected label, neighboring labels, scene links, overrides and every saved byte. Use two copies of the same closed project to compare an existing workflow (A) and a revision (B).
 
-用两份相同的工程副本对照日常工具（A）与 Prefab Proof（B）。工程保持关闭，验收器用 Node.js 22+ 直接核对文件。真实模型的成功率、耗时和费用待测。
+用 Node.js 22+ 核对目标标签、相邻标签、场景关联和实例覆盖，逐字节比较保存结果。准备两份相同的工程副本，在 Creator 关闭时对照现有流程（A）与改动后的流程（B）。
 
 ## Check the judge · 校准验收器
 
@@ -20,9 +20,9 @@ node bench/replay.mjs --engine "/path/to/Creator/3.8.8/resources/resources/3d/en
 | Node.js | 4 | 28 |
 | Node.js + Creator engine | 12 | 28 |
 
-Exit 0 means every expected decision matched. `clientRuns: 0` counts model trials. One rejection simulates Creator measuring `SALE` at 93.3447 units. The closed-project task requires the original 81.6553 width. Check auto-sized text visually in Creator on another copy. [Layout measurements](../docs/proof.md#layout)
+Exit 0 means every expected decision matched. One rejection simulates Creator measuring `SALE` at 93.3447 units. The closed-project task requires the original 81.6553 width. Check auto-sized text visually in Creator on another copy. [Layout measurements](../docs/proof.md#layout)
 
-退出码 0 表示所有判定符合预期。`clientRuns: 0` 表示模型试验次数为零。反例包含模拟 Creator 将 `SALE` 宽度重测为 93.3447。关闭工程的任务要求保留原宽度 81.6553。自动尺寸文字请另开副本在 Creator 看画面。[宽度实测](../docs/proof.md#layout)
+退出码 0 表示所有判定符合预期。反例包含模拟 Creator 将 `SALE` 宽度重测为 93.3447。关闭工程的任务要求保留原宽度 81.6553。自动尺寸文字请另开副本在 Creator 看画面。[宽度实测](../docs/proof.md#layout)
 
 ## Run one pair · 运行一对
 
@@ -30,9 +30,9 @@ Exit 0 means every expected decision matched. `clientRuns: 0` counts model trial
 node bench/check.mjs prepare --task cloud
 ```
 
-Use `--task title` for the second task. Follow the randomized `order` and give each client only its own `projects.a` or `projects.b` as a writable workspace. Keep client configuration outside the project. Use identical model, permissions, engine, time and cost limits. Record cold and warm trials separately.
+Use `--task title` for the second task. Follow the randomized `order` and give each client only its own `projects.a` or `projects.b` as a writable workspace. Keep client configuration outside the project. Use the same engine and permissions for each run.
 
-另一题用 `--task title`。按随机 `order` 依次操作，只给各客户端开放对应的 `projects.a` 或 `projects.b` 工作区。客户端配置放在工程外。两组用同一模型、权限、引擎和耗时费用上限。冷热启动分别统计。
+另一题用 `--task title`。按随机 `order` 依次操作，只给各客户端开放对应的 `projects.a` 或 `projects.b` 工作区。客户端配置放在工程外。两组使用相同的引擎和权限。
 
 | Task · 题目 | Give both tools the same request · 双方使用相同要求 |
 | --- | --- |
@@ -57,9 +57,9 @@ node bench/check.mjs compare --run ID
 
 ## Share a result · 分享结果
 
-Run `compare` after both sides finish. Share that JSON with the source revision, tool and model versions, budgets and cache state. Keep the ignored `bench/runs/` directory private. It holds workspaces, local logs and detailed evidence. Snapshots check files at that instant, excluding runtime data in `temp/cocos-mcp/`.
+Run `compare` after both sides finish. Share that JSON with the source revision, tool and engine versions. Keep the ignored `bench/runs/` directory private. It holds workspaces, local logs and detailed evidence. Snapshots check files at that instant, excluding runtime data in `temp/cocos-mcp/`.
 
-两组都验完后执行 `compare`。分享输出 JSON，注明源码提交、工具和模型版本、预算及缓存状态。`bench/runs/` 已忽略，内含工作副本、日志和原始证据，仅供本地复查。每个快照反映当时的文件状态，排除 `temp/cocos-mcp/` 运行数据。
+两组都验完后执行 `compare`。分享输出 JSON，注明源码提交、工具和引擎版本。`bench/runs/` 已忽略，内含工作副本、日志和原始证据，仅供本地复查。每个快照反映当时的文件状态，排除 `temp/cocos-mcp/` 运行数据。
 
 Optional `edited` measurements · `edited` 可附实测值
 

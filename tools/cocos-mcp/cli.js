@@ -4,8 +4,9 @@
 
 const path = require("node:path");
 const { parseArgs } = require("node:util");
-const { assertProjectDir, computeCodeHash } = require("./lib/paths");
-const { help, version, selectProject, doctor, config, installBridge } = require("./lib/onboarding");
+const { assertProjectDir } = require("./lib/paths");
+const { runtimeHash } = require("./lib/runtime-hash");
+const { help, version, selectProject, doctor, config, applyConfig, installBridge } = require("./lib/onboarding");
 
 const options = {
     project: { type: "string" },
@@ -24,11 +25,18 @@ async function main() {
     if (flags.help || command === "help") return console.log(help);
     if (flags.version) return console.log(version);
     if (positional.length > (command === "call" ? 3 : 1)) throw new Error(`Unexpected arguments for ${command}. See --help.`);
-    if (flags.apply && command !== "install-bridge") throw new Error("Use --apply only with install-bridge.");
+    if (flags.apply && command !== "install-bridge" && command !== "config") throw new Error("Use --apply only with config or install-bridge.");
     for (const [name, value] of Object.entries(flags)) {
         if (typeof value === "string" && !value.trim()) throw new Error(`Provide a value for --${name}.`);
     }
     if (flags.engine) process.env.COCOS_MCP_ENGINE_ROOT = path.resolve(flags.engine);
+    if (command === "config" && flags.apply) {
+        // Check the requested path before selectProject resolves links or chooses a default.
+        const report = applyConfig(flags.project, flags.client);
+        console.log(JSON.stringify(report, null, 2));
+        process.exitCode = report.ok ? 0 : 1;
+        return;
+    }
     const projectDir = selectProject(flags.project);
     if (command === "doctor" || command === "install-bridge") {
         const report = command === "doctor" ? doctor(projectDir) : installBridge(projectDir, Boolean(flags.apply));
@@ -39,7 +47,7 @@ async function main() {
     if (command === "config") return console.log(config(projectDir, flags.client));
 
     assertProjectDir(projectDir);
-    const codeHash = computeCodeHash(projectDir);
+    const codeHash = runtimeHash(projectDir);
     if (command === "mcp") {
         const { runMcpStdio } = require("./lib/mcp-stdio");
         await runMcpStdio({ projectDir, codeHash });

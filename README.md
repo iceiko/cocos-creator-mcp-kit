@@ -1,62 +1,67 @@
-# Prefab Proof · Cocos Creator MCP
+# Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · **[Compare the edit](https://iceiko.github.io/cocos-mcp-prefab-proof/?lang=en)** · **[Download ZIP · 7.0 MB](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/cocos-mcp-prefab-proof-0.1.0.zip)** · [Connect your client](docs/usage.md#clients) · [Tool reference](docs/usage.md#tools) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) · [Setup](docs/usage.md) · [11 workflows](docs/workflows.md)
 
-**Two badges say NEW. Put the rail pass on sale.** Both nodes are called `Badge`, and both live in a Prefab linked to a scene. Can your agent change the right one and prove it after a restart?
+**Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Ask which scene uses an asset, find the component behind a UI bug, edit animation tracks, check compilation and inspect the result in preview.
 
-| Before · two new items | After · only the rail pass is on sale |
+[![Cloud Rail game camera in Cocos Creator and three sampled positions from CameraPan.anim. Explore the recorded results.](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/?lang=en#tasks)
+
+A local MCP server and CLI for **Cocos Creator 3.8.8** and **Node.js 22+**. Independent community project · [MIT](LICENSE) · [CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml)
+
+## Try it on a sample project
+
+Download the [v0.2.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) and extract it. From that folder, run the command below with your Creator engine path. The tour uses the included sample, Node.js and your local engine. You can try it before setting up an AI client. [Find the engine folder](docs/usage.md#setup) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.2.0)
+
+```sh
+node scripts/project-tour.js --lang en --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
+```
+
+The script talks to the MCP server over stdio. It works on a temporary copy of Cloud Rail and checks the eight original files by SHA-256. [See the full run](docs/proof.md#tour)
+
+| Task | What you can verify |
 | --- | --- |
-| [![Cloud Rail in Creator, with green NEW labels on both items](docs/media/before.png)](docs/media/before.png) | [![The rail pass now reads SALE in gold, and the gift box still reads NEW](docs/media/after.png)](docs/media/after.png) |
+| Inspect the scene | 14 nodes, with the camera at `Canvas/Camera` and a linked `Board` instance |
+| Create and sample a 30 fps clip | `CameraPan.anim` gives x = 0, 90 and 120 at frames 0, 15 and 30 |
+| Apply the middle sample to the scene | Dry run writes zero files. After saving, a fresh process reads back camera x = 90 |
+| Find `NEW` and check the files | Four label paths across the scene and Prefab. Both files pass the round-trip check |
 
-Prefab Proof is a local MCP server and CLI for **Cocos Creator 3.8.8**. Inspect scenes, edit nodes by path, dry-run a batch, and check the saved result. The two images above are Creator game-camera captures of the included [Cloud Rail project](examples/cloud-rail). [Watch the 15-second comparison](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/cloud-rail-15s.webm)
+## Connect your coding assistant
 
-## Run the same edit
-
-**First time here?** The ZIP includes both demos, the CLI and the editor bridge installer. Codex, Claude Code and Cursor can use the same folder. If your client imports MCP bundles and you already have a project, [choose two folders with MCPB](docs/usage.md#bundle) instead. [Downloads and checksums](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/tag/v0.1.0)
-
-Unzip and run this command from the package root with **Node.js 22+** and **Creator 3.8.8**. Replace the engine path with the folder containing `bin/.cache/dev/editor/loader.js`. Both demos run locally with the bundled serializer, without an AI account or `npm install`.
-
-```sh
-node scripts/cloud-rail.js --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
-```
-
-The script makes a temporary copy, edits `Board/Tickets/Badge`, restarts the project daemon, then reads the linked instance in `CloudRail.scene`. It checks all eight project files and reverses the edit. The JSON report includes the file hashes.
-
-| Check | Saved | Restored |
-| --- | --- | --- |
-| `Board/Tickets/Badge` | `SALE` · `#ffbd39` | `NEW` · `#88eedb` |
-| `Board/Gifts/Badge` | `NEW` · `#88eedb` | `NEW` · `#88eedb` |
-| Changed files | `assets/Board.prefab` | 0 |
-
-For layout-sensitive changes, open a copy in Creator. In our run the editor recalculated the width of `SALE`, while the headless pass kept the serialized width of `NEW`. [See the measured difference and replay the editor steps](docs/proof.md#layout).
-
-**Would your agent catch a one-unit shift in the scene?** Try the same task with two tools. An independent Node.js judge checks their files, including the instance overrides. [Run the two Prefab challenges from source](https://github.com/iceiko/cocos-mcp-prefab-proof/tree/main/bench)
-
-## Try a failing edit
+**1. Choose a trusted project copy.** Keep the extracted kit in a stable location. Replace both paths and set `--client` to `codex`, `claude` or `cursor`. Run from the kit directory.
 
 ```sh
-node scripts/demo.js --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
+node tools/cocos-mcp/cli.js config --client codex --project "D:/Games/My Project" --engine "D:/Creator/3.8.8/resources/resources/3d/engine" --apply
 ```
 
-This second sample talks to MCP over stdio. A batch with a bad node must leave all nine asset files intact. The script tries a valid dry run, saves, starts a new process, and checks the result with a separate Node script. Add `--keep-edited` to keep the edited copy and get the exact verification command. [Inspect the independent verifier](scripts/verify.js)
+The command creates a `cocos` entry in `.codex/config.toml`, `.mcp.json` or `.cursor/mcp.json` respectively. A different existing config returns `conflict`. Omit `--apply` to print the entry for manual merging. [Client setup](docs/usage.md#clients) · [MCPB bundle](docs/usage.md#bundle) · [Upgrading](docs/usage.md#upgrade)
 
-## Bring your own project
-
-Start with a trusted project copy. Both demos run locally with the bundled tools and your engine. An AI client is optional.
+**2. Choose how to work in Creator.** For saved files in a closed project, the local engine handles headless operations. For open scenes, unsaved changes and previews, review the bridge install plan below. Run it again with `--apply`, reopen the project and enable the extension in Creator. [Editor bridge](docs/usage.md#bridge)
 
 ```sh
-node tools/cocos-mcp/cli.js doctor --project "D:/Games/My Project" --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
-node tools/cocos-mcp/cli.js config --client claude --project "D:/Games/My Project" --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
+node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"
 ```
 
-Choose `claude`, `cursor` or `codex`. Merge the generated entry into the matching client file. For a scene open in Creator, preview the project extension with `install-bridge` and add `--apply` to install it. [Setup, shutdown and troubleshooting](docs/usage.md)
+**3. Open the project in your AI client and reload MCP.** Start with a read-only request.
 
-> Read the scene tree. Find both badges and show me their full paths. Dry-run a change to the rail pass only. Wait for me to confirm before saving.
+> Run `cocos_status` with `live: true` and `cocos_editor` with `op: project_info`. Show the project path, Creator version and design resolution. If Creator is connected, check the current scene, unsaved changes and camera paths. Otherwise list saved scenes. Read only.
 
-Use the editor bridge for live state, unsaved work and captures. Use the headless backend for saved files in a closed project. A project daemon shares the engine across requests. `cocos_exec` requires explicit opt-in. Use trusted projects and clients, since loading project components can execute code. [Security and permissions](SECURITY.md)
+Check the project path before asking for changes. Use the bridge for content open in Creator. `cocos_exec` requires explicit opt-in. Loading project components can execute project code. [Troubleshooting](docs/usage.md#trouble) · [Security](SECURITY.md) · [Instructions for your AI client](docs/agent-guide.md)
 
-## Have a tricky Prefab?
+## What to ask next
 
-Share a minimal reproduction with the expected node, the permitted changes and what you saw after reopening. A failing example helps extend the checks to real workflows. [Suggest a workflow](https://github.com/iceiko/cocos-mcp-prefab-proof/issues/new?template=workflow.yml) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Release checks](docs/releasing.md)
+| Ask your assistant | Prompts and MCP calls |
+| --- | --- |
+| Which scene uses `Board.prefab`? Which node and texture does it reference? | [Project](docs/workflows.md#project) · [Scene](docs/workflows.md#scene) · [Assets](docs/workflows.md#assets) |
+| I edited a script. Did Creator recompile it? Show me the first error and the file. | [Compile and logs](docs/workflows.md#compile) |
+| Which button has a small touch target? Where else does this label appear? | [UI](docs/workflows.md#ui) · [Text](docs/workflows.md#text) |
+| Where is the camera halfway through this clip? Which skeleton is bound to this node? | [Animation](docs/workflows.md#animation) · [Spine](docs/workflows.md#spine) |
+| Check browser and Game panel preview separately. Capture what the camera sees. | [Preview](docs/workflows.md#preview) · [Capture](docs/workflows.md#capture) |
+| Change only the rail pass badge. Show the dry run, then reopen the saved file to check both badges. | [Review and save](docs/workflows.md#verify) · [Concurrent edits](docs/proof.md#concurrency) |
 
-Prefab Proof code, documentation and sample project are available under the [MIT License](LICENSE). The Cloud Rail illustration was generated for this example. The labels, scene and Prefab were built in Creator. The serializer includes code from `cocos/cocos-cli` under its [own MIT notice](tools/cocos-cli-vendor/LICENSE).
+On the sample project, the live editor located `Canvas/Board`, checked 12 UI nodes and returned a 1200 × 800 game-camera capture. The browser preview connected. Game panel verification covers startup logs. [Editor results](docs/proof.md#editor) · [Tool reference](docs/usage.md#tools) · [Prefab regression cases](https://github.com/iceiko/cocos-creator-mcp-kit/tree/main/bench)
+
+## Share a workflow
+
+What do you keep switching back to Creator to check? Describe one task and the result you need. An example with invented names is enough. [Suggest a workflow](https://github.com/iceiko/cocos-creator-mcp-kit/issues/new?template=workflow.yml) · [Contributing](CONTRIBUTING.md)
+
+The Cloud Rail background was generated with AI for this sample. The scene, labels and Prefab were built in Creator. The serializer includes code from `cocos/cocos-cli`. [Third-party notices](THIRD_PARTY_NOTICES.md) · [Upstream MIT license](tools/cocos-cli-vendor/LICENSE) · [Release checks](docs/releasing.md)

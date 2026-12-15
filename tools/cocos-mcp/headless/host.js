@@ -2,6 +2,8 @@
  * 用法：node host.js <工程目录>。引擎和项目脚本的 console 输出都落到本进程的 stdout/stderr（守护进程把它们接到日志文件）。 */
 "use strict";
 
+const { isUtf8 } = require("node:buffer");
+const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { startEngine } = require("./engine");
@@ -14,6 +16,31 @@ const RESULT_BUDGET_BYTES = 8000;
 const fail = (code, message, details) => new HeadlessError(code, message, details);
 
 const normalizeEol = (text) => text.replace(/\r\n/g, "\n");
+
+/** Bound the review in serialized UTF-8 bytes, including escaped strings and warnings. */
+function prefabReview(before, after) {
+    let diff;
+    try {
+        diff = require("../../../docs/prefab-diff.js").compare(before, after);
+    } catch {
+        // A missing comparison helper must not invalidate the engine's own verification.
+        return { total: null, needsReview: true, truncated: true, warnings: ["unavailable"], changes: [] };
+    }
+    if (!diff.ok) return { total: null, needsReview: true, truncated: true, warnings: [diff.error], changes: [] };
+    const review = { total: diff.total, needsReview: diff.review, truncated: diff.truncated, warnings: diff.warnings, changes: [] };
+    let bytes = Buffer.byteLength(JSON.stringify(review));
+    for (const change of diff.changes) {
+        bytes += Buffer.byteLength(JSON.stringify(change)) + 1;
+        if (bytes > 3900) {
+            review.needsReview = true;
+            review.truncated = true;
+            if (!review.warnings.includes("truncated")) review.warnings.push("truncated");
+            break;
+        }
+        review.changes.push(change);
+    }
+    return review;
+}
 
 /** 第一处不同所在的行，以及两边各自的内容。 */
 function firstDifference(disk, resaved) {
@@ -471,8 +498,17 @@ function createHost({ projectDir, engine, scripts, assets }) {
         return hits;
     }
 
-    function edit({ target, ops: batch, dryRun = false, save = true }) {
-        const doc = workspace.open(target);
+    function edit({ target, ops: batch, dryRun = false, save = true, expectedSha256 }) {
+        let source;
+        let sourceSha256;
+        const doc = workspace.open(target, bytes => {
+            source = bytes;
+            if (dryRun || expectedSha256 !== undefined) sourceSha256 = createHash("sha256").update(bytes).digest("hex");
+            if (expectedSha256 !== undefined && sourceSha256 !== expectedSha256.toLowerCase()) {
+                throw fail("conflict", "The target file changed since the dry run. Run dryRun:true again before saving.");
+            }
+            if (!isUtf8(bytes)) throw fail("invalid_params", "Expected a UTF-8 scene or Prefab file.");
+        });
         const outcome = applyOps(doc, batch);
         const finalList = workspace.nodes(doc);
         const touchedPaths = [];
@@ -523,9 +559,11 @@ function createHost({ projectDir, engine, scripts, assets }) {
         if (dryRun) {
             result.dryRun = true;
             result.saved = false;
+            result.sourceSha256 = sourceSha256;
+            if (doc.kind === "prefab") result.review = prefabReview(doc.text, changed ? text : doc.text);
         } else if (save && changed) {
             // 写之前再确认磁盘上的文件没有被别人改过
-            if (fs.readFileSync(doc.file, "utf8") !== doc.text) throw fail("conflict", `${doc.url} changed on disk while it was being edited; nothing was written`);
+            if (!fs.readFileSync(doc.file).equals(source)) throw fail("conflict", `${doc.url} changed on disk while it was being edited; nothing was written`);
             const tmp = `${doc.file}.${process.pid}.tmp`;
             fs.writeFileSync(tmp, text);
             fs.renameSync(tmp, doc.file);

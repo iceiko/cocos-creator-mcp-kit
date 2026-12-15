@@ -87,6 +87,39 @@ const clipOpSchema = {
 
 const opsParam = { type: "array", items: clipOpSchema, minItems: 1, maxItems: 200 };
 
+// Inspect each component before creating a clip. The editor index may lag behind
+// disk, especially immediately after an offline write or a version control update.
+function newClipPath(projectDir, url, createParents = false) {
+    const parts = url.slice("db://".length).split("/");
+    const filename = parts.pop();
+    const invalid = (part) => !part || /[\\:\x00-\x1f]|[. ]$/.test(part);
+    if (!url.startsWith("db://assets/") || !filename.endsWith(".anim") || invalid(filename.slice(0, -5)) || parts.some(invalid)) {
+        throw fail(ERROR_CODES.INVALID_PARAMS, `Use a path such as db://assets/animations/Walk.anim, got ${url}`);
+    }
+    let dir = fs.realpathSync.native(projectDir);
+    for (const part of parts) {
+        dir = path.join(dir, part);
+        let entry = fs.lstatSync(dir, { throwIfNoEntry: false });
+        if (!entry) {
+            if (!createParents) return;
+            try {
+                fs.mkdirSync(dir);
+            } catch (error) {
+                if (error.code !== "EEXIST") throw error;
+            }
+            entry = fs.lstatSync(dir);
+        }
+        if (!entry.isDirectory() || path.relative(dir, fs.realpathSync.native(dir))) {
+            throw fail(ERROR_CODES.CONFLICT, `Choose a regular directory for ${url}. Check ${dir} for a file or link.`);
+        }
+    }
+    const file = path.join(dir, filename);
+    if (fs.lstatSync(file, { throwIfNoEntry: false }) || fs.lstatSync(`${file}.meta`, { throwIfNoEntry: false })) {
+        throw fail(ERROR_CODES.CONFLICT, `${url} or its .meta already exists. Choose a new name or use clip_edit for an imported clip.`);
+    }
+    return file;
+}
+
 /** Creator 在线时：片段正被动画编辑模式打开就拒绝从外面改。 */
 async function assertNotInEditMode(env, uuid, url) {
     if (!env.link.online) return;
@@ -171,7 +204,7 @@ module.exports = defineDomain({
             locks: ["asset-db"],
             params: obj(
                 {
-                    url: { type: "string", minLength: 1, description: "db://assets/....anim" },
+                    url: { type: "string", minLength: 1, description: "New clip under db://assets/ (e.g. db://assets/animations/Walk.anim). Choose a regular folder and an unused name, including its .meta." },
                     sample: { type: "number", exclusiveMinimum: 0, default: 60, description: "Frames per second." },
                     speed: { type: "number", default: 1 },
                     wrapMode: { type: "string", enum: WRAP_MODES },
@@ -181,24 +214,30 @@ module.exports = defineDomain({
                 ["url"],
             ),
             async run(env, { url, sample, speed, wrapMode, duration, ops }) {
-                if (!/^db:\/\/assets\/.+\.anim$/.test(url)) throw fail(ERROR_CODES.INVALID_PARAMS, `url must be db://assets/....anim, got ${url}`);
+                newClipPath(env.projectDir, url);
                 const name = path.posix.basename(url, ".anim");
                 const built = await env.headless.request("clipBuild", { name, sample, speed, wrapMode, duration, ops }, HEADLESS_MS);
                 const result = { created: url, applied: built.applied, clip: built.clip };
                 if (built.notes) result.notes = built.notes;
                 if (env.link.online) {
                     if (await env.ops.resolveAsset(url, { optional: true })) throw fail(ERROR_CODES.CONFLICT, `${url} already exists; edit it with clip_edit`);
-                    const info = await env.ops.msg("asset-db", "create-asset", url, built.text);
-                    result.uuid = info && info.uuid;
+                    newClipPath(env.projectDir, url);
+                    let info = await env.ops.msg("asset-db", "create-asset", url, built.text, { overwrite: false, rename: false });
+                    if (!info?.uuid) info = await env.ops.resolveAsset(url, { optional: true });
+                    if (!info?.uuid) throw fail(ERROR_CODES.EXEC_FAILED, `Creator did not confirm creation of ${url}. Check the Assets panel before retrying.`);
+                    result.uuid = info.uuid;
                     result.imported = true;
                     return result;
                 }
-                const file = path.join(env.projectDir, url.slice("db://".length));
-                if (fs.existsSync(file)) throw fail(ERROR_CODES.CONFLICT, `${url} already exists; edit it with clip_edit`);
-                fs.mkdirSync(path.dirname(file), { recursive: true });
-                fs.writeFileSync(file, built.text);
+                const file = newClipPath(env.projectDir, url, true);
+                try {
+                    fs.writeFileSync(file, built.text, { flag: "wx" });
+                } catch (error) {
+                    if (error.code === "EEXIST") throw fail(ERROR_CODES.CONFLICT, `${url} was created concurrently. Choose a new name.`);
+                    throw error;
+                }
                 result.imported = false;
-                result.note = "Creator is not running: the file is written; Creator imports it (and creates its .meta) when it next starts or refreshes assets";
+                result.note = "Read the new clip by URL with clip_info or value_at. Creator assigns its UUID and creates .meta on import. Refresh in Creator before using clip_edit.";
                 return result;
             },
         },

@@ -1,4 +1,6 @@
-# Building a release · 制作发行包
+# Cocos Creator MCP Kit · Building a release · 制作发行包
+
+[v0.2.0 release · 发行文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.2.0) · [Source · 源码](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.2.0) · [Project tour · 工程导览](proof.md#tour)
 
 Run these commands from a source checkout with Node.js 22 or 24 and Python 3. The packager uses the Python standard library offline. Users of the runtime ZIP only need Node.js and the Creator components required by their chosen workflow.
 
@@ -11,9 +13,9 @@ npm run release -- --list
 npm run release -- --preview --out build/try
 ```
 
-`--list` prints the reviewed input paths. A private preview carries a `-preview.zip` suffix and a `PREVIEW.txt` marker. This lets maintainers try the package while licensing is under review. Keep this build local.
+`--list` prints the reviewed input paths. A private preview carries a `-preview.zip` suffix and a `PREVIEW.txt` marker. Keep this build local.
 
-`--list` 列出允许打包的路径。主许可证待定时可以用 `--preview` 本地试跑。试用包以 `-preview.zip` 结尾，内含 `PREVIEW.txt` 标记，仅供本机验证。
+`--list` 列出允许打包的路径。使用 `--preview` 生成的试用包以 `-preview.zip` 结尾，内含 `PREVIEW.txt` 标记，仅供本机验证。
 
 ## Build and verify · 打包和校验
 
@@ -33,7 +35,7 @@ Use the actual filename from the previous command. `--check` rebuilds the expect
 用上一步打印的实际文件名替换下例。`--check` 会在内存中从同一份源码重建 ZIP，对比整个文件和外部校验值。检查试用包时加 `--preview`。
 
 ```sh
-npm run release -- --check build/releases/cocos-mcp-prefab-proof-0.1.0.zip
+npm run release -- --check build/releases/cocos-creator-mcp-kit-0.2.0.zip
 ```
 
 Extract the ZIP into an empty directory and run the README quick start from there. Check the sample and CLI under the conditions claimed in the release notes. Record engine-dependent skips, actual Creator editor runs and browser previews. Attach both the verified ZIP and its checksum to the release for that source revision.
@@ -42,23 +44,27 @@ Extract the ZIP into an empty directory and run the README quick start from ther
 
 ## Build a local MCP bundle · 制作 MCPB
 
-Use a source checkout that includes `scripts/bundle.py`. The ZIP for `v0.1.0` comes from tag `v0.1.0`. Its MCPB packager was added on `main` after the tag. For this version, use the published ZIP or one built at that tag. Use `python3` where required.
+Use the same source revision for the ZIP and MCPB. Use `python3` where required.
 
-`v0.1.0` 的完整 ZIP 对应同名标签。MCPB 打包器在发版后补入 `main`。复建首版 MCPB 时，请在含打包器的源码目录中使用首版正式 ZIP 或从该标签重建的 ZIP，按需替换下例中的文件路径和 Python 命令。
+使用同一个源码版本构建 ZIP 和 MCPB。按本机环境将 `python` 换成 `python3`。
 
 ```sh
-python -B scripts/bundle.py build/releases/cocos-mcp-prefab-proof-0.1.0.zip --check-registry
+python -B scripts/bundle.py build/releases/cocos-creator-mcp-kit-0.2.0.zip --check-registry
 ```
 
-The packager checks the reviewed runtime files against the source tree. It writes `prefab-proof.mcpb` and its SHA-256 to `build/bundles/`. `--check-registry` compares the bundle to `server.json` locally. For a new release, first build without the flag, then update the version, HTTPS download URL and hash in the registry manifest and rerun the check. Verify the uploaded bundle by downloading it and checking the hash again. [MCPB package requirements](https://modelcontextprotocol.io/registry/package-types#mcpb-packages)
+The packager checks the runtime files against the source tree and writes `cocos-creator-mcp-kit.mcpb` and its SHA-256 to `build/bundles/`. For a new release, first build without `--check-registry`, then update the version, HTTPS download URL and hash in `server.json` and rerun with the flag. Download the published files and verify both hashes. [MCPB package requirements](https://modelcontextprotocol.io/registry/package-types#mcpb-packages)
 
-打包器逐项对照源码与 ZIP 中的运行文件，在 `build/bundles/` 生成 `.mcpb` 和校验文件。`--check-registry` 在本机核对 `server.json`。新版先省略该选项打包，再更新清单版本、下载地址和哈希，重新运行检查。上传后下载公开附件复验。清单供登记使用，目录发布进度以官方查询为准。[Registry 查询](https://registry.modelcontextprotocol.io/v0.1/servers?search=prefab-proof&version=latest)
+打包器逐项对照源码与 ZIP 中的运行文件，在 `build/bundles/` 生成 `cocos-creator-mcp-kit.mcpb` 和校验文件。制作新版时先省略 `--check-registry` 打包，更新 `server.json` 中的版本、HTTPS 下载地址和哈希，再加上该选项复验。上传后下载公开附件，重新核对两个包的哈希。
+
+For an archival rebuild, use the `v0.1.0` tag for the original ZIP. Use the first packaging script from `c8d95fd` with that ZIP to recreate its MCPB. [Original tag](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.1.0) · [First MCPB packager](https://github.com/iceiko/cocos-creator-mcp-kit/blob/c8d95fd/scripts/bundle.py)
+
+复建历史版本时，首版 ZIP 的源码取自 `v0.1.0` 标签。首版 MCPB 使用该 ZIP 和后补的 `c8d95fd` 源码中的打包器。
 
 ## Reproducible inputs · 可复现输入
 
-The source manifest in `scripts/release.py` names each included file. Add new runtime dependencies there. The guide pair, screenshots and Cloud Rail project are three optional groups. Every group present needs all its listed files. The packager rejects symbolic links and junctions in the input paths.
+The source manifest in `scripts/release.py` names each included file. Add new runtime dependencies there. The guides and web pages, media and Cloud Rail project are three optional groups. Every group present needs all its listed files. The packager rejects symbolic links and junctions in the input paths.
 
-源码仓库的 `scripts/release.py` 逐个列出要打包的文件，新增运行依赖时同步更新清单。两份指南、两张截图、Cloud Rail 工程各为一组，每组可整体省略，一旦加入就要配齐。输入路径中的符号链接和目录联接会触发报错。
+源码仓库的 `scripts/release.py` 逐个列出要打包的文件，新增运行依赖时同步更新清单。指南与网页、媒体文件、Cloud Rail 工程各为一组，每组可整体省略，一旦加入就要配齐。输入路径中的符号链接和目录联接会触发报错。
 
 Each entry uses a fixed timestamp and file mode. Sorted entries use ZIP's uncompressed storage for repeatable bytes. `SHA256SUMS` lists each payload file. To check an extracted package on Linux, run `sha256sum -c SHA256SUMS` in the extracted directory. On macOS use `shasum -a 256 -c SHA256SUMS`. On Windows compare `Get-FileHash -Algorithm SHA256 <zip-path>` with the published `.zip.sha256` before extracting.
 

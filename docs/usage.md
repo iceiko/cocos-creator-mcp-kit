@@ -1,8 +1,10 @@
-# Using Prefab Proof · 使用指南
+# Cocos Creator MCP Kit · Setup and usage · 接入与使用
 
 **Cocos Creator 3.8.8 · Node.js 22+**
 
-[Check your setup · 环境检查](#setup) · [Connect an AI client · 接入客户端](#clients) · [MCPB](#bundle) · [Editor bridge · 编辑器桥](#bridge) · [Everyday commands · 日常命令](#commands) · [Tool reference · 工具](#tools) · [Troubleshooting · 排错](#trouble)
+[v0.2.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit-0.2.0.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
+
+[Setup · 环境](#setup) · [Clients · 客户端](#clients) · [MCPB](#bundle) · [Upgrade · 升级](#upgrade) · [Editor bridge · 编辑器桥](#bridge) · [Commands · 命令](#commands) · [Tools · 工具](#tools) · [Troubleshooting · 排错](#trouble)
 
 <a id="setup"></a>
 
@@ -43,15 +45,19 @@ Lookup order · 引擎查找顺序
 
 ## Connect an AI client · 接入客户端
 
-Choose one command. Merge its output into the corresponding file under `$Project`, preserving other servers. The paths are absolute. Generate a fresh entry on each machine or after moving a folder. For editor-only setup, omit `--engine` and use the bridge below.
+Choose one client. `config --apply` requires `--project` and creates the selected file with a `cocos` entry. Omit `--apply` to print the entry for manual merging. For editor-only setup, omit `--engine` and install the bridge below.
 
-任选一条命令，把输出合并到 `$Project` 下对应的配置文件，保留已有条目。路径为本机绝对路径，换电脑或移动目录后重新生成。仅操作在线编辑器时可省略 `--engine`，按下一节安装桥。
+选择一个客户端。`config --apply` 需要明确传入 `--project`，在工程内新建对应配置文件，条目名为 `cocos`。省略 `--apply` 可打印条目供手工合并。只操作在线编辑器时可省略 `--engine`，按下文安装桥。
 
 | Client · 客户端 | Command · 命令 | Project file · 工程配置 |
 | --- | --- | --- |
-| Cursor | `node $Cli config --client cursor --project $Project --engine $Engine` | `.cursor/mcp.json` |
-| Claude Code | `node $Cli config --client claude --project $Project --engine $Engine` | `.mcp.json` |
-| Codex | `node $Cli config --client codex --project $Project --engine $Engine` | `.codex/config.toml` in a trusted project / 受信任工程 |
+| Cursor | `node $Cli config --client cursor --project $Project --engine $Engine --apply` | `.cursor/mcp.json` |
+| Claude Code | `node $Cli config --client claude --project $Project --engine $Engine --apply` | `.mcp.json` |
+| Codex | `node $Cli config --client codex --project $Project --engine $Engine --apply` | `.codex/config.toml` in a trusted project / 受信任工程 |
+
+`created` means the file was written. `unchanged` means an exact match. On `conflict`, check `path` and `nextStep`. For an existing regular file, run the same command without `--apply` and merge only `cocos`. A linked destination requires a regular local path.
+
+`created` 表示已创建，`unchanged` 表示内容逐字节一致。遇到 `conflict` 先核对 `path` 和 `nextStep`。若已有普通文件，去掉 `--apply` 重跑，手工合并 `cocos` 条目。若目录或文件指向链接，请选择实际的本地路径。
 
 The client starts `mcp` over stdio. In Claude Code, run `claude mcp get cocos` from the project folder to check the entry. In Codex, use `/mcp`. Reopen the client after editing its config. [Codex MCP guide](https://developers.openai.com/codex/mcp)
 
@@ -65,7 +71,7 @@ The client starts `mcp` over stdio. In Claude Code, run `claude mcp get cocos` f
 
 ## Import an MCP bundle · 导入 MCPB
 
-If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download `prefab-proof.mcpb` · 829 kB](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/prefab-proof.mcpb) · [SHA-256](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/prefab-proof.mcpb.sha256)
+If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit.mcpb.sha256)
 
 客户端支持 MCPB 0.3、目录选择和 Node.js 22+ 时，可直接导入上面的 `.mcpb`，选好两个目录即可启动。请先选可信工程的副本。服务能写文件，加载工程组件时可能运行脚本。
 
@@ -74,13 +80,21 @@ If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pic
 | `project` | Creator 3.8.8 project root with `package.json` and `assets` · 包含这两项的工程根目录 |
 | `engine` | The folder containing `bin/.cache/dev/editor/loader.js` · Windows 示例为 `D:/Creator/3.8.8/resources/resources/3d/engine` |
 
-Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/tag/v0.1.0)
+Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.2.0)
 
 先用上面的 `cocos_status` 请求核对工程目录和引擎状态。复跑样例、安装编辑器桥或使用 JSON/TOML 配置的客户端，请下载完整 ZIP。导入后可在客户端的扩展设置里停用或移除该包。
 
 Tested with the official MCPB SDK 2.1.2 and Node.js 22.23.5 / 24.15.0 on Windows. The SDK expanded both paths and the server read a Prefab over stdio. Claude Desktop's graphical installer and bundled runtime still need a device test.
 
 已在 Windows 用官方 MCPB SDK 2.1.2 和 Node.js 22.23.5、24.15.0 展开两个目录，通过 stdio 读回 Prefab。Claude Desktop 图形安装与内置运行时待实机验证。
+
+<a id="upgrade"></a>
+
+## Upgrade a project from v0.1.0 · 升级已有工程
+
+1. Finish active jobs and close the client connection. Unpack the new ZIP in a fresh folder and set `$Cli` to the new CLI path. 等待运行中的任务结束并断开客户端。把新版 ZIP 解压到新目录，更新 `$Cli`。
+2. The client entry is still `cocos`. Run `config` without `--apply` and update its absolute paths in the existing file. For MCPB, disable the old bundle in the client before importing `cocos-creator-mcp-kit.mcpb`. 客户端条目仍叫 `cocos`。执行不带 `--apply` 的 `config`，在已有配置中更新绝对路径。MCPB 已更名，先在客户端停用旧包再导入新版。
+3. All ten v0.1.0 bridge files are compatible. Run `doctor` and keep a bridge marked `installed`. Reconnect and check `cocos_status`. 旧桥的 10 个文件均兼容。执行 `doctor`，`bridge.state` 为 `installed` 时可继续使用。重新连接后用 `cocos_status` 确认工程和连接状态。
 
 <a id="bridge"></a>
 

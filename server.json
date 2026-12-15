@@ -1,19 +1,19 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.iceiko/cocos-mcp-prefab-proof",
-  "title": "Prefab Proof for Cocos Creator",
-  "description": "Inspect scenes, dry-run Prefab edits and verify saved changes in Cocos Creator 3.8.8.",
-  "version": "0.1.0",
-  "websiteUrl": "https://iceiko.github.io/cocos-mcp-prefab-proof/",
+  "name": "io.github.iceiko/cocos-creator-mcp-kit",
+  "title": "Cocos Creator MCP Kit",
+  "description": "Inspect scenes, edit UI and animations, trace assets and preview games in Cocos Creator 3.8.8.",
+  "version": "0.2.0",
+  "websiteUrl": "https://iceiko.github.io/cocos-creator-mcp-kit/",
   "repository": {
-    "url": "https://github.com/iceiko/cocos-mcp-prefab-proof",
+    "url": "https://github.com/iceiko/cocos-creator-mcp-kit",
     "source": "github"
   },
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/prefab-proof.mcpb",
-      "fileSha256": "4a678811f54dc0e52d0ab719ce63d825aae54625de872eaf58e9dcef7a9f7ec0",
+      "identifier": "https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.2.0/cocos-creator-mcp-kit.mcpb",
+      "fileSha256": "e7cb7618534864ed63a2b4732afcab4b1bea057a672229981419cc0a994b603e",
       "transport": { "type": "stdio" }
     }
   ]

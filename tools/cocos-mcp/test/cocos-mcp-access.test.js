@@ -8,7 +8,7 @@ const readline = require("node:readline");
 const test = require("node:test");
 const { promisify } = require("node:util");
 const { connectDaemon } = require("../lib/discovery");
-const { computeCodeHash } = require("../lib/paths");
+const { runtimeHash } = require("../lib/runtime-hash");
 const { allowedToolNames, clientScope } = require("../lib/surface");
 const { makeProject, startDaemon, TOOL_ROOT, until } = require("./support");
 
@@ -59,7 +59,7 @@ function stdioClient(t, project, policy) {
 
 async function fixture(t, project, policy) {
     const server = await startDaemon(project, {
-        codeHash: computeCodeHash(project),
+        codeHash: runtimeHash(project),
         headless: { hostFile: path.join(__dirname, "fake-headless-host.js") },
     }, policy);
     t.after(() => {

@@ -55,6 +55,10 @@ const DEFINITIONS = [
             properties: {
                 target: { type: "string", minLength: 1, description: "Scene or prefab: db:// URL, UUID or project path." },
                 backend: { type: "string", enum: ["editor", "headless"], default: "editor" },
+                expectedSha256: {
+                    type: "string", pattern: "^[0-9a-fA-F]{64}$",
+                    description: "Headless only. Pass sourceSha256 from a dry run to reject a changed file before applying ops.",
+                },
                 ops: {
                     type: "array",
                     maxItems: 200,
@@ -82,7 +86,7 @@ const DEFINITIONS = [
                 save: { type: "boolean", default: true },
                 discardUnsaved: { type: "boolean", default: false, description: "First throw away unsaved changes in the open scene/prefab (reload it from disk). ops may be empty." },
                 restore: { type: "boolean", default: true, description: "Reopen the previously open scene/prefab afterwards when target switched it." },
-                dryRun: { type: "boolean", default: false, description: "Apply and verify, then reload from disk without saving." },
+                dryRun: { type: "boolean", default: false, description: "Verify without saving. Headless returns sourceSha256 and a compact review for Prefabs." },
                 waitMs: waitMsSchema,
             },
         },
@@ -527,8 +531,11 @@ function createSceneTools(ctx) {
             return out;
         },
 
-        async cocos_edit({ target, backend, ops: batch, save, discardUnsaved, restore, dryRun, waitMs }) {
+        async cocos_edit({ target, backend, ops: batch, save, discardUnsaved, restore, dryRun, expectedSha256, waitMs }) {
             checkOps(batch);
+            if (expectedSha256 !== undefined && backend !== "headless") {
+                throw fail(ERROR_CODES.INVALID_PARAMS, "expectedSha256 requires backend headless");
+            }
             if (backend === "headless") {
                 if (!target) throw fail(ERROR_CODES.INVALID_PARAMS, "backend headless needs target (the file to edit)");
                 if (!batch.length) throw fail(ERROR_CODES.INVALID_PARAMS, "ops is empty");
@@ -544,7 +551,7 @@ function createSceneTools(ctx) {
                         const warning = dryRun ? undefined : await checkHeadlessWrite(target);
                         job.throwIfCancelled();
                         job.setPhase("editing");
-                        const result = await headless.request("edit", { target, ops: batch, dryRun, save }, HEADLESS_REQUEST_MS);
+                        const result = await headless.request("edit", { target, ops: batch, dryRun, save, expectedSha256 }, HEADLESS_REQUEST_MS);
                         if (warning) result.editorWarning = warning;
                         if (result.saved && link.online) {
                             job.setPhase("refreshing-editor");

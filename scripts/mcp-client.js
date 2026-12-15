@@ -11,8 +11,8 @@ const run = promisify(execFile);
 const cli = path.resolve(__dirname, "../tools/cocos-mcp/cli.js");
 
 // A small stdio client for the isolated demo. Only one request is in flight at a time.
-async function connect(project, engineRoot) {
-    const env = { ...process.env, COCOS_MCP_ENGINE_ROOT: engineRoot, COCOS_MCP_GROUPS: "core" };
+async function connect(project, engineRoot, groups = "core") {
+    const env = { ...process.env, COCOS_MCP_ENGINE_ROOT: engineRoot, COCOS_MCP_GROUPS: groups };
     delete env.COCOS_MCP_ALLOW_EXEC;
     delete env.COCOS_MCP_EXCLUDE_GROUPS;
     const child = spawn(process.execPath, [cli, "mcp", "--project", project], { env, windowsHide: true });
@@ -81,7 +81,7 @@ async function connect(project, engineRoot) {
     }
     try {
         await request("initialize", {
-            protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "prefab-proof-demo", version: "1" },
+            protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "cocos-creator-mcp-demo", version: "1" },
         });
         send({ method: "notifications/initialized" });
         const { tools } = await request("tools/list", {});

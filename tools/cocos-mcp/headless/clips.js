@@ -10,11 +10,24 @@ const { expandPreset } = require("./clip-presets");
 
 const fail = (code, message, details) => new HeadlessError(code, message, details);
 
+// A clip created offline has no UUID until Creator imports it. Permit a path-based
+// inspection of the saved animation without inventing a .meta or indexing it.
+function pendingClip(assets, ref) {
+    if (typeof ref !== "string" || !ref.endsWith(".anim")) return null;
+    const url = ref.startsWith("assets/") ? `db://${ref}` : ref;
+    if (!url.startsWith("db://assets/")) return null;
+    const file = assets.urlToFile(url);
+    if (!file || assets.fileToUrl(file) !== url || fs.lstatSync(`${file}.meta`, { throwIfNoEntry: false })) return null;
+    if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null;
+    if (assets.fileToUrl(fs.realpathSync.native(file)) !== url) return null;
+    return { url, file, uuid: null };
+}
+
 /** 片段文件 → 文本、引擎对象和条目。 */
-function loadClip({ cc, workspace, assets }, ref) {
-    const entry = assets.resolve(ref);
+function loadClip({ cc, workspace, assets }, ref, { readOnly = false } = {}) {
+    const entry = assets.resolve(ref) || (readOnly && pendingClip(assets, ref));
     if (!entry) throw fail("not_found", `asset not found: ${ref}`);
-    if (path.extname(entry.file).toLowerCase() !== ".anim" || entry.uuid.includes("@")) throw fail("invalid_params", `not an animation clip file (.anim): ${entry.url}`);
+    if (path.extname(entry.file).toLowerCase() !== ".anim" || entry.uuid?.includes("@")) throw fail("invalid_params", `not an animation clip file (.anim): ${entry.url}`);
     let text;
     try {
         text = fs.readFileSync(entry.file, "utf8");
@@ -642,7 +655,7 @@ function createClipTools(ctx) {
     const { cc } = ctx;
     return {
         clipInfo({ target, keys = true }) {
-            const { entry, clip } = loadClip(ctx, target);
+            const { entry, clip } = loadClip(ctx, target, { readOnly: true });
             return Object.assign({ url: entry.url, uuid: entry.uuid }, summary(cc, clip, { keys }));
         },
         clipEdit({ target, ops, dryRun = false }) {
@@ -680,7 +693,7 @@ function createClipTools(ctx) {
         },
         /** 一帧上各轨道的值（按曲线求值，和运行时一致；不考虑 wrapMode）。 */
         clipValueAt({ target, frame, node, component, property }) {
-            const { entry, clip } = loadClip(ctx, target);
+            const { entry, clip } = loadClip(ctx, target, { readOnly: true });
             const time = frameToTime(clip, frame);
             const filter = property ? normalizeTarget({ node, component, property, op: "value_at" }) : null;
             const values = [];

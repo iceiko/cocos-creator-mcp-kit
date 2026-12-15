@@ -5,7 +5,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { spawnSync } = require("node:child_process");
+const { execFile, spawnSync } = require("node:child_process");
+const { promisify } = require("node:util");
 const { createDaemon } = require("../lib/daemon");
 const { until } = require("./support");
 const { version } = require("../../../package.json");
@@ -94,6 +95,125 @@ test("config emits project-scoped Cursor, Claude Code and Codex entries with abs
     assert.equal(json(["config", "--client", "cursor"]).mcpServers.cocos.env, undefined);
     assert.equal(run(["config", "--client", "invalid"], 1), "");
     assert.deepEqual(fs.readdirSync(project).sort(), ["assets", "package.json"]);
+});
+
+test("config --apply creates exactly the selected project file and preserves identical entries", (t) => {
+    const { project, root, engine, run, json } = sandbox(t);
+    for (const [client, relative] of [["codex", ".codex/config.toml"], ["cursor", ".cursor/mcp.json"], ["claude", ".mcp.json"]]) {
+        const args = ["config", "--project", path.relative(root, project), "--engine", engine, "--client", client];
+        const preview = run(args, 0, root);
+        const file = path.join(project, relative);
+        assert.equal(fs.existsSync(file), false);
+        const first = json([...args, "--apply"], 0, root);
+        assert.equal(first.path, file);
+        assert.equal(first.projectDir, project);
+        assert.equal(first.client, client);
+        assert.equal(first.state, "created");
+        assert(first.changed && first.ok);
+        assert.equal(fs.readFileSync(file, "utf8"), preview + "\n");
+        const before = fs.statSync(file);
+        const second = json([...args, "--apply"], 0, root);
+        assert.equal(second.state, "unchanged");
+        assert(!second.changed && second.ok);
+        assert.equal(fs.statSync(file).mtimeMs, before.mtimeMs);
+    }
+    assert.deepEqual(fs.readdirSync(project).sort(), [".codex", ".cursor", ".mcp.json", "assets", "package.json"]);
+    assert.deepEqual(fs.readdirSync(path.join(project, ".codex")), ["config.toml"]);
+    assert.deepEqual(fs.readdirSync(path.join(project, ".cursor")), ["mcp.json"]);
+});
+
+test("config --apply requires an explicit project and a supported client and project version", (t) => {
+    const { project, json, run } = sandbox(t);
+    const args = ["config", "--apply"];
+    assert.equal(run([...args, "--client", "codex"], 1), "");
+    assert.equal(run([...args, "--client", "../codex", "--project", project], 1), "");
+    assert.equal(run([...args, "--client", "constructor", "--project", project], 1), "");
+    assert.equal(run([...args, "--project", project], 1), "");
+    fs.writeFileSync(path.join(project, "package.json"), JSON.stringify({ creator: { version: "2.4.1" } }));
+    const report = json([...args, "--project", project, "--client", "codex"], 1);
+    assert.equal(report.state, "error");
+    assert.match(report.nextStep, /3\.8\.8/);
+    assert.deepEqual(fs.readdirSync(project).sort(), ["assets", "package.json"]);
+});
+
+test("config --apply leaves every differing file intact and prints the manual merge step", (t) => {
+    const { project, run, json } = sandbox(t);
+    const file = path.join(project, ".mcp.json");
+    const args = ["config", "--client", "claude", "--project", project];
+    for (const text of ["", "{", '{"anotherServer":"private-content"}', run(args), run(args) + "\r\n"]) {
+        fs.writeFileSync(file, text);
+        const report = json([...args, "--apply", "--force"], 1);
+        assert.equal(report.state, "conflict");
+        assert(!report.changed && !report.ok);
+        assert.match(report.nextStep, /config --client claude.*merge/);
+        assert.doesNotMatch(JSON.stringify(report), /private-content/);
+        assert.equal(fs.readFileSync(file, "utf8"), text);
+    }
+});
+
+test("config --apply allows only one concurrent creator for different configurations", async (t) => {
+    const { project, engine, root, run } = sandbox(t);
+    const args = ["config", "--client", "codex", "--project", project];
+    const requests = [args, [...args, "--engine", engine]];
+    const results = await Promise.allSettled(requests.map(request => promisify(execFile)(process.execPath, [cli, ...request, "--apply"], {
+        cwd: root, env, windowsHide: true, timeout: 10000,
+    })));
+    const states = results.map(result => {
+        if (result.status === "rejected") {
+            assert.equal(result.reason.code, 1);
+            return JSON.parse(result.reason.stdout).state;
+        }
+        return JSON.parse(result.value.stdout).state;
+    });
+    assert.deepEqual([...states].sort(), ["conflict", "created"]);
+    const file = path.join(project, ".codex", "config.toml");
+    assert.equal(fs.readFileSync(file, "utf8"), run(requests[states.indexOf("created")]) + "\n");
+});
+
+test("config --apply rejects redirected projects, client folders and linked or irregular destinations", (t) => {
+    const { project, root, json, run } = sandbox(t);
+    const link = (target, dir) => fs.symlinkSync(target, dir, process.platform === "win32" ? "junction" : "dir");
+    const redirect = path.join(root, "redirect");
+    const external = path.join(root, "external");
+    fs.mkdirSync(external);
+    link(project, redirect);
+    const args = ["config", "--client", "cursor", "--apply", "--project"];
+    assert.equal(json([...args, redirect], 1).state, "conflict");
+    const parent = path.join(project, ".cursor");
+    assert.equal(fs.existsSync(parent), false);
+    link(external, parent);
+    assert.equal(json([...args, project], 1).state, "conflict");
+    assert.deepEqual(fs.readdirSync(external), []);
+    fs.writeFileSync(path.join(project, ".codex"), "reserved");
+    assert.equal(json(["config", "--client", "codex", "--apply", "--project", project], 1).state, "conflict");
+    const claude = ["config", "--client", "claude", "--project", project];
+    const original = path.join(external, "identical");
+    const file = path.join(project, ".mcp.json");
+    fs.writeFileSync(original, run(claude) + "\n");
+    fs.linkSync(original, file);
+    assert.equal(json([...claude, "--apply"], 1).state, "conflict");
+    fs.unlinkSync(file);
+    fs.mkdirSync(file);
+    assert.equal(json([...claude, "--apply"], 1).state, "conflict");
+    assert.equal(fs.readFileSync(original, "utf8"), run(claude) + "\n");
+});
+
+test("config --apply rejects a link at the client file itself", (t) => {
+    const { project, root, json } = sandbox(t);
+    const destination = path.join(root, "outside.json");
+    const file = path.join(project, ".mcp.json");
+    try {
+        fs.symlinkSync(destination, file, "file");
+    } catch (error) {
+        if (process.platform !== "win32" || error.code !== "EPERM") throw error;
+        // Windows supports junctions without the file-symlink privilege.
+        fs.symlinkSync(destination, file, "junction");
+    }
+    assert(fs.lstatSync(file).isSymbolicLink());
+    const report = json(["config", "--client", "claude", "--project", project, "--apply"], 1);
+    assert.equal(report.state, "conflict");
+    assert.equal(fs.existsSync(destination), false);
+    assert(fs.lstatSync(file).isSymbolicLink());
 });
 
 test("bridge installation requires --apply, repeat installs are idempotent, local changes block writes", (t) => {
