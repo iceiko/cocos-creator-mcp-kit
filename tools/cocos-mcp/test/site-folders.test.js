@@ -17,7 +17,7 @@ function explorer() {
         dataset: {}, value: "", children: [],
         setAttribute(key, value) { this[key] = value; },
         replaceChildren(...children) { this.children = children; this.textContent = ""; },
-        append() {}, querySelector() { return null; },
+        append(...children) { this.children.push(...children); }, querySelector() { return null; },
     });
     const elements = {};
     const document = {
@@ -44,6 +44,23 @@ function file(webkitRelativePath) {
     const data = new File([JSON.stringify({ uuid: webkitRelativePath })], path.basename(webkitRelativePath));
     return Object.assign(data, { webkitRelativePath });
 }
+
+test("the retest summary follows the current asset and clears the scene on empty results", async () => {
+    const { elements, choose } = explorer();
+    assert.match(elements.retest.textContent, /cloud-rail\.png/);
+    assert.equal(elements.retest.children[0].textContent, "CloudRail.scene → Canvas/Board");
+    elements.search.value = "Board.prefab";
+    elements.search.oninput();
+    assert.match(elements.retest.textContent, /Board\.prefab/);
+    assert.equal(elements.retest.children[0].textContent, "CloudRail.scene → Canvas/Board");
+    elements.search.value = "CloudRail.scene";
+    elements.search.oninput();
+    assert.match(elements.retest.textContent, /No scene/);
+    assert.equal(elements.retest.children.length, 0);
+    await choose();
+    assert.equal(elements.retest.hidden, true);
+    assert.equal(elements.retest.textContent, "");
+});
 
 test("the Cloud Rail handoff gives an assistant enough saved evidence without a tool installation", () => {
     const { elements } = explorer();

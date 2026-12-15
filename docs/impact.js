@@ -129,7 +129,7 @@ function route(chain, direct) {
 function warnings(report) {
     const messages = report.warnings || [];
     if (report.truncated) el('warnings').append(tag('p', t('Partial results. Review with the CLI for more paths.', '结果已截断。用 CLI 查看更多路径。'), 'important'));
-    if (report.ok) el('warnings').append(tag('p', t('Check runtime loads and unsaved edits separately before changing an asset.', '更换资源前，还要复核代码动态加载和编辑器内未保存的改动。')));
+    if (report.ok) el('warnings').append(tag('p', t('Check dynamic loads and unsaved edits separately before changing an asset.', '更换资源前，还要复核代码动态加载和编辑器内未保存的改动。')));
     const issues = messages.filter(w => w.code !== 'dynamic' && w.code !== 'overrides');
     if (!issues.length) return;
     const details = tag('details');
@@ -137,6 +137,24 @@ function warnings(report) {
     details.append(tag('summary', t('Incomplete scan · check files', '扫描有缺项，查看文件')));
     for (const issue of issues) details.append(tag('p', [issue.path, issue.message].filter(Boolean).join(' · ')));
     el('warnings').append(details);
+}
+
+function showRetest(trace) {
+    const scenes = [...trace.direct, ...trace.indirect].filter(hit => hit.path.endsWith('.scene'));
+    const scene = scenes[0];
+    const asset = selected.split('/').at(-1);
+    const summary = el('retest');
+    if (!scene) {
+        summary.textContent = t(`No scene in the saved results for ${asset}. Check dynamic loads and scan warnings.`,
+            `${asset} 的扫描结果中没有场景。请复核动态加载和扫描提示。`);
+        return;
+    }
+    const count = new Set(scenes.map(hit => hit.path)).size;
+    const title = t(`Retest ${asset} · ${count} ${count === 1 ? 'scene' : 'scenes'} in the results`,
+        `检查 ${asset} · 结果中有 ${count} 个场景`);
+    const target = scene.node || `#${scene.index}`;
+    summary.textContent = title + (trace.truncated ? t(' · partial', ' · 结果已截断') : '');
+    summary.append(tag('b', `${scene.path.slice('assets/'.length)} → ${target}`));
 }
 
 function resetCopy() {
@@ -182,6 +200,8 @@ function retestPrompt(trace) {
 
 function drawTrace() {
     resetCopy();
+    el('retest').replaceChildren();
+    el('retest').hidden = true;
     el('warnings').replaceChildren();
     el('results').replaceChildren();
     el('target').textContent = selected;
@@ -197,6 +217,8 @@ function drawTrace() {
         return;
     }
     const { direct, indirect } = trace;
+    showRetest(trace);
+    el('retest').hidden = false;
     el('counts').textContent = t(`${direct.length} direct · ${indirect.length} indirect`, `${direct.length} 处直接引用 · ${indirect.length} 条间接路径`);
     const rows = [...direct.map(hit => route([hit], true)), ...indirect.map(hit => route(hit.chain, false))];
     if (rows.length) el('results').replaceChildren(...rows);

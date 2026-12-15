@@ -8,6 +8,8 @@ h1, html[lang=zh] h1 { margin:0 0 10px; font-size:clamp(28px,3.7vw,48px); line-h
 .status-row { border-bottom:1px solid var(--rule); padding:0 0 22px; color:var(--muted); font-size:14px }
 #status { color:var(--mint) }
 #status[role=alert] { color:var(--gold) }
+#retest { margin-top:18px; color:var(--muted); overflow-wrap:anywhere; font-size:15px }
+#retest b { display:block; color:var(--gold); font:600 17px/1.5 var(--mono); margin-top:3px }
 .workspace { display:grid; grid-template-columns:minmax(220px,28%) minmax(0,1fr); gap:clamp(20px,4.5vw,70px); padding:28px 0 44px; border-bottom:1px solid var(--rule) }
 aside, article { min-width:0; padding:0; overflow-wrap:anywhere }
 label, #target { font-weight:650; font-size:20px; letter-spacing:-.02em }
@@ -51,6 +53,8 @@ input::placeholder { color:#92a2bd }
     .source-buttons button { font-size:13px; padding:9px }
     .source-buttons .primary { padding:10px 12px }
     .status-row { gap:5px; padding-bottom:14px }
+    #retest { margin-top:14px; font-size:14px }
+    #retest b { font-size:15px }
     #assets { display:flex; gap:6px; overflow:auto }
     #assets button { flex:none; width:max-content; max-width:240px; padding:9px 12px; background:#111927; font-size:14px }
     #results { max-height:max(560px,75vh) }
