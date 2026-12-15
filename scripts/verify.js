@@ -110,7 +110,7 @@ function verify(projectDir, stage) {
     return { files: originals.size, changed, uuid };
 }
 
-// Copy only the reference files. Avoid recursive cp across drives on Node 22 for Windows.
+// Windows Node 22 can mangle non-ASCII directory names during a recursive cp.
 function copySample(project) {
     const assets = path.join(project, "assets");
     fs.mkdirSync(assets);

@@ -1,4 +1,4 @@
-/* 领域 cocos_animation：动画片段（.anim）和 Creator 的动画编辑模式。对应旧扩展 animation 的 39 个动作。
+/* cocos_animation 处理动画片段（.anim）和 Creator 动画编辑模式。
  * 片段的读、建、改、求值走无头后端，直接用引擎的 AnimationClip / Track / Curve 读写文件，不需要进入编辑模式，
  * Creator 开着时写完通知它重新导入；正在 Creator 动画编辑模式里的片段不从外面改。
  * 编辑模式、预览播放、节点上的片段和可动画属性走编辑器（消息签名按 Creator 3.8.8 实测）。帧号和动画编辑器一致，文件里存秒。 */
@@ -82,10 +82,6 @@ const clipOpSchema = {
         duration: { type: "number", minimum: 0, description: "set_clip: length in frames; presets: effect length in frames." },
         preset: { type: "string", enum: Object.keys(PRESETS) },
         at: { type: "number", minimum: 0, description: "apply_preset: first frame." },
-        startValue: {},
-        endValue: {},
-        base: {},
-        count: { type: "number" },
     },
 };
 

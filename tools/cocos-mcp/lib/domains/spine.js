@@ -1,4 +1,4 @@
-/* 领域 cocos_spine：Spine 骨骼动画组件（sp.Skeleton）和骨骼数据。对应旧扩展 spine 的 9 个动作。
+/* cocos_spine 处理 Spine 骨骼动画组件（sp.Skeleton）和骨骼数据。
  * 读：编辑器在线时从场景进程里的运行时数据取动画、皮肤、骨骼、事件和可挂点路径（.json 和 .skel 都行）；
  * 骨骼数据的 .json 也可以不开 Creator 直接解析。
  * 写：不给 target 时改编辑器里打开的场景或 Prefab（登记撤销，不自动保存）；给 target 时用无头后端改文件。

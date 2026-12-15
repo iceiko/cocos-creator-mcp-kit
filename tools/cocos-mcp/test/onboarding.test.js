@@ -107,6 +107,8 @@ test("bridge installation requires --apply, repeat installs are idempotent, loca
     assert.equal(first.changed, true);
     assert.match(first.disable, /Extension Manager/);
     assert.equal(first.path, preview.path);
+    assert.deepEqual(fs.readFileSync(path.join(first.path, "LICENSE")), fs.readFileSync(path.resolve(__dirname, "../../../LICENSE")));
+    assert.equal(first.files.length, 10);
     assert.equal(json(["doctor"]).bridge.installed, true);
     assert.equal(json(install).changed, false);
     const modified = path.join(first.path, "dist/scene.js");

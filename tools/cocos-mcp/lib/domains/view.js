@@ -1,6 +1,5 @@
-/* 领域 cocos_view：场景编辑器视图本身（不改场景内容，对齐节点除外）。对应旧扩展 view 的 gizmo_*、mode_2d_3d / mode_query、
- * grid_*、icon_*、status、reset_view、camera_focus / camera_align_view / camera_align_node，以及参考图 ref_*。
- * 每个 op 都在 Creator 3.8.8 上实测过（2026-12-09）：gizmo 名不认识时 Creator 静默忽略，所以这里先校验枚举；
+/* cocos_view 控制场景编辑器的视图、辅助线、相机和参考图。
+ * Creator 3.8.8 会静默忽略未知的 gizmo 名，所以这里先校验枚举。
  * 参考图的透明度是 0～100；不存在的图片文件也会被加进列表（标 missing），所以先查文件。 */
 "use strict";
 

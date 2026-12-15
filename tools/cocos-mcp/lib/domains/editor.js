@@ -1,5 +1,4 @@
-/* 领域 cocos_editor：工程信息、项目设置、偏好设置、编辑器选择、控制台、窗口重载和预览。对应旧扩展 editor 的
- * project_*、pref_*、console_clear、reload、run / refresh_preview，以及 scene 视图里的选择（人和 AI 协作时，“我选中的那个节点”）。 */
+/* cocos_editor 处理工程信息、项目设置、偏好设置、编辑器选择、控制台、窗口重载和预览。 */
 "use strict";
 
 const fs = require("node:fs");

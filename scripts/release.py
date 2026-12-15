@@ -53,7 +53,7 @@ REQUIRED = [
 
 OPTIONAL_GROUPS = [
     files("docs", "usage.md proof.md index.html"),
-    files("docs/media", "before.png after.png"),
+    files("docs/media", "before.png after.png social-card.jpg"),
     files("examples/cloud-rail", """
         package.json assets/CloudRail.scene assets/CloudRail.scene.meta
         assets/cloud-rail.png assets/cloud-rail.png.meta assets/Board.prefab
@@ -163,7 +163,7 @@ def main():
     parser.add_argument('--preview', action='store_true', help='mark a private, local test build')
     target = parser.add_mutually_exclusive_group()
     target.add_argument('--out', type=Path, default=ROOT / 'build' / 'releases', help='output directory')
-    target.add_argument('--check', type=Path, metavar='ZIP', help='compare a ZIP and sidecar with this checkout')
+    target.add_argument('--check', type=Path, nargs='?', const=Path('.'), metavar='ZIP', help='compare a ZIP and sidecar with this checkout')
     target.add_argument('--list', action='store_true', help='print the allowed source paths as JSON')
     args = parser.parse_args()
     if args.list:
@@ -173,7 +173,7 @@ def main():
     content = payload(args.preview)
     filename = output_name(content['package.json'], args.preview)
     archive = build_archive(content)
-    target = args.check or args.out / filename
+    target = args.check if args.check and args.check != Path('.') else args.out / filename
     sidecar = target.with_suffix('.zip.sha256')
     checksum = f"{digest(archive)}  {filename}\n".encode('ascii')
     if args.check:

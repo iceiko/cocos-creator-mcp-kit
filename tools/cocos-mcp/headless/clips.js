@@ -588,7 +588,7 @@ function applyOp(ctx, clip, op, notes) {
             return { op: op.op, removedTracks: doomed.length };
         }
         case "apply_preset": {
-            const expanded = expandPreset(op.preset, op, { sample: clip.sample, listImages: (folder) => listImages(ctx, folder) });
+            const expanded = expandPreset(op.preset, op, { sample: clip.sample });
             if (expanded.clip) applyOp(ctx, clip, Object.assign({ op: "set_clip" }, expanded.clip), notes);
             for (const inner of expanded.ops) applyOp(ctx, clip, inner, notes);
             if (expanded.note) notes.push(expanded.note);
@@ -597,19 +597,6 @@ function applyOp(ctx, clip, op, notes) {
         default:
             throw fail("invalid_params", `unknown clip op ${op.op}`);
     }
-}
-
-/** 文件夹里的图片（按文件名的自然顺序），给帧动画预设用。 */
-function listImages({ assets }, folder) {
-    const entry = assets.byUrl(folder.replace(/\/+$/, "") + "/");
-    const dir = entry ? entry.file : assets.urlToFile(folder.replace(/\/+$/, ""));
-    if (!dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw fail("not_found", `folder not found: ${folder}`);
-    const collator = new Intl.Collator(undefined, { numeric: true });
-    return fs
-        .readdirSync(dir)
-        .filter((name) => /\.(png|jpe?g|webp)$/i.test(name))
-        .sort(collator.compare)
-        .map((name) => `${folder.replace(/\/+$/, "")}/${name}`);
 }
 
 /** 依次执行操作；片段时长不够放下最后一个关键帧或事件时自动延长（和动画编辑器一样）。 */

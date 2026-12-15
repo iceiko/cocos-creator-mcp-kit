@@ -1,4 +1,4 @@
-/* 领域 cocos_text：文本组件（cc.Label、cc.RichText、cc.EditBox）的查找、读取和批量修改。对应旧扩展 label 的 9 个动作。
+/* cocos_text 处理文本组件（cc.Label、cc.RichText、cc.EditBox）的查找、读取和批量修改。
  * 不给 target / pattern 时作用于 Creator 里打开的场景或 Prefab（改动登记撤销，不自动保存）；
  * 给了就用无头后端读写文件，可以一次跨很多 Prefab 和场景（比如整批换字体），Creator 不需要开着。
  * 参数用通俗的名字（text、bold、outline …），按组件类型换成引擎属性；某类组件没有的属性跳过并在结果里说明。 */

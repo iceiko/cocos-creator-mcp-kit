@@ -1,6 +1,6 @@
 # Prefab Proof · Cocos Creator MCP
 
-[English](README.md) · [接入客户端](docs/usage.md#clients) · [验收方法](docs/proof.md) · [工具清单](docs/usage.md#tools)
+[English](README.md) · **[在线对照改稿](https://iceiko.github.io/cocos-mcp-prefab-proof/?lang=zh)** · [下载](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/latest) · [接入客户端](docs/usage.md#clients) · [工具清单](docs/usage.md#tools) · [MIT 许可](LICENSE)
 
 **两个角标都写着 NEW，车票打折了，只改左边那个。** 两个节点都叫 `Badge`，都在场景引用的同一个 Prefab 里。AI 改完后，怎么确认它改对了？
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | [![Creator 实拍，车票和礼包均为绿色 NEW](docs/media/before.png)](docs/media/before.png) | [![Creator 实拍，车票变成金色 SALE，礼包仍为绿色 NEW](docs/media/after.png)](docs/media/after.png) |
 
-Prefab Proof 是给 **Cocos Creator 3.8.8** 用的本地 MCP 服务和命令行工具。可以查场景、按路径改节点、试跑一组修改，再核对保存结果。上图来自 Creator 游戏相机，工程随包提供。[打开 Cloud Rail 样例](examples/cloud-rail)
+Prefab Proof 是给 **Cocos Creator 3.8.8** 用的本地 MCP 服务和命令行工具。可以查场景、按路径改节点、试跑一组修改，再核对保存结果。上图来自 Creator 游戏相机，工程随包提供。[打开 Cloud Rail 样例](examples/cloud-rail) · [观看 15 秒改稿对照](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/cloud-rail-15s.webm)
 
 ## 亲手跑一遍图里的修改
 
@@ -54,3 +54,5 @@ node tools/cocos-mcp/cli.js config --client claude --project "D:/Games/My Projec
 ## 有更难改的 Prefab？
 
 欢迎提交一个最小复现。附上目标节点、允许修改的内容，以及重开后的实际结果。维护者可据此补充回归用例。[参与贡献](CONTRIBUTING.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [发行校验](docs/releasing.md)
+
+代码、文档和示例工程采用 [MIT 许可](LICENSE)。Cloud Rail 底图为本示例使用 AI 生成，文字、场景和 Prefab 在 Creator 内制作。序列化器包含 `cocos/cocos-cli` 的代码，保留其 [MIT 许可及署名](tools/cocos-cli-vendor/LICENSE)。

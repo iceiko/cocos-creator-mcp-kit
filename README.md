@@ -1,6 +1,6 @@
 # Prefab Proof · Cocos Creator MCP
 
-[简体中文](README.zh-CN.md) · [Connect your client](docs/usage.md#clients) · [What the demo checks](docs/proof.md) · [Tool reference](docs/usage.md#tools)
+[简体中文](README.zh-CN.md) · **[Compare the edit](https://iceiko.github.io/cocos-mcp-prefab-proof/?lang=en)** · [Download](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/latest) · [Connect your client](docs/usage.md#clients) · [Tool reference](docs/usage.md#tools) · [MIT](LICENSE)
 
 **Two badges say NEW. Put the rail pass on sale.** Both nodes are called `Badge`, and both live in a Prefab linked to a scene. Can your agent change the right one and prove it after a restart?
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | [![Cloud Rail in Creator, with green NEW labels on both items](docs/media/before.png)](docs/media/before.png) | [![The rail pass now reads SALE in gold, and the gift box still reads NEW](docs/media/after.png)](docs/media/after.png) |
 
-Prefab Proof is a local MCP server and CLI for **Cocos Creator 3.8.8**. Inspect scenes, edit nodes by path, dry-run a batch, and check the saved result. The two images above are Creator game-camera captures of the included [Cloud Rail project](examples/cloud-rail).
+Prefab Proof is a local MCP server and CLI for **Cocos Creator 3.8.8**. Inspect scenes, edit nodes by path, dry-run a batch, and check the saved result. The two images above are Creator game-camera captures of the included [Cloud Rail project](examples/cloud-rail). [Watch the 15-second comparison](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/cloud-rail-15s.webm)
 
 ## Run the same edit
 
@@ -54,3 +54,5 @@ Use the editor bridge for live state, unsaved work and captures. Use the headles
 ## Have a tricky Prefab?
 
 Share a minimal reproduction with the expected node, the permitted changes and what you saw after reopening. A failing example helps extend the checks to real workflows. [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Release checks](docs/releasing.md)
+
+Prefab Proof code, documentation and sample project are available under the [MIT License](LICENSE). The Cloud Rail illustration was generated for this example. The labels, scene and Prefab were built in Creator. The serializer includes code from `cocos/cocos-cli` under its [own MIT notice](tools/cocos-cli-vendor/LICENSE).

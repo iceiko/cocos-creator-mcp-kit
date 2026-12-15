@@ -2,6 +2,15 @@
 
 [English home](../README.md) · [中文首页](../README.zh-CN.md) · [CLI and editor setup · 命令与接入](usage.md)
 
+## What has been tested · 实测范围
+
+| Environment · 环境 | Evidence · 检查范围 |
+| --- | --- |
+| Windows x64, Creator 3.8.8, Node.js 22.23.5 and 24.15.0 | Both sample replays, including paths with spaces and Chinese characters. 两份样例均完成回读和恢复，包含中文和空格路径。 |
+| Windows x64, Creator 3.8.8, Node.js 24.15.0 | Project bridge, Prefab reopen, game-camera captures and browser preview. The Game panel emitted initialization logs. 工程桥、重开预制体、相机实拍与浏览器预览。编辑器内预览已验证启动日志。 |
+| Claude Code, Cursor, Codex | Launched the generated stdio commands and read a Prefab. Also checked Claude Code 2.1.346 project configuration with `claude mcp get cocos`. 三种配置均启动 stdio 并读回 Prefab。另用 Claude Code 核对项目级配置。 |
+| [Hosted CI](https://github.com/iceiko/cocos-mcp-prefab-proof/actions/workflows/ci.yml) | OS and Node.js matrix using fixtures and a simulated editor. Engine tests run when a local engine is available. 系统和 Node.js 组合测试使用夹具与模拟编辑器，真引擎测试需要本机引擎。 |
+
 Use Node.js 22+ and a local Creator 3.8.8 engine. Both demos work on temporary copies. In PowerShell 7, set the engine path for the current session, then run either command from the package root.
 
 本机需要 Node.js 22+ 和 Creator 3.8.8 引擎。两个脚本都会创建临时副本。下面用 PowerShell 7 在工具根目录设置引擎路径，再任选一个脚本运行。

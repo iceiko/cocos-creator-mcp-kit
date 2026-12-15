@@ -2,6 +2,8 @@
   "name": "cocos-mcp-prefab-proof",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": "github:iceiko/cocos-mcp-prefab-proof",
   "description": "Inspect, edit and verify Cocos Creator 3.8.8 scenes and prefabs with MCP or a local CLI.",
   "engines": { "node": ">=22" },
   "bin": { "prefab-proof": "tools/cocos-mcp/cli.js" },

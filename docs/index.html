@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Prefab Proof · Cocos Creator MCP</title>
+<meta name="description" content="Change one of two identically named badges in Cocos Creator 3.8.8. Compare two real captures and run the same edit locally with MCP and a CLI.">
+<meta property="og:title" content="Prefab Proof · Cocos Creator MCP">
+<meta property="og:description" content="Two badges. One sale. Inspect the change, reopen the prefab and check the scene link.">
+<meta property="og:image" content="https://iceiko.github.io/cocos-mcp-prefab-proof/media/social-card.jpg">
 <style>
 * { box-sizing:border-box }
 :root { --paper:#f8f6ea; --ink:#0e121c; --mint:#8aebd6; --gold:#ffbf49; --muted:#aeb9cc; --rule:#303744 }
@@ -12,7 +16,7 @@ body { margin:0; background:var(--ink); color:var(--paper); font:16px/1.5 Inter,
 main, header, footer { width:min(1232px,92vw); margin:auto }
 header,footer,.row { display:flex; align-items:center; justify-content:space-between; gap:16px }
 header { height:84px; border-bottom:1px solid var(--rule) }
-.brand { font-size:21px; letter-spacing:-.8px; font-weight:750; display:flex; align-items:center; gap:12px }
+.brand { font-size:21px; letter-spacing:-.8px; font-weight:750; display:flex; align-items:center; gap:12px; color:var(--paper); text-decoration:none }
 .mark { width:25px; height:25px; position:relative; margin-right:3px; border:3px solid var(--gold); border-radius:6px }
 .mark:before { content:''; position:absolute; inset:-7px 1px 1px -7px; border:3px solid var(--mint); border-radius:6px; background:var(--ink) }
 .mark:after { content:''; width:10px; height:5px; border:solid var(--mint); border-width:0 0 2px 2px; position:absolute; transform:rotate(-45deg); top:0; left:-1px }
@@ -47,13 +51,14 @@ h2 { font-size:26px; letter-spacing:-.02em; margin-bottom:6px }
 .command { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:15px 17px; border:1px solid var(--rule); background:#171e2c; border-radius:10px }
 .command code { flex:1 1 215px; overflow-wrap:anywhere; line-height:1.65 }
 .command button { background:var(--mint); color:var(--ink); font-weight:650; border:0 }
+.links { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:12px; font-size:14px }
 footer { border-top:1px solid var(--rule); padding:20px 0 32px; flex-wrap:wrap }
 @media(max-width:860px){ .hero,.run { grid-template-columns:1fr } .hero { margin:27px 0; gap:29px } header { height:68px } article { display:contents } .lead { grid-row:1 } .diff { margin-top:0 } h1 { font-size:clamp(35px,7.3vw,55px); margin:10px 0 14px } h1 br { display:none } .description { font-size:16px; max-width:55ch } }
 @media(max-width:440px){ .brand{font-size:19px}.eyebrow,.mono,code { font-size:12px } .group button{padding:11px 12px} figcaption{font-size:12px} .run{padding:23px 0;gap:14px} .diff .row {font-size:14px} }
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="mark" aria-hidden="true"></span>Prefab Proof</div><button id="language" type="button">简体中文</button></header>
+<header><a class="brand" href="https://github.com/iceiko/cocos-mcp-prefab-proof"><span class="mark" aria-hidden="true"></span>Prefab Proof</a><button id="language" type="button">简体中文</button></header>
 <main>
   <section class="hero" aria-labelledby="heading">
     <figure>
@@ -79,7 +84,7 @@ footer { border-top:1px solid var(--rule); padding:20px 0 32px; flex-wrap:wrap }
     </article>
   </section>
   <section class="run">
-    <div><h2 id="runTitle"></h2><p id="help"></p></div>
+    <div><h2 id="runTitle"></h2><p id="help"></p><div class="links"><a id="download" href="https://github.com/iceiko/cocos-mcp-prefab-proof/releases/latest"></a><a href="https://github.com/iceiko/cocos-mcp-prefab-proof">GitHub ↗</a></div></div>
     <div class="command"><code id="command">node scripts/cloud-rail.js --engine "D:/Creator/3.8.8/resources/resources/3d/engine"</code><button type="button" id="copy"></button></div>
   </section>
 </main>
@@ -88,7 +93,7 @@ footer { border-top:1px solid var(--rule); padding:20px 0 32px; flex-wrap:wrap }
 const $ = id => document.getElementById(id);
 const strings = {
     en: {
-        language:'简体中文', original:'Before', edited:'After', source:'Creator game camera', question:'Two badges.', change:'One sale.',
+        language:'简体中文', original:'Before', edited:'After', source:'Creator game camera', question:'Two badges.', change:'One sale.', download:'Download the sample & CLI',
         description:'Both nodes are named Badge. Change the rail pass to SALE, then reopen the prefab and check the gift box.',
         runTitle:'Replay the edit', help:'Use Node.js 22+ from the package folder. Replace the engine path with yours. The script works on a temporary copy.',
         guide:'How the checks work', setup:'Connect your AI client', copy:'Copy command', copied:'Copied', select:'Selected',
@@ -96,7 +101,7 @@ const strings = {
         image:'Cloud Rail, rail pass and gift box both marked NEW', resultImage:'The rail pass now says SALE. The gift box still says NEW.', group:'Compare game captures',
     },
     zh: {
-        language:'English', original:'改前', edited:'改后', source:'Creator 游戏相机实拍', question:'两个角标，', change:'只改一个。',
+        language:'English', original:'改前', edited:'改后', source:'Creator 游戏相机实拍', question:'两个角标，', change:'只改一个。', download:'下载样例和工具',
         description:'车票打折了。两个节点都叫 Badge，让 AI 只改车票，再重开 Prefab 核对礼盒。',
         runTitle:'在本机复跑', help:'用 Node.js 22 及以上版本，在工具根目录执行。将引擎路径换成本机目录，脚本会在临时副本里操作。',
         guide:'查看验收方法', setup:'接入 AI 客户端', copy:'复制命令', copied:'已复制', select:'已选中',
@@ -104,8 +109,14 @@ const strings = {
         image:'车票和礼盒均为绿色 NEW', resultImage:'车票变成金色 SALE，礼盒仍是绿色 NEW', group:'切换相机实拍',
     },
 };
-let lang = navigator.language.startsWith('zh') ? 'zh' : 'en';
+const selected = new URLSearchParams(location.search).get('lang');
+let lang = ['en', 'zh'].includes(selected) ? selected : navigator.language.startsWith('zh') ? 'zh' : 'en';
 let edited = true;
+if (location.protocol !== 'file:') {
+    const docs = 'https://github.com/iceiko/cocos-mcp-prefab-proof/blob/main/docs/';
+    $('guide').href = docs + 'proof.md';
+    $('setup').href = docs + 'usage.md#clients';
+}
 function render() {
     const text = strings[lang];
     document.documentElement.lang = lang;

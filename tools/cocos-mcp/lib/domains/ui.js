@@ -1,7 +1,6 @@
-/* 领域 cocos_ui：在 Creator 里打开的场景或 Prefab 中搭 UI。对应旧扩展 composite 的 10 个动作和 node 的 click_event。
+/* cocos_ui 在 Creator 里打开的场景或 Prefab 中搭建 UI。
  * 新建控件和层级管理器“创建 → UI 组件”菜单一样，用 Creator 内置模板 db://internal/default_prefab/ui/<类型>.prefab
  * 建节点并解除 Prefab 关联（实测 create-node 带 unlinkPrefab: true），得到的结构、组件和 Layer 与手工创建一致；之后按参数设文本、尺寸、图片、Widget 和点击事件。
- * 本工程规则：可以由 Prefab 表达的 UI 在 Creator 里做成 Prefab，业务运行时代码不拼节点。本工具是编辑期搭建工具，做出来的东西照样存成场景或 Prefab。
  * 改动登记撤销，不自动保存；传 save: true 或之后 cocos_scene save。 */
 "use strict";
 

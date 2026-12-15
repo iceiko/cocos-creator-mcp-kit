@@ -20,6 +20,7 @@ function bridgeFiles() {
     for (const name of ["bridge-client.js", "result-serializer.js", "scene.js", "source-project-main.js"]) {
         files.set(`dist/${name}`, fs.readFileSync(path.join(SOURCE, "dist", name)));
     }
+    files.set("LICENSE", fs.readFileSync(path.join(DEFAULT_PROJECT_DIR, "LICENSE")));
     files.set("package.json", fs.readFileSync(path.join(SOURCE, "package.json")));
     return files;
 }

@@ -1,8 +1,5 @@
-/* 领域 cocos_scene：编辑器里打开的场景或 Prefab 本身的操作。对应旧扩展 scene 的 open/save/create/close/soft_reload、
- * 撤销记录、list_classes/list_components、find_nodes_by_asset、restore_prefab，prefab 的 apply/revert/unlink，
- * node 的 reset/copy/paste/cut，component 的 reset 和调用方法。
- * 消息和参数按 @cocos/creator-types 的 scene 消息声明和 Creator 3.8.8 自带的消息说明，每个 op 都在 Creator 3.8.8 上实测过（2026-12-09），
- * 实测得出的行为写在各处注释和 README 的“Creator 行为备忘”里。
+/* cocos_scene 处理编辑器当前场景或 Prefab、撤销记录、节点与组件。
+ * 消息和参数按 @cocos/creator-types 的 scene 消息声明和 Creator 3.8.8 自带的消息说明。
  * 改动类 op 直接改编辑器里打开的内容，不自动保存；传 save: true 或之后调 save。 */
 "use strict";
 
