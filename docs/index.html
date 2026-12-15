@@ -29,8 +29,7 @@
     <a href="#connect" id="start">Connect</a>
     <a href="workflows.md" id="guides" data-doc>Workflows</a>
     <a href="https://github.com/iceiko/cocos-creator-mcp-kit">GitHub ↗</a>
-    <a href="zh/" id="languageLink">简体中文</a>
-    <button id="language" type="button">简体中文</button>
+    <a href="zh/index.html" id="language" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
   </nav>
 </header>
 <main>
@@ -42,7 +41,7 @@
       <div class="actions">
         <a class="primary" id="setup" href="#connect">Connect your assistant ↓</a>
         <a id="impact" href="impact.html">Trace an asset ↗</a>
-        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip">Download ZIP</a>
+        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip">Download ZIP</a>
       </div>
     </div>
     <figure>
@@ -72,8 +71,8 @@
         <button data-task="preview" aria-pressed="false">Preview</button>
       </div>
       <article id="task" aria-live="polite">
-        <div class="prompt-row"><p id="prompt"></p><button type="button" data-copy="prompt">Copy prompt</button></div>
-        <div class="observed"><code id="tools"></code><p id="evidence"></p></div>
+        <div class="prompt-row"><p id="prompt">Which scene uses Board.prefab? Find its node and trace the image it depends on. Read only.</p><button type="button" data-copy="prompt">Copy prompt</button></div>
+        <div class="observed"><code id="tools">cocos_query · cocos_scene</code><p id="evidence">Creator found Canvas/Board in CloudRail.scene, one of 14 nodes. Its Prefab depends on the SpriteFrame of cloud-rail.png.</p></div>
         <div id="timeline" hidden>
           <div class="curve"><span id="progress"></span></div>
           <div class="keyframes" role="group" aria-label="CameraPan.anim">
@@ -90,7 +89,7 @@
     <div class="steps">
       <div>
         <p id="intro">Open a trusted project copy in your coding assistant. Choose your client and paste the setup prompt into chat.</p>
-        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.1">Release &amp; SHA-256</a><a href="usage.md#bundle" data-doc id="bundle">MCPB setup</a></div>
+        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2">Release &amp; SHA-256</a><a href="usage.md#bundle" data-doc id="bundle">MCPB setup</a></div>
       </div>
       <div class="terminal">
         <div class="switch" id="clients" role="group" aria-label="AI client">

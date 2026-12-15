@@ -53,8 +53,11 @@ REQUIRED = [
 ]
 
 OPTIONAL_GROUPS = [
-    files("docs", "usage.md proof.md index.html kit.css kit.js workflows.md agent-guide.md review.html impact.html impact.css impact.js impact-data.js release-notes-0.3.1.md robots.txt sitemap.xml"),
-    files("docs/zh", "index.html impact.html"),
+    files("docs", """
+        usage.md proof.md workflows.md agent-guide.md review.html
+        index.html zh/index.html kit.css kit.js sitemap.xml robots.txt
+        impact.html zh/impact.html impact.css impact.js impact-data.js
+    """),
     files("docs/media", "before.png after.png before-preview.jpg after-preview.jpg kit.jpg"),
     files("examples/cloud-rail", """
         package.json assets/CloudRail.scene assets/CloudRail.scene.meta

@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/) · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip) · [11 workflows](docs/workflows.md)
+[简体中文](README.zh-CN.md) · [Interactive demo](https://iceiko.github.io/cocos-creator-mcp-kit/) · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip) · [11 workflows](docs/workflows.md)
 
 **Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Ask which scene uses an asset, find the component behind a UI bug, edit animation tracks, check compilation and inspect the result in preview.
 
@@ -15,12 +15,12 @@ A local MCP server and CLI for **Cocos Creator 3.8.8** and **Node.js 22+**. Inde
 For repeat questions, install the **Cocos Asset Impact** skill in your project with GitHub CLI. Use `codex`, `claude-code` or `cursor`. The skill reads saved files with Node.js alone. [Skill and CLI guide](docs/workflows.md#skill)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.1
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.2
 ```
 
 ## Try it on a sample project
 
-Download the [v0.3.1 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip) and extract it. From that folder, run the command below with your Creator engine path. The tour uses the included sample, Node.js and your local engine. You can try it before setting up an AI client. [Find the engine folder](docs/usage.md#setup) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.1)
+Download the [v0.3.2 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip) and extract it. From that folder, run the command below with your Creator engine path. The tour uses the included sample, Node.js and your local engine. You can try it before setting up an AI client. [Find the engine folder](docs/usage.md#setup) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2)
 
 ```sh
 node scripts/project-tour.js --lang en --engine "D:/Creator/3.8.8/resources/resources/3d/engine"

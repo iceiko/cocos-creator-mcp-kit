@@ -2,8 +2,8 @@
 
 const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const localizedPage = /(^|\/)zh\/impact\.html$/.test(location.pathname);
-let lang = ['zh', 'en'].includes(params.get('lang')) ? params.get('lang') : localizedPage ? 'zh' : navigator.language.startsWith('zh') ? 'zh' : 'en';
+const pageLang = document.documentElement.dataset.lang;
+let lang = ['zh', 'en'].includes(params.get('lang')) ? params.get('lang') : pageLang;
 const t = (en, zh) => lang === 'zh' ? zh : en;
 const { createIndex, accepts } = globalThis.CocosAssetImpact;
 let index;
@@ -18,7 +18,8 @@ let selectionError = '';
 
 function selectionMessage() {
     if (selectionError === 'project') return t('You selected the project folder. Open its assets folder and try again.', '选择的是 Cocos 工程目录，请进入它的 assets 目录后重试。');
-    if (selectionError === 'subfolder') return t('You selected a subfolder. Go back and choose the project’s assets folder.', '选择的是 assets 子目录，请返回并选择工程下的 assets 目录。');
+    if (selectionError === 'folder') return t('Go back to the project and choose the assets folder itself.', '请返回工程目录，选中 assets 文件夹本身。');
+    if (selectionError === 'empty') return t('This folder is empty. Choose the assets folder with your Creator files.', '这个目录是空的。请选择含有 Creator 资源的 assets 目录。');
     return '';
 }
 
@@ -43,17 +44,17 @@ function controls() {
     el('search').placeholder = t('Filter by filename or path', '输入文件名或路径');
     el('ask').textContent = t('Check in your project', '让 AI 复查');
     el('skill').textContent = t('Install the AI skill ↗', '安装 AI 技能 ↗');
-    el('skill').href = location.protocol === 'file:' && localizedPage ? '../workflows.md#skill' : location.protocol === 'file:' ? 'workflows.md#skill' : 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.1/docs/workflows.md#skill';
-    el('home').href = localizedPage ? '../zh/' : `index.html?lang=${lang}`;
+    if (location.protocol !== 'file:') el('skill').href = 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.2/docs/workflows.md#skill';
+    const alternate = pageLang === 'zh' ? '../' : 'zh/';
+    const home = (lang === pageLang ? '' : alternate) + 'index.html';
+    el('home').href = home;
     for (const id of ['connect', 'back']) {
-        el(id).href = localizedPage ? '../zh/#connect' : `index.html?lang=${lang}#connect`;
+        el(id).href = home + '#connect';
         el(id).textContent = t('Connect your assistant', '接入编程助手');
     }
-    const languageLink = el('languageLink');
-    if (languageLink) {
-        languageLink.href = localizedPage ? '../impact.html' : 'zh/impact.html';
-        languageLink.textContent = lang === 'zh' ? 'English' : '简体中文';
-    }
+    const language = el('language');
+    language.href = (lang === pageLang ? alternate : '') + 'impact.html';
+    language.hreflang = language.lang = t('zh-Hans', 'en');
 }
 
 function updateStatus() {
@@ -151,10 +152,11 @@ function drawTrace() {
     el('counts').textContent = '';
     el('prompt').textContent = '';
     el('handoff').hidden = true;
-    if (progress) return;
+    if (progress || selectionError) return;
     const trace = index.trace(selected, { limit: 100, maxDepth: 8 });
     if (!selected || !trace.ok) {
-        el('results').textContent = selected ? trace.error : selectionMessage() || t('No matching assets.', '找不到匹配的资源。');
+        if (selected) el('results').textContent = trace.error;
+        else if (paths.length) el('results').textContent = t('No matching assets.', '找不到匹配的资源。');
         if (selected || !paths.length) warnings(trace);
         return;
     }
@@ -173,10 +175,10 @@ function drawTrace() {
         `用 cocos-asset-impact 技能或 cocos_scene 的 asset_impact，追踪资源路径 ${path} 的引用。列出需要回归的场景、节点路径和组件字段，复核实例覆盖和动态加载。只读。`);
 }
 
-function display(next, isSample) {
+function display(next, isSample, error = '') {
     index = next;
     sample = isSample;
-    selectionError = '';
+    selectionError = error;
     progress = '';
     paths = index.list();
     selected = sample ? 'assets/cloud-rail.png' : paths[0] || '';
@@ -196,21 +198,16 @@ function showSample() {
 async function readFolder(files) {
     const token = ++loadId;
     const next = createIndex();
-    const names = files.map(file => file.webkitRelativePath || file.name);
-    const roots = new Set(names.map(name => name.split('/')[0]).filter(Boolean));
-    const root = [...roots][0] || '';
-    const projectRoot = names.some(name => /(^|\/)package\.json$/.test(name)) &&
-        names.some(name => /(^|\/)assets\//.test(name));
-    const assetsRoot = roots.size === 1 && root === 'assets' && names.some(name => name.startsWith('assets/'));
-    if (projectRoot) {
-        showInvalid('project');
-        return;
+    // A canceled picker emits cancel. A change with no files clears the previous project.
+    if (!files.length) return display(next, false, 'empty');
+    if (!files.every(file => file.webkitRelativePath.startsWith('assets/'))) {
+        const project = files.some(file => /^[^/]+\/package\.json$/.test(file.webkitRelativePath)) &&
+            files.some(file => /^[^/]+\/assets\//.test(file.webkitRelativePath));
+        return display(next, false, project ? 'project' : 'folder');
     }
-    if (!assetsRoot) {
-        showInvalid('subfolder');
-        return;
-    }
-    const inputs = files.filter(file => file.webkitRelativePath.startsWith('assets/') && accepts(file.webkitRelativePath));
+    const inputs = files.filter(file => accepts(file.webkitRelativePath));
+    selectionError = '';
+    sample = false;
     paths = [];
     progress = `0 / ${inputs.length}`;
     el('search').disabled = true;
@@ -234,19 +231,6 @@ async function readFolder(files) {
     display(next, false);
 }
 
-function showInvalid(kind) {
-    index = createIndex();
-    sample = false;
-    progress = '';
-    paths = [];
-    selected = '';
-    selectionError = kind;
-    el('search').value = '';
-    el('search').disabled = false;
-    updateStatus();
-    drawAssets();
-}
-
 el('copy').onclick = async () => {
     resetCopy();
     const token = copyId;
@@ -261,7 +245,9 @@ el('copy').onclick = async () => {
     }
     copyTimer = setTimeout(resetCopy, 1600);
 };
-el('language').onclick = () => {
+el('language').onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     lang = lang === 'zh' ? 'en' : 'zh';
     if (location.protocol !== 'file:') history.replaceState(null, '', `?lang=${lang}`);
     controls();
@@ -274,7 +260,7 @@ el('choose').onclick = () => el('folder').click();
 el('folder').onchange = () => {
     const files = Array.from(el('folder').files);
     el('folder').value = '';
-    if (files.length) readFolder(files);
+    readFolder(files);
 };
 controls();
 showSample();

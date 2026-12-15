@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit
 
-[English](README.md) · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/zh/) · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip) · [11 个日常开发场景](docs/workflows.md)
+[English](README.md) · [交互演示](https://iceiko.github.io/cocos-creator-mcp-kit/zh/) · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip) · [11 个日常开发场景](docs/workflows.md)
 
 **用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 帮你找出哪些场景引用了某张图，定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
 
@@ -15,12 +15,12 @@
 想在编程助手里随时查，可以用 GitHub CLI 把 **Cocos Asset Impact** 技能装进当前工程。`--agent` 选 `codex`、`claude-code` 或 `cursor`。只需 Node.js 就能查已保存的文件。[技能和命令行用法](docs/workflows.md#skill)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.1
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.2
 ```
 
 ## 先在样例里试一次
 
-下载并解压 [v0.3.1 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip)，在解压目录执行下面的命令。把引擎路径换成自己电脑上的目录。准备好 Node.js 和本机 Creator 引擎就能跑，AI 客户端可以稍后接入。[查找引擎目录](docs/usage.md#setup) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.1)
+下载并解压 [v0.3.2 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip)，在解压目录执行下面的命令。把引擎路径换成自己电脑上的目录。准备好 Node.js 和本机 Creator 引擎就能跑，AI 客户端可以稍后接入。[查找引擎目录](docs/usage.md#setup) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2)
 
 ```sh
 node scripts/project-tour.js --lang zh --engine "D:/Creator/3.8.8/resources/resources/3d/engine"

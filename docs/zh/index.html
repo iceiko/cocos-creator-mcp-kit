@@ -9,7 +9,7 @@
   <meta property="og:title" content="用 AI 编程开发 Cocos Creator 3.8.8 · Cocos Creator MCP Kit">
   <meta property="og:description" content="用 Cloud Rail 样例理解 Cocos Creator MCP，查 cloud-rail.png 到 Board.prefab、CloudRail.scene 的引用链，再交给 AI 编程助手。">
   <meta property="og:image" content="https://iceiko.github.io/cocos-creator-mcp-kit/media/kit.jpg">
-  <meta property="og:image:alt" content="Cloud Rail in Creator and three samples from its camera animation curve.">
+  <meta property="og:image:alt" content="Cloud Rail 游戏相机实拍和动画曲线的三个采样位置。">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta property="og:url" content="https://iceiko.github.io/cocos-creator-mcp-kit/zh/">
@@ -29,8 +29,7 @@
     <a href="#connect" id="start">接入</a>
     <a href="../workflows.md" id="guides" data-doc>开发手册</a>
     <a href="https://github.com/iceiko/cocos-creator-mcp-kit">GitHub ↗</a>
-    <a href="../" id="languageLink">English</a>
-    <button id="language" type="button">English</button>
+    <a href="../index.html" id="language" hreflang="en" lang="en">English</a>
   </nav>
 </header>
 <main>
@@ -42,16 +41,16 @@
       <div class="actions">
         <a class="primary" id="setup" href="#connect">接入编程助手 ↓</a>
         <a id="impact" href="impact.html">在线查资源引用 ↗</a>
-        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip">下载 ZIP</a>
+        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip">下载 ZIP</a>
       </div>
     </div>
     <figure>
       <a id="fullCapture" href="../media/before.png" target="_blank" rel="noopener" title="查看 PNG 原图">
-        <img src="../media/before-preview.jpg" id="capture" width="1200" height="800" fetchpriority="high" alt="Cloud Rail scene in Creator with a train, rail pass and gift box">
+        <img src="../media/before-preview.jpg" id="capture" width="1200" height="800" fetchpriority="high" alt="Cloud Rail 场景里的列车、车票和礼盒">
       </a>
       <figcaption>
         <span><b>CloudRail.scene</b> <span id="source">· 游戏相机实拍</span></span>
-        <span class="switch" role="group" id="switcher" aria-label="游戏相机实拍 captures">
+        <span class="switch" role="group" id="switcher" aria-label="切换游戏相机实拍">
           <button type="button" id="original" aria-pressed="true">改前</button>
           <button type="button" id="edited" aria-pressed="false">UI 改后</button>
         </span>
@@ -72,8 +71,8 @@
         <button data-task="preview" aria-pressed="false">双端预览</button>
       </div>
       <article id="task" aria-live="polite">
-        <div class="prompt-row"><p id="prompt"></p><button type="button" data-copy="prompt">复制提问</button></div>
-        <div class="observed"><code id="tools"></code><p id="evidence"></p></div>
+        <div class="prompt-row"><p id="prompt">哪个场景用了 Board.prefab？帮我定位引用它的节点，再查出它依赖的图片。只读。</p><button type="button" data-copy="prompt">复制提问</button></div>
+        <div class="observed"><code id="tools">cocos_query · cocos_scene</code><p id="evidence">Creator 读到了 CloudRail.scene 的 14 个节点。Canvas/Board 引用了这个预制体，它依赖 cloud-rail.png 的 SpriteFrame。</p></div>
         <div id="timeline" hidden>
           <div class="curve"><span id="progress"></span></div>
           <div class="keyframes" role="group" aria-label="CameraPan.anim">
@@ -89,11 +88,11 @@
     <div class="titlebar"><h2 id="connectTitle">接入编程助手</h2><span class="muted">Node.js 22+ · Creator 3.8.8</span></div>
     <div class="steps">
       <div>
-        <p id="intro">Open a trusted project copy in your coding assistant. Choose your client and paste the setup prompt into chat.</p>
-        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.1">发行说明与校验值</a><a href="../usage.md#bundle" data-doc id="bundle">导入 MCPB</a></div>
+        <p id="intro">用编程助手打开可信工程的副本。选好客户端，把接入指令发给 AI。</p>
+        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2">发行说明与校验值</a><a href="../usage.md#bundle" data-doc id="bundle">导入 MCPB</a></div>
       </div>
       <div class="terminal">
-        <div class="switch" id="clients" role="group" aria-label="AI client">
+        <div class="switch" id="clients" role="group" aria-label="AI 编程助手">
           <button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude" aria-pressed="false">Claude Code</button><button data-client="cursor" aria-pressed="false">Cursor</button>
         </div>
         <div class="command setup-prompt">
@@ -108,7 +107,7 @@
       </div>
       <div><h3 id="manual">用终端手动接入</h3><p id="manualHint"></p></div>
       <div class="command">
-        <code id="config"></code><button type="button" data-copy="config">Copy command</button>
+        <code id="config"></code><button type="button" data-copy="config">复制命令</button>
       </div>
       <h3 id="online">连接编辑器</h3>
       <div><p id="bridgeText"></p><div class="links"><a href="../usage.md#bridge" data-doc id="bridge">安装编辑器桥</a><a href="../agent-guide.md" id="rules" data-doc>给 AI 的工程规则</a></div></div>
@@ -119,8 +118,8 @@
   <section class="tour" id="tour">
     <div><h2 id="tourTitle">复跑示例工程</h2><p id="tourDetail"></p></div>
     <div>
-      <div class="command"><code id="tourCommand">node scripts/project-tour.js --engine "D:/Creator/3.8.8/resources/resources/3d/engine"</code><button type="button" data-copy="tourCommand">Copy command</button></div>
-      <div class="links"><a data-doc href="../proof.md#tour" id="proof">实测结果</a><a data-doc href="../workflows.md" id="all开发任务">11 个开发任务</a><a data-doc href="../usage.md#tools" id="reference">工具清单</a></div>
+      <div class="command"><code id="tourCommand">node scripts/project-tour.js --lang zh --engine "D:/Creator/3.8.8/resources/resources/3d/engine"</code><button type="button" data-copy="tourCommand">复制命令</button></div>
+      <div class="links"><a data-doc href="../proof.md#tour" id="proof">实测结果</a><a data-doc href="../workflows.md" id="allTasks">11 个开发任务</a><a data-doc href="../usage.md#tools" id="reference">工具清单</a></div>
     </div>
   </section>
 </main>

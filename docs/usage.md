@@ -2,7 +2,7 @@
 
 **Cocos Creator 3.8.8 · Node.js 22+**
 
-[v0.3.1 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit-0.3.1.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
+[v0.3.2 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit-0.3.2.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
 
 [Setup · 环境](#setup) · [Clients · 客户端](#clients) · [MCPB](#bundle) · [Upgrade · 升级](#upgrade) · [Editor bridge · 编辑器桥](#bridge) · [Commands · 命令](#commands) · [Tools · 工具](#tools) · [Troubleshooting · 排错](#trouble)
 
@@ -45,9 +45,9 @@ Lookup order · 引擎查找顺序
 
 ## Connect an AI client · 接入客户端
 
-Use the setup prompt for your client or follow the terminal steps below. The prompt pins the published ZIP and SHA-256, then asks the agent to check your environment. Keep an existing configuration and merge just the proposed `cocos` entry. [Codex](https://iceiko.github.io/cocos-creator-mcp-kit/&client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/&client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/&client=cursor#connect)
+Use the setup prompt for your client or follow the terminal steps below. The prompt pins the published ZIP and SHA-256, then asks the agent to check your environment. Keep an existing configuration and merge just the proposed `cocos` entry. [Codex](https://iceiko.github.io/cocos-creator-mcp-kit/?client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/?client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/?client=cursor#connect)
 
-可以把接入指令发给 AI，也可以在终端按下文操作。指令附有正式版 ZIP 和 SHA-256，要求 AI 先核对环境。若已有配置，只合并它给出的 `cocos` 条目。[Codex](https://iceiko.github.io/cocos-creator-mcp-kit/zh/&client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/zh/&client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/zh/&client=cursor#connect)
+可以把接入指令发给 AI，也可以在终端按下文操作。指令附有正式版 ZIP 和 SHA-256，要求 AI 先核对环境。若已有配置，只合并它给出的 `cocos` 条目。[Codex](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=codex#connect) · [Claude Code](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=claude#connect) · [Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?client=cursor#connect)
 
 Choose one client. `config --apply` requires `--project` and creates the selected file with a `cocos` entry. Omit `--apply` to print the entry for manual merging. For editor-only setup, omit `--engine` and install the bridge below.
 
@@ -75,7 +75,7 @@ The client starts `mcp` over stdio. In Claude Code, run `claude mcp get cocos` f
 
 ## Import an MCP bundle · 导入 MCPB
 
-If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.1/cocos-creator-mcp-kit.mcpb.sha256)
+If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.2/cocos-creator-mcp-kit.mcpb.sha256)
 
 客户端支持 MCPB 0.3、目录选择和 Node.js 22+ 时，可直接导入上面的 `.mcpb`，选好两个目录即可启动。请先选可信工程的副本。服务能写文件，加载工程组件时可能运行脚本。
 
@@ -84,7 +84,7 @@ If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pic
 | `project` | Creator 3.8.8 project root with `package.json` and `assets` · 包含这两项的工程根目录 |
 | `engine` | The folder containing `bin/.cache/dev/editor/loader.js` · Windows 示例为 `D:/Creator/3.8.8/resources/resources/3d/engine` |
 
-Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.1)
+Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.2)
 
 先用上面的 `cocos_status` 请求核对工程目录和引擎状态。复跑样例、安装编辑器桥或使用 JSON/TOML 配置的客户端，请下载完整 ZIP。导入后可在客户端的扩展设置里停用或移除该包。
 

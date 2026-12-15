@@ -25,8 +25,8 @@ nav a, .brand { color:var(--paper) }
 .mark { display:inline-block; position:relative; width:24px; height:24px; border:3px solid var(--gold); border-radius:6px; margin-left:5px }
 .mark:before { content:''; position:absolute; inset:-7px 1px 1px -7px; border:3px solid var(--mint); border-radius:6px; background:var(--ink) }
 .mark:after { content:''; position:absolute; left:-1px; top:0; border:solid var(--mint); border-width:0 0 2px 2px; width:10px; height:5px; transform:rotate(-45deg) }
-button { font:inherit; color:inherit; font-size:14px; font-weight:600; background:none; cursor:pointer; border:1px solid var(--rule); border-radius:8px; padding:9px 14px }
-button:hover { background:#222f44 }
+button, #language { font:inherit; color:inherit; font-size:14px; font-weight:600; background:none; cursor:pointer; border:1px solid var(--rule); border-radius:8px; padding:9px 14px }
+button:hover, #language:hover { background:#222f44; text-decoration:none }
 button:focus-visible, a:focus-visible { outline:3px solid var(--gold); outline-offset:4px }
 h1,h2,h3,figure,p { margin:0 }
 section { padding:46px 0; border-bottom:1px solid var(--rule); scroll-margin:12px }
@@ -117,8 +117,7 @@ footer { padding:24px 0 35px; flex-wrap:wrap }
 }
 @media(max-width:540px) {
     .brand { font-size:17px; gap:9px }
-    nav a { display:none }
-    nav button, .switch button { padding:8px 9px; font-size:13px }
+    #language, .switch button { padding:8px 9px; font-size:13px }
     .description { font-size:16px }
     .eyebrow { font-size:12px }
     h1 em { display:block }
