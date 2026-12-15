@@ -2,7 +2,7 @@
 
 **Cocos Creator 3.8.8 · Node.js 22+**
 
-[Check your setup · 环境检查](#setup) · [Connect an AI client · 接入客户端](#clients) · [Editor bridge · 编辑器桥](#bridge) · [Everyday commands · 日常命令](#commands) · [Tool reference · 工具](#tools) · [Troubleshooting · 排错](#trouble)
+[Check your setup · 环境检查](#setup) · [Connect an AI client · 接入客户端](#clients) · [MCPB](#bundle) · [Editor bridge · 编辑器桥](#bridge) · [Everyday commands · 日常命令](#commands) · [Tool reference · 工具](#tools) · [Troubleshooting · 排错](#trouble)
 
 <a id="setup"></a>
 
@@ -60,6 +60,27 @@ The client starts `mcp` over stdio. In Claude Code, run `claude mcp get cocos` f
 > Call `cocos_status`. Report the project path, editor state and engine availability. Only read the current state.
 >
 > 调用 `cocos_status`，告诉我当前工程路径、编辑器状态和引擎可用性。只查询。
+
+<a id="bundle"></a>
+
+## Import an MCP bundle · 导入 MCPB
+
+If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download `prefab-proof.mcpb` · 829 kB](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/prefab-proof.mcpb) · [SHA-256](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/prefab-proof.mcpb.sha256)
+
+客户端支持 MCPB 0.3、目录选择和 Node.js 22+ 时，可直接导入上面的 `.mcpb`，选好两个目录即可启动。请先选可信工程的副本。服务能写文件，加载工程组件时可能运行脚本。
+
+| Folder · 目录 | What to select · 选择依据 |
+| --- | --- |
+| `project` | Creator 3.8.8 project root with `package.json` and `assets` · 包含这两项的工程根目录 |
+| `engine` | The folder containing `bin/.cache/dev/editor/loader.js` · Windows 示例为 `D:/Creator/3.8.8/resources/resources/3d/engine` |
+
+Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/tag/v0.1.0)
+
+先用上面的 `cocos_status` 请求核对工程目录和引擎状态。复跑样例、安装编辑器桥或使用 JSON/TOML 配置的客户端，请下载完整 ZIP。导入后可在客户端的扩展设置里停用或移除该包。
+
+Tested with the official MCPB SDK 2.1.2 and Node.js 22.23.5 / 24.15.0 on Windows. The SDK expanded both paths and the server read a Prefab over stdio. Claude Desktop's graphical installer and bundled runtime still need a device test.
+
+已在 Windows 用官方 MCPB SDK 2.1.2 和 Node.js 22.23.5、24.15.0 展开两个目录，通过 stdio 读回 Prefab。Claude Desktop 图形安装与内置运行时待实机验证。
 
 <a id="bridge"></a>
 

@@ -40,6 +40,20 @@ Extract the ZIP into an empty directory and run the README quick start from ther
 
 将 ZIP 解压至空目录，在解压目录执行 README 的快速上手步骤。按发行说明中的环境实测示例和 CLI，记录跳过的引擎测试、实际运行的 Creator 编辑器和浏览器预览结果。在对应源码版本的 Release 附上已验证的 ZIP 和校验文件。
 
+## Build a local MCP bundle · 制作 MCPB
+
+Use a source checkout that includes `scripts/bundle.py`. The ZIP for `v0.1.0` comes from tag `v0.1.0`. Its MCPB packager was added on `main` after the tag. For this version, use the published ZIP or one built at that tag. Use `python3` where required.
+
+`v0.1.0` 的完整 ZIP 对应同名标签。MCPB 打包器在发版后补入 `main`。复建首版 MCPB 时，请在含打包器的源码目录中使用首版正式 ZIP 或从该标签重建的 ZIP，按需替换下例中的文件路径和 Python 命令。
+
+```sh
+python -B scripts/bundle.py build/releases/cocos-mcp-prefab-proof-0.1.0.zip --check-registry
+```
+
+The packager checks the reviewed runtime files against the source tree. It writes `prefab-proof.mcpb` and its SHA-256 to `build/bundles/`. `--check-registry` compares the bundle to `server.json` locally. For a new release, first build without the flag, then update the version, HTTPS download URL and hash in the registry manifest and rerun the check. Verify the uploaded bundle by downloading it and checking the hash again. [MCPB package requirements](https://modelcontextprotocol.io/registry/package-types#mcpb-packages)
+
+打包器逐项对照源码与 ZIP 中的运行文件，在 `build/bundles/` 生成 `.mcpb` 和校验文件。`--check-registry` 在本机核对 `server.json`。新版先省略该选项打包，再更新清单版本、下载地址和哈希，重新运行检查。上传后下载公开附件复验。清单供登记使用，目录发布进度以官方查询为准。[Registry 查询](https://registry.modelcontextprotocol.io/v0.1/servers?search=prefab-proof&version=latest)
+
 ## Reproducible inputs · 可复现输入
 
 The source manifest in `scripts/release.py` names each included file. Add new runtime dependencies there. The guide pair, screenshots and Cloud Rail project are three optional groups. Every group present needs all its listed files. The packager rejects symbolic links and junctions in the input paths.

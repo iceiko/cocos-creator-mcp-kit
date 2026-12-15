@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.iceiko/cocos-mcp-prefab-proof",
+  "title": "Prefab Proof for Cocos Creator",
+  "description": "Inspect scenes, dry-run Prefab edits and verify saved changes in Cocos Creator 3.8.8.",
+  "version": "0.1.0",
+  "websiteUrl": "https://iceiko.github.io/cocos-mcp-prefab-proof/",
+  "repository": {
+    "url": "https://github.com/iceiko/cocos-mcp-prefab-proof",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/prefab-proof.mcpb",
+      "fileSha256": "4a678811f54dc0e52d0ab719ce63d825aae54625de872eaf58e9dcef7a9f7ec0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

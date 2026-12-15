@@ -31,7 +31,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check:serializer
+      - name: Check both Prefab challenges offline
+        run: node bench/replay.mjs
       - name: Build and verify the release ZIP
         run: |
           npm run release
           npm run release -- --check
+      - name: Build the MCP bundle and verify registry metadata on release tags
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B scripts/bundle.py ${{ startsWith(github.ref, 'refs/tags/v') && '--check-registry' || '' }}

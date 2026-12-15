@@ -1,0 +1,40 @@
+{
+  "manifest_version": "0.3",
+  "name": "prefab-proof",
+  "display_name": "Prefab Proof · Cocos Creator MCP",
+  "version": "0.1.0",
+  "description": "Inspect and edit Cocos Creator 3.8.8 scenes and Prefabs. Preview a change and check the saved files.",
+  "long_description": "Choose a trusted project and a local Creator engine. The server can edit project files and load compiled project scripts. For live editing, install the project bridge from the full CLI distribution.",
+  "author": { "name": "Prefab Proof contributors" },
+  "repository": { "type": "git", "url": "https://github.com/iceiko/cocos-mcp-prefab-proof" },
+  "homepage": "https://iceiko.github.io/cocos-mcp-prefab-proof/",
+  "documentation": "https://github.com/iceiko/cocos-mcp-prefab-proof/blob/main/docs/usage.md",
+  "support": "https://github.com/iceiko/cocos-mcp-prefab-proof/issues",
+  "license": "MIT",
+  "keywords": ["cocos-creator", "prefab", "scene", "game-development"],
+  "server": {
+    "type": "node",
+    "entry_point": "tools/cocos-mcp/cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/tools/cocos-mcp/cli.js", "mcp", "--project", "${user_config.project}", "--engine", "${user_config.engine}"],
+      "env": { "COCOS_MCP_ALLOW_EXEC": "0" }
+    }
+  },
+  "tools_generated": true,
+  "compatibility": { "runtimes": { "node": ">=22.0.0" } },
+  "user_config": {
+    "project": {
+      "type": "directory",
+      "title": "Creator project · 工程目录",
+      "description": "Choose a trusted Creator 3.8.8 project containing package.json and assets. 请选择包含 package.json 与 assets 的可信工程。",
+      "required": true
+    },
+    "engine": {
+      "type": "directory",
+      "title": "Creator engine · 引擎目录",
+      "description": "Choose the engine folder with bin/.cache/dev/editor/loader.js. Windows 示例路径为 Creator/3.8.8/resources/resources/3d/engine。",
+      "required": true
+    }
+  }
+}

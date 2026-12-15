@@ -1,6 +1,6 @@
 # Prefab Proof · Cocos Creator MCP
 
-[English](README.md) · **[在线对照改稿](https://iceiko.github.io/cocos-mcp-prefab-proof/?lang=zh)** · [下载](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/latest) · [接入客户端](docs/usage.md#clients) · [工具清单](docs/usage.md#tools) · [MIT 许可](LICENSE)
+[English](README.md) · **[在线对照改稿](https://iceiko.github.io/cocos-mcp-prefab-proof/?lang=zh)** · **[下载 ZIP · 7.0 MB](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/download/v0.1.0/cocos-mcp-prefab-proof-0.1.0.zip)** · [接入客户端](docs/usage.md#clients) · [工具清单](docs/usage.md#tools) · [MIT 许可](LICENSE)
 
 **两个角标都写着 NEW，车票打折了，只改左边那个。** 两个节点都叫 `Badge`，都在场景引用的同一个 Prefab 里。AI 改完后，怎么确认它改对了？
 
@@ -12,7 +12,9 @@ Prefab Proof 是给 **Cocos Creator 3.8.8** 用的本地 MCP 服务和命令行�
 
 ## 亲手跑一遍图里的修改
 
-解压后双击 `docs/index.html` 就能切换两张实拍，检查改动位置。复跑需要 **Node.js 22+** 和本机 Creator 3.8.8。演示使用包内序列化器，免装 npm 依赖。在解压目录或源码根目录执行，把示例路径换成包含 `bin/.cache/dev/editor/loader.js` 的引擎目录。
+**第一次用，下载 ZIP。** 包里有两份演示、命令行工具和编辑器桥安装器。Codex、Claude Code、Cursor 都可以用这份包。已有工程，且客户端支持导入 MCPB 时，也可以[选两个目录直接接入](docs/usage.md#bundle)。[下载和校验文件](https://github.com/iceiko/cocos-mcp-prefab-proof/releases/tag/v0.1.0)
+
+本机需要 **Node.js 22+** 和 **Creator 3.8.8**。演示自带序列化器，免装 npm 依赖，免配 AI 账号。在解压目录执行下面的命令，把示例路径换成包含 `bin/.cache/dev/editor/loader.js` 的引擎目录。
 
 ```sh
 node scripts/cloud-rail.js --engine "D:/Creator/3.8.8/resources/resources/3d/engine"
@@ -27,6 +29,8 @@ node scripts/cloud-rail.js --engine "D:/Creator/3.8.8/resources/resources/3d/eng
 | 变动文件 | `assets/Board.prefab` | 0 个 |
 
 涉及排版时，用 Creator 打开样例副本看画面。我们实测发现，编辑器会按 `SALE` 重新测量文字宽度，无头保存则保留了 `NEW` 的原始宽度。[宽度实测和编辑器复跑步骤](docs/proof.md#layout)
+
+**如果场景里的实例被顺手挪了一个单位，你的工具能发现吗？** 让两个工具各做一次同一份改稿，交给独立的 Node.js 脚本核对文件和实例覆盖。[从源码运行两道 Prefab 改稿题](https://github.com/iceiko/cocos-mcp-prefab-proof/tree/main/bench)
 
 ## 故意给一个错误节点
 
@@ -53,6 +57,6 @@ node tools/cocos-mcp/cli.js config --client claude --project "D:/Games/My Projec
 
 ## 有更难改的 Prefab？
 
-欢迎提交一个最小复现。附上目标节点、允许修改的内容，以及重开后的实际结果。维护者可据此补充回归用例。[参与贡献](CONTRIBUTING.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [发行校验](docs/releasing.md)
+欢迎提交一个最小复现。附上目标节点、允许修改的内容，以及重开后的实际结果。维护者可据此补充回归用例。[提交工作场景](https://github.com/iceiko/cocos-mcp-prefab-proof/issues/new?template=workflow.yml) · [参与贡献](CONTRIBUTING.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [发行校验](docs/releasing.md)
 
 代码、文档和示例工程采用 [MIT 许可](LICENSE)。Cloud Rail 底图为本示例使用 AI 生成，文字、场景和 Prefab 在 Creator 内制作。序列化器包含 `cocos/cocos-cli` 的代码，保留其 [MIT 许可及署名](tools/cocos-cli-vendor/LICENSE)。
