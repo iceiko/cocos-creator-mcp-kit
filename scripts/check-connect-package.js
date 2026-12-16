@@ -79,18 +79,32 @@ async function check(dir) {
     const options = { cwd: project, env, windowsHide: true };
     const archive = path.resolve(process.argv[2] || path.join(root, "build/connect/kit.tgz"));
     // A plain local path can be interpreted as a command by npx on Windows.
-    const args = ["--yes", "--ignore-scripts", pathToFileURL(archive).href, "connect", "--client", "codex", "--apply"];
+    const args = ["--yes", "--ignore-scripts", pathToFileURL(archive).href];
     // Windows npx.cmd needs a shell. Run the same npm-supplied entry point directly.
     const npmBin = process.env.npm_execpath ? path.dirname(process.env.npm_execpath)
         : path.join(path.dirname(process.execPath), "node_modules/npm/bin");
     const npx = process.platform === "win32" ? [process.execPath, path.join(npmBin, "npx-cli.js")] : ["npx"];
-    const result = await run(npx[0], [...npx.slice(1), ...args], { ...options, timeout: 60000 });
-    assert(result.stdout.trim(), "Expected connect to return a JSON report");
-    const config = JSON.parse(result.stdout);
+    async function invoke(...command) {
+        const result = await run(npx[0], [...npx.slice(1), ...args, ...command], { ...options, timeout: 60000 });
+        return JSON.parse(result.stdout);
+    }
+    const config = await invoke("connect", "--client", "codex", "--apply");
     assert(config.ok && config.changed && config.state === "created" && config.client === "codex");
     assert.equal(config.version, version);
     assert.equal(await fs.realpath(config.projectDir), project);
     assert.equal(path.dirname(await fs.realpath(config.runtime)), path.join(home, ".cocos-creator-mcp-kit"));
+    const bridge = ["install-bridge", "--project", "."];
+    const preview = await invoke(...bridge);
+    assert.equal(preview.state, "preview");
+    assert.equal(preview.path, path.join(project, "extensions/cocos-client-mcp-bridge"));
+    await assert.rejects(fs.stat(preview.path), { code: "ENOENT" });
+    const installed = await invoke(...bridge, "--apply");
+    assert.ok(installed.installed && installed.changed);
+    assert.equal((await invoke(...bridge, "--apply")).changed, false);
+    const check = await invoke("doctor");
+    assert.equal(check.bridge.state, "installed");
+    assert.equal(check.bridge.live, "unchecked");
+    console.log(`npx ${version} · bridge preview, install and repeat · ${installed.files.length} files`);
     await fs.rename(cache, `${cache}-offline`);
     const toml = await fs.readFile(path.join(project, ".codex/config.toml"), "utf8");
     assert.match(toml, /^\[mcp_servers\.cocos\]$/m);

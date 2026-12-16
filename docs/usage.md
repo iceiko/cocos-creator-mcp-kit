@@ -156,18 +156,40 @@ For an installation made with `connect`, run the new version's command in the sa
 
 ## Editor bridge · 编辑器桥
 
+**Using npx · 在工程根目录运行**
+
+Run this from the same trusted project as `connect`. Project info and saved references already work locally. Add the bridge when you want to inspect the active scene or start previews.
+
+在执行 `connect` 的可信工程根目录运行。查工程信息和已保存的引用只需本地服务。想看当前打开的场景或启动预览时，再安装编辑器桥。
+
+```sh
+npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz install-bridge --project .
+```
+
 Preview the files first. `--apply` installs `extensions/cocos-client-mcp-bridge` in the selected project. Repeating an identical installation returns `changed: false`. The installer stops on local changes or conflicting files.
 
 先预览文件清单，核对工程路径。加 `--apply` 后安装到该工程的 `extensions/cocos-client-mcp-bridge`。重复安装相同内容返回 `changed: false`。遇到已有改动或同名冲突会停止。
+
+**Using the ZIP · 使用解压包**
+
+For PowerShell, set `$Cli` and `$Project` in the extracted folder. 用 PowerShell 时，先在解压目录设置 `$Cli` 和 `$Project`。[Setup · 环境检查](#setup)
 
 ```powershell
 node $Cli install-bridge --project $Project
 node $Cli install-bridge --project $Project --apply
 ```
 
-Open or reload the project in Creator. Enable **Cocos Creator MCP Bridge** in **Extension Manager**. Check `editor.state` for `online`. Read `sceneReady` and `dirty` before editing an open scene.
+**Ask your assistant · 让 AI 核对当前场景**
 
-打开或重新加载工程，在 Creator **扩展管理器** 中启用 **Cocos Creator MCP Bridge**。运行下列查询，确认 `editor.state` 为 `online`。编辑当前场景前查看 `sceneReady` 和 `dirty`。
+Reopen the project in Creator. Enable **Cocos Creator MCP Bridge** in **Extension Manager** and open a scene. `doctor` checks files. The live connection can come online while the asset database or scene is still loading. Wait for both before editing.
+
+在 Creator 重开工程，到 **扩展管理器** 启用 **Cocos Creator MCP Bridge**，打开一个场景。`doctor` 检查安装文件。首次导入期间，桥可能已经在线，资源库和场景还在加载。等两项就绪后再操作。
+
+> Read only. Call `cocos_status {"live":true}`. Verify `daemon.projectDir` matches this project and `editor.state` is `online`. Report `assetDbReady`, `sceneReady`, the current scene and `dirty`. Mark missing fields as unknown.
+
+> 只读。调 `cocos_status {"live":true}`，核对 `daemon.projectDir` 指向当前工程、`editor.state` 为 `online`。报告 `assetDbReady`、`sceneReady`、场景名和未保存状态 `dirty`。缺失项标为未知。
+
+**Check with the ZIP CLI · 用解压包内的 CLI 核对**
 
 ```powershell
 node $Cli status --project $Project

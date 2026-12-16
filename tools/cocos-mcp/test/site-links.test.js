@@ -103,6 +103,24 @@ test("Chinese task details open the shared workflow guide before and after kit.j
 
 const clients = new Map([["Codex", "codex"], ["Claude Code", "claude"], ["Cursor", "cursor"]]);
 const site = new URL("https://iceiko.github.io/cocos-creator-mcp-kit/");
+test("the published setup path previews the bridge from the same project root", () => {
+    const { version } = require("../../../package.json");
+    const npx = `npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v${version}/kit.tgz`;
+    const connect = `${npx} connect --client codex --apply`;
+    const preview = `${npx} install-bridge --project .`;
+    for (const file of ["README.md", "README.zh-CN.md", "docs/usage.md"]) {
+        const commands = read(file).split(/\r?\n/).map(line => line.trim());
+        assert.ok(commands.includes(connect), file);
+        assert.ok(commands.indexOf(preview) > commands.indexOf(connect), file);
+    }
+    for (const file of ["index.html", "zh/index.html"]) {
+        assert.match(html[file], /<a id="openEditor" href="#online">/);
+        assert.match(html[file], /<section id="online">/);
+        assert.ok(html[file].includes(`<code id="bridgeCommand">${preview}</code>`), file);
+        for (const field of ["bridgeCommand", "livePrompt"]) assert.ok(html[file].includes(`data-copy="${field}"`), file);
+    }
+});
+
 for (const [file, languages] of [["README.md", ["en"]], ["README.zh-CN.md", ["zh"]], ["docs/usage.md", ["en", "zh"]]]) {
     test(`${file} setup links select each client in the correct language`, () => {
         const found = new Set();

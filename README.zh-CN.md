@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit
 
-[English](README.md) · **[免安装试查图片引用](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)** · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [11 个日常开发场景](docs/workflows.md)
+[English](README.md) · **[免安装试查图片引用](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)** · [复制接入命令](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [11 个日常开发场景](docs/workflows.md)
 
 **用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
 
@@ -14,7 +14,7 @@
 npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply
 ```
 
-用 Claude Code 或 Cursor 时，把 `codex` 换成 `claude` 或 `cursor`。命令运行 GitHub 发行包，把工具安装到 `~/.cocos-creator-mcp-kit/`，缺少客户端配置时新建。去掉 `--apply` 可预览。核对返回的工程名和分辨率，重开助手，让它再查一遍。[首次提问和已有配置处理](docs/usage.md#quick)
+用 Claude Code 或 Cursor 时，把 `codex` 换成 `claude` 或 `cursor`。命令运行 GitHub 发行包，把工具安装到 `~/.cocos-creator-mcp-kit/`，缺少客户端配置时新建。去掉 `--apply` 可预览。核对返回的工程名和分辨率，重开助手，让它再查一遍。[首次提问和已有配置处理](docs/usage.md#quick) · [连接打开的编辑器](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#online)
 
 [![Cloud Rail 游戏相机实拍与 CameraPan.anim 的三个采样位置，点击查看各项任务实测](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#tasks)
 
@@ -67,7 +67,12 @@ node tools/cocos-mcp/cli.js config --client codex --project "D:/Games/My Project
 
 ### 处理打开的场景和已保存的文件
 
-- **操作打开的场景、检查 UI 和预览**。运行 `node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"` 预览文件清单。确认后加 `--apply` 再运行一次，重新打开工程并启用编辑器桥。[安装编辑器桥](docs/usage.md#bridge)
+- **操作打开的场景、检查 UI 和预览**需要编辑器桥。在同一个工程根目录运行下面的命令预览文件清单。核对路径后，加 `--apply` 再运行一次。在 Creator 重开工程，到扩展管理器启用 **Cocos Creator MCP Bridge**，再问 AI 当前打开的是哪个场景。[复制命令和提问](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#online) · [使用 ZIP 安装](docs/usage.md#bridge)
+
+  ```sh
+  npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz install-bridge --project .
+  ```
+
 - **编辑已关闭工程的场景和动画**。在前面的 `config` 命令里用 `--engine "引擎目录"` 替换 `--apply`，把引擎设置合并到已有的 `cocos` 条目。加载组件时可能执行工程脚本。`cocos_exec` 默认关闭。[引擎配置](docs/usage.md#setup) · [排错](docs/usage.md#trouble) · [AI 协作指引](docs/agent-guide.md)
 
 ## 用本机引擎复跑示例工程

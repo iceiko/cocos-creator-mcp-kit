@@ -80,8 +80,13 @@ const strings = {
             claude:'Reopen Claude Code and approve the project server in {file}. Check it with claude mcp get cocos.',
             cursor:'Reopen your workspace. Check that Cursor lists the cocos server from {file} in its MCP settings.',
         },
-        online:'Edit and preview', bridgeText:'Install the bridge for open scenes, UI checks and previews. For a closed project, use the local engine to edit saved scenes and animation clips.',
-        bridge:'Install the bridge', engineSetup:'Set up the engine', rules:'Project instructions', check:'Ask after reopening',
+        openEditor:'Connect the open editor ↓', onlineTitle:'Connect the open editor',
+        bridgeText:'Use the bridge for open scenes, UI checks and previews. Saved references work locally.',
+        bridgePreview:'Preview files from your project root.',
+        bridgeApply:'Check the path. Rerun with --apply. Reopen the project in Creator and enable Cocos Creator MCP Bridge in Extension Manager.',
+        liveCheck:'Which scene is open?', liveHint:'Compare the reply with the active tab in Creator.',
+        livePrompt:'Read only. Call cocos_status {"live":true}. Stop unless daemon.projectDir matches this project and editor.state is online. Report assetDbReady, sceneReady, scene name and dirty. Mark missing fields as unknown.',
+        bridge:'Use the ZIP', engineSetup:'Set up the engine', rules:'Project instructions', check:'Ask after reopening',
         expected:'Check the folder and creator.version in package.json. The server supports writes and keeps logs in temp/cocos-mcp/.',
         checkPrompt:'Read only. Call cocos_status {"live":false} and verify daemon.projectDir matches the open project. Stop on a mismatch. Call cocos_editor {"op":"project_info"}. Report the path, project name, Creator version and design resolution. Mark missing values as unknown.',
         tourTitle:'Run the sample project', tourDetail:'Use your engine path. A local MCP client edits a temporary copy, restarts and checks the saved files. The sample runs without an AI account.',
@@ -105,8 +110,13 @@ const strings = {
             claude:'重开 Claude Code，批准 {file} 中的工程服务。在工程目录用 claude mcp get cocos 核对。',
             cursor:'重开工作区，在 Cursor 的 MCP 设置里检查是否已加载 {file} 中的 cocos 服务。',
         },
-        online:'编辑和预览', bridgeText:'操作打开的场景、检查 UI 和启动预览时，在工程里安装编辑器桥。关闭工程后，可用本机引擎编辑已保存的场景和动画片段。',
-        bridge:'安装编辑器桥', engineSetup:'配置本机引擎', rules:'给 AI 的工程规则', check:'重开客户端后这样问',
+        openEditor:'连接打开的编辑器 ↓', onlineTitle:'连接打开的编辑器',
+        bridgeText:'查看打开的场景、检查 UI 和预览需要编辑器桥。查已保存的资源引用只需本地 MCP。',
+        bridgePreview:'在工程根目录预览扩展文件清单。',
+        bridgeApply:'核对目标路径，加 --apply 再运行一次。在 Creator 重开工程，到扩展管理器启用 Cocos Creator MCP Bridge。',
+        liveCheck:'现在打开的是哪个场景？', liveHint:'对照 Creator 的场景标签和未保存标记。',
+        livePrompt:'只读。调 cocos_status {"live":true}。确认 daemon.projectDir 指向当前工程、editor.state 为 online，否则停下。报告 assetDbReady、sceneReady、场景名和未保存状态 dirty。缺失项标为未知。',
+        bridge:'使用 ZIP 安装', engineSetup:'配置本机引擎', rules:'给 AI 的工程规则', check:'重开客户端后这样问',
         expected:'对照工程目录和 package.json 核对结果。MCP 支持写入，运行日志保存在 temp/cocos-mcp/。',
         checkPrompt:'只读。先调 cocos_status {"live":false}，核对 daemon.projectDir 与当前工程目录是否一致。路径不符就停下。一致时调 cocos_editor {"op":"project_info"}，告诉我工程路径、名称、Creator 版本和设计分辨率。缺失项标为未知。',
         tourTitle:'复跑示例工程', tourDetail:'换成本机引擎路径。自带的 MCP 客户端会在临时副本中改场景、生成动画、重启后回读文件。免配 AI 账号。',
@@ -202,7 +212,7 @@ function resetCopy(button) {
     copyState.delete(button);
     const field = button.dataset.copy;
     if (field === 'setupPrompt') button.textContent = strings[lang].copySetup;
-    else button.textContent = ['prompt', 'checkPrompt'].includes(field) ? strings[lang].copy : strings[lang].command;
+    else button.textContent = ['prompt', 'checkPrompt', 'livePrompt'].includes(field) ? strings[lang].copy : strings[lang].command;
 }
 
 function render() {
@@ -223,6 +233,8 @@ function render() {
     byId('tourCommand').textContent = `node scripts/project-tour.js --lang ${lang} --engine "${engine}"`;
     resetCopy(document.querySelector('[data-copy="tourCommand"]'));
     resetCopy(document.querySelector('[data-copy="checkPrompt"]'));
+    resetCopy(document.querySelector('[data-copy="bridgeCommand"]'));
+    resetCopy(document.querySelector('[data-copy="livePrompt"]'));
     displayImage();
     displayClient();
     displayTask();

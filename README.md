@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · **[Try a sprite lookup in your browser](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [11 workflows](docs/workflows.md)
+[简体中文](README.zh-CN.md) · **[Try a sprite lookup](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Copy the setup command](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [11 workflows](docs/workflows.md)
 
 **Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Find the node behind a UI bug, edit animation tracks, check compile errors and inspect the result in preview.
 
@@ -14,7 +14,7 @@ The local MCP server supports **Creator 3.8.8** projects and **Node.js 22+**. It
 npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply
 ```
 
-Change `codex` to `claude` or `cursor` as needed. This runs the GitHub release, installs under `~/.cocos-creator-mcp-kit/` and creates a missing project config. Omit `--apply` to preview. Check the reported project name and resolution, reopen your assistant and ask it to read the same values. [First prompt and existing configs](docs/usage.md#quick)
+Change `codex` to `claude` or `cursor` as needed. This runs the GitHub release, installs under `~/.cocos-creator-mcp-kit/` and creates a missing project config. Omit `--apply` to preview. Check the reported project name and resolution, reopen your assistant and ask it to read the same values. [First prompt and existing configs](docs/usage.md#quick) · [Connect the open editor](https://iceiko.github.io/cocos-creator-mcp-kit/#online)
 
 [![Cloud Rail game camera in Cocos Creator and three sampled positions from CameraPan.anim. Explore the recorded results.](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/#tasks)
 
@@ -67,7 +67,12 @@ For a copy of `examples/cloud-rail`, expect `CloudRail`, `3.8.8` and `1200 × 80
 
 ### Edit and preview
 
-- **Open scenes, UI checks and previews** use the editor bridge. Run `node tools/cocos-mcp/cli.js install-bridge --project "D:/Games/My Project"` to review the file list. Run it again with `--apply`, reopen the project and enable the extension in Creator. [Editor bridge](docs/usage.md#bridge)
+- **Open scenes, UI checks and previews** use the editor bridge. In the same project root, preview the extension files. After checking the path, rerun with `--apply`. Reopen the project in Creator, enable **Cocos Creator MCP Bridge** in Extension Manager and ask your assistant which scene is open. [Copy the command and prompt](https://iceiko.github.io/cocos-creator-mcp-kit/#online) · [ZIP instructions](docs/usage.md#bridge)
+
+  ```sh
+  npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz install-bridge --project .
+  ```
+
 - **Saved scenes and animation clips in a closed project** use the local engine for editing. In the `config` command replace `--apply` with `--engine "path/to/engine"`. Merge the engine setting into the existing `cocos` entry. Loading components can run project code. `cocos_exec` requires explicit opt-in. [Engine setup](docs/usage.md#setup) · [Troubleshooting](docs/usage.md#trouble) · [Agent guide](docs/agent-guide.md)
 
 ## Run the project tour with your engine

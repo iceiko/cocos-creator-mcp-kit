@@ -51,6 +51,10 @@ The tour checks the eight original files by SHA-256. It samples the animation cu
 
 ## Live Creator checks · 编辑器在线实测
 
+On Windows, we ran the v0.5.0 `connect` and `install-bridge` commands from a fresh Cloud Rail copy. The preview listed 10 files. After installation, `doctor` reported `installed` and `live: unchecked`. In Creator 3.8.8, `cocos_status {"live":true}` showed `online` before `assetDbReady` and `sceneReady` became true. Once both were ready, the CLI from the generated Codex config opened `CloudRail.scene` and read `Canvas/Board` with `dirty: false`. [Try the live check](https://iceiko.github.io/cocos-creator-mcp-kit/#online)
+
+在 Windows 的 Cloud Rail 新副本里运行 v0.5.0 的 `connect` 和 `install-bridge`。预览列出 10 个文件。安装后 `doctor` 报告 `installed` 和 `live: unchecked`。启动 Creator 3.8.8，`cocos_status {"live":true}` 先返回 `online`，随后资源库和场景才都就绪。用 Codex 配置指向的 CLI 打开 `CloudRail.scene`，读到了 `Canvas/Board` 和 `dirty: false`。[核对当前场景](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#online)
+
 With `CloudRail.scene` open in Creator 3.8.8, the bridge returned 14 nodes and `Canvas/Camera` at `(0, 0, 1000)`. The asset database reported one dependency and one user for `Board.prefab`. `nodes_using_asset` located `Canvas/Board`. The UI check covered 12 nodes in that subtree and reported zero issues. One browser preview page was connected. The game camera produced a 1200 × 800 PNG. [Repeat the checks](workflows.md#assets)
 
 用 Creator 3.8.8 打开 `CloudRail.scene`，桥返回 14 个节点，`Canvas/Camera` 位于 `(0, 0, 1000)`。资源库报告 `Board.prefab` 有 1 个依赖和 1 个引用方。`nodes_using_asset` 定位到 `Canvas/Board`，该子树的 UI 检查覆盖 12 个节点，报告 0 个问题。浏览器预览连接了 1 个页面，游戏相机输出 1200 × 800 的 PNG。[复跑步骤](workflows.md#assets)
