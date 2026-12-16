@@ -7,7 +7,7 @@
   <title>Cocos Creator MCP Kit · Codex, Claude Code &amp; Cursor</title>
   <meta name="description" content="Connect your AI coding assistant to Cocos Creator 3.8.8. Inspect scene nodes, trace assets, edit UI and animation, check compile logs and preview your game.">
   <meta property="og:title" content="Cocos Creator MCP Kit">
-  <meta property="og:description" content="Explore a real project through scenes, animation tracks, UI and game-camera captures. Try the same tasks in your coding assistant.">
+  <meta property="og:description" content="Which scene and node should you retest after changing a background? Ask Codex, Claude Code or Cursor in the public Cloud Rail project, then check the answer. Use Node.js 22+ with Creator closed.">
   <meta property="og:image" content="https://iceiko.github.io/cocos-creator-mcp-kit/media/kit.jpg">
   <meta property="og:image:alt" content="Cloud Rail in Creator and three samples from its camera animation curve.">
   <meta property="og:image:width" content="1280">
@@ -37,11 +37,13 @@
     <div class="intro">
       <p class="eyebrow">COCOS CREATOR 3.8.8　/　MCP + CLI</p>
       <h1><span id="first">Connect your AI</span> <em id="second">to Cocos Creator.</em></h1>
-      <p class="description" id="description">Connect Codex, Claude Code or Cursor to your project. Find the node behind a UI bug, trace its assets and check the result in Creator.</p>
+      <p class="description" id="description">Use Codex, Claude Code or Cursor to trace assets, edit UI and animations, check compile errors and preview your game.</p>
+      <p class="trial" id="trial">After changing this background, which scene and node should you retest?</p>
+      <p class="muted" id="trialNote">Try it with Node.js 22+ and your assistant. Creator can stay closed.</p>
       <div class="actions">
-        <a class="primary" id="setup" href="#connect">Connect your assistant ↓</a>
-        <a id="impact" href="impact.html">Try a sprite lookup ↗</a>
-        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip">Download ZIP</a>
+        <a class="primary" id="heroSample" href="?project=sample#connect">Try MCP on a sample ↓</a>
+        <a id="setup" href="#connect">Connect my project ↓</a>
+        <a id="impact" href="impact.html">Look up a sprite ↗</a>
       </div>
     </div>
     <figure>
@@ -120,7 +122,10 @@
           <p id="setupPrompt"></p>
         </details>
       </div>
-      <div data-project="own"><h3 id="manual">Use an extracted ZIP</h3><p id="manualHint"></p></div>
+      <div data-project="own">
+        <h3 id="manual">Use an extracted ZIP</h3><p id="manualHint"></p>
+        <div class="links"><a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip">Download ZIP</a></div>
+      </div>
       <div class="command" data-project="own">
         <code id="config"></code><button type="button" data-copy="config">Copy command</button>
       </div>
@@ -132,6 +137,10 @@
             <summary id="revealAnswer">Check the answer</summary>
             <p><b>CloudRail</b> · Creator 3.8.8 · 1200 × 800</p>
             <p id="sampleEvidence">Board.prefab uses the image in cc.Sprite._spriteFrame. Retest Canvas/Board in CloudRail.scene.</p>
+            <div class="command" id="sampleShare" hidden>
+              <p id="shareTask"></p>
+              <button type="button" data-copy="shareTask" aria-live="polite">Copy task for a teammate</button>
+            </div>
           </details>
           <div class="links">
             <button type="button" id="ownProject">Connect my project →</button>

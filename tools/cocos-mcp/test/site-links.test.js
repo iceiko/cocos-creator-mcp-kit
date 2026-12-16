@@ -114,6 +114,35 @@ test("Chinese task details open the shared workflow guide before and after kit.j
 
 const clients = new Map([["Codex", "codex"], ["Claude Code", "claude"], ["Cursor", "cursor"]]);
 const site = new URL("https://iceiko.github.io/cocos-creator-mcp-kit/");
+test("the hero and teammate invite open the chosen public sample without carrying local data or answers", () => {
+    for (const file of ["index.html", "zh/index.html"]) {
+        const hero = html[file].match(/<section class="hero">([\s\S]*?)<\/section>/)[1];
+        assert.match(hero, /id="heroSample" href="\?project=sample#connect"/);
+        assert.match(hero, /id="setup" href="#connect"/);
+        assert.match(hero, /id="impact" href="impact.html"/);
+        assert.doesNotMatch(hero, /id="zip"/);
+        assert.match(html[file], /<details id="sampleAnswer">[\s\S]*?data-copy="shareTask"[\s\S]*?<\/details>/);
+        for (const [name, client] of clients) {
+            const { nodes } = renderHome(file, `?client=${client}&note=private-path`);
+            const query = `?project=sample&client=${client}#connect`;
+            assert.equal(nodes.get("heroSample").href, query);
+            nodes.get("trySample").onclick();
+            assert.equal(nodes.get("setup").href, `?client=${client}#connect`);
+            const home = new URL(file.replace("index.html", ""), site);
+            for (const language of [file.startsWith("zh/") ? "zh" : "en", file.startsWith("zh/") ? "en" : "zh"]) {
+                const invitation = nodes.get("shareTask").textContent;
+                assert.ok(invitation.includes(name));
+                assert.match(invitation, /cloud-rail\.png.*Node\.js 22\+/);
+                assert.doesNotMatch(invitation, /private-path|file:|Canvas\/Board|Board\.prefab|CloudRail\.scene|_spriteFrame/);
+                const target = new URL(language === "zh" ? "zh/" : "", site);
+                assert.equal(invitation.split("\n").at(-1), target.href + query);
+                assert.equal(new URL(nodes.get("heroSample").href, home).href.replace("index.html", ""), target.href + query);
+                nodes.get("language").onclick({ preventDefault() {} });
+            }
+        }
+    }
+});
+
 test("the public sample configures the extracted project and keeps its answer out of the prompt", () => {
     const setup = read("docs/usage.md");
     for (const [file, readme] of [["index.html", "README.md"], ["zh/index.html", "README.zh-CN.md"]]) {

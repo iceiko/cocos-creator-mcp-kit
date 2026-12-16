@@ -66,14 +66,19 @@ function setupPrompt() {
 const strings = {
     en: {
         language:'简体中文', start:'Connect', guides:'Workflows', first:'Connect your AI', second:'to Cocos Creator.',
-        description:'Use Codex, Claude Code or Cursor to inspect a scene, trace asset references, edit animation tracks and check your game in preview.',
-        setup:'Connect your AI ↓', impact:'Try a sprite lookup ↗', zip:'Download ZIP', source:'· Game camera', original:'Before', edited:'After UI edit',
+        description:'Use Codex, Claude Code or Cursor to trace assets, edit UI and animations, check compile errors and preview your game.',
+        trial:'After changing this background, which scene and node should you retest?',
+        trialNote:'Try it with Node.js 22+ and your assistant. Creator can stay closed.',
+        heroSample:'Try MCP on a sample ↓', setup:'Connect my project ↓', impact:'Look up a sprite ↗', zip:'Download ZIP',
+        source:'· Game camera', original:'Before', edited:'After UI edit',
         ask:'What would you ask your agent?', recorded:'Recorded results · Cloud Rail', details:'See MCP calls ↗',
         connectTitle:'Connect your assistant', intro:'Choose your assistant. Run the command from a trusted Creator project root, next to package.json. Check the project name and design resolution in the result.',
         requirements:'Node.js 22+ · Creator 3.8.8', trySample:'Try MCP on Cloud Rail →', ownProject:'Connect my project →',
         sampleZip:'Download sample ZIP', sampleRun:'Run in the extracted folder',
         revealAnswer:'Check the answer', sampleHelp:'Report a snag on GitHub (public) ↗',
         sampleEvidence:'Board.prefab uses the image in cc.Sprite._spriteFrame. Retest Canvas/Board in CloudRail.scene.',
+        invitation:'In the public Cocos Creator 3.8.8 sample, which scene and node should we retest after replacing cloud-rail.png? Try it with {client} and Node.js 22+. Creator can stay closed.',
+        copyTask:'Copy task for a teammate',
         sample: {
             connectTitle:'Try MCP on Cloud Rail', requirements:'Node.js 22+ · Your AI assistant',
             intro:'Find the scene that uses a background image. Extract the ZIP to a new folder and keep it there. You can leave Creator closed.',
@@ -112,14 +117,19 @@ const strings = {
     },
     zh: {
         language:'English', start:'接入', guides:'开发手册', first:'用 AI 编程助手', second:'开发 Cocos 项目',
-        description:'用 Codex、Claude Code 或 Cursor 查场景和资源引用、改 UI 和动画、读编译报错，再预览游戏。',
-        setup:'接入编程助手 ↓', impact:'免安装试查图片引用 ↗', zip:'下载 ZIP', source:'· 游戏相机实拍', original:'改前', edited:'UI 改后',
+        description:'用 Codex、Claude Code 或 Cursor 查资源引用、改 UI 和动画、排查编译错误，跑浏览器和编辑器预览。',
+        trial:'换掉这张背景图，要回归哪个场景和节点？',
+        trialNote:'用 Node.js 22+ 和你的编程助手试一次。Creator 可以关着。',
+        heroSample:'用公开样例试 MCP ↓', setup:'接入自己的工程 ↓', impact:'免安装查图 ↗', zip:'下载 ZIP',
+        source:'· 游戏相机实拍', original:'改前', edited:'UI 改后',
         ask:'把开发任务交给 AI', recorded:'Cloud Rail 工程实测', details:'查看对应的 MCP 调用 ↗',
         connectTitle:'接入编程助手', intro:'选好编程助手，在可信的 Creator 工程根目录运行命令，和 package.json 同级。用返回的工程名和设计分辨率核对工程。',
         requirements:'Node.js 22+ · Creator 3.8.8', trySample:'先用公开样例试一次 MCP →', ownProject:'接入自己的工程 →',
         sampleZip:'下载样例 ZIP', sampleRun:'在解压根目录运行',
         revealAnswer:'展开核对答案', sampleHelp:'在 GitHub 公开反馈卡点 ↗',
         sampleEvidence:'Board.prefab 的 cc.Sprite._spriteFrame 引用了这张图。要回归的是 CloudRail.scene 中的 Canvas/Board。',
+        invitation:'在这个 Cocos Creator 3.8.8 公开样例里，换掉 cloud-rail.png 后要回归哪个场景和节点？用 {client} 和 Node.js 22+ 试一次，Creator 可以关着。',
+        copyTask:'复制试用题给同事',
         sample: {
             connectTitle:'用 Cloud Rail 试一次 MCP', requirements:'Node.js 22+ · 你的 AI 编程助手',
             intro:'让助手找出游戏背景图用在哪个场景。把 ZIP 解压到新目录，保留这个目录。查询时 Creator 可以保持关闭。',
@@ -244,7 +254,18 @@ function displayClient() {
     byId('configNote').textContent = instructions.clientTips[client].replace('{file}', clients[client]);
     const alternate = pageLang === 'zh' ? '../' : 'zh/';
     const otherHome = (lang === pageLang ? alternate : '') + 'index.html';
-    byId('language').href = sample ? `${otherHome}?project=sample&client=${client}#connect` : otherHome;
+    const sampleQuery = `?project=sample&client=${client}#connect`;
+    byId('language').href = sample ? otherHome + sampleQuery : otherHome;
+    if (byId('heroSample')) {
+        const home = lang === pageLang ? '' : alternate + 'index.html';
+        byId('heroSample').href = home + sampleQuery;
+        byId('setup').href = sample ? `${home}?client=${client}#connect` : '#connect';
+        // Share only the public sample, even from a local ZIP or a URL with extra parameters.
+        const publicHome = 'https://iceiko.github.io/cocos-creator-mcp-kit/' + (lang === 'zh' ? 'zh/' : '');
+        byId('shareTask').textContent = `${text.invitation.replace('{client}', clientNames[client])}\n${publicHome}${sampleQuery}`;
+        resetCopy(document.querySelector('[data-copy="shareTask"]'));
+        byId('sampleShare').hidden = false;
+    }
     byId('agentTitle').textContent = lang === 'zh' ? `也可以让 ${clientNames[client]} 帮你接入` : `Or ask ${clientNames[client]} to set it up`;
     byId('agentScope').textContent = text.agentScope.replace('{file}', clients[client]);
     byId('setupPrompt').textContent = setupPrompt();
@@ -271,6 +292,7 @@ function resetCopy(button) {
     copyState.delete(button);
     const field = button.dataset.copy;
     if (field === 'setupPrompt') button.textContent = strings[lang].copySetup;
+    else if (field === 'shareTask') button.textContent = strings[lang].copyTask;
     else button.textContent = ['prompt', 'checkPrompt', 'livePrompt'].includes(field) ? strings[lang].copy : strings[lang].command;
 }
 

@@ -37,8 +37,10 @@ h1 { font-family:'Bricolage Grotesque',Inter,'Segoe UI',sans-serif; font-size:cl
 h1 em { font-style:normal; color:var(--gold); display:block }
 html[lang=zh] h1 { font-size:clamp(36px,4.4vw,57px); line-height:1.24; letter-spacing:-.04em }
 .description { font-size:clamp(17px,1.5vw,20px); max-width:44ch; text-wrap:pretty }
+.trial { margin-top:21px; font-size:clamp(17px,1.45vw,19px); line-height:1.38; font-weight:650; text-wrap:pretty }
+#trialNote { margin-top:5px; text-wrap:pretty }
 .actions, .links { justify-content:flex-start; gap:12px 24px; flex-wrap:wrap }
-.actions { margin-top:28px; font-size:15px; font-weight:650 }
+.hero .actions { margin-top:17px; font-size:15px; font-weight:650; gap:12px 18px }
 .primary { display:inline-block; padding:13px 20px; border-radius:8px; color:var(--ink); background:var(--mint); font-weight:700 }
 .primary:hover { background:#b1f7e5; text-decoration:none }
 figure img { display:block; width:100%; height:auto; aspect-ratio:3/2; border-radius:17px; background:#173775 }
@@ -82,6 +84,8 @@ output { display:block; margin-top:8px }
 #sampleAnswer summary { font-weight:600 }
 #sampleAnswer p { margin-top:8px }
 #sampleAnswer b { color:var(--paper) }
+#sampleShare { margin-top:14px; flex-wrap:wrap; gap:13px }
+#sampleAnswer #shareTask { margin:0; white-space:pre-line; font-size:14px }
 .terminal .switch { margin-bottom:12px }
 .links { margin-top:14px; gap:10px 18px }
 .command { padding:15px 16px; border:1px solid var(--rule); background:#141d2e; border-radius:11px }
@@ -105,7 +109,7 @@ h3 { font-size:19px; font-weight:600 }
 footer { padding:24px 0 35px; flex-wrap:wrap }
 @media(max-width:980px) {
     .hero { grid-template-columns:1fr 1.1fr }
-    .actions { gap:12px 17px }
+    .hero .actions { gap:12px 17px }
     .primary { padding:12px 15px }
     .switch button { font-size:13px; padding:8px 10px }
     #source { display:block }
@@ -121,7 +125,7 @@ footer { padding:24px 0 35px; flex-wrap:wrap }
     h1 { margin:13px 0 16px; font-size:clamp(37px,7.5vw,54px) }
     h1 em { display:inline }
     .description { max-width:56ch }
-    .actions { margin-top:20px }
+    .trial { margin-top:17px }
     .titlebar { margin-bottom:18px }
     .choices { flex-direction:row; flex-wrap:wrap; gap:6px }
     .choices button { font-size:14px; padding:9px 12px; border:1px solid var(--rule) }
@@ -142,7 +146,7 @@ footer { padding:24px 0 35px; flex-wrap:wrap }
     .description { font-size:16px }
     .eyebrow { font-size:12px }
     h1 em { display:block }
-    .actions { font-size:14px }
+    .hero .actions { font-size:14px }
     .prompt-row,.command { align-items:flex-start; flex-direction:column; gap:13px }
     #source { display:block }
     figcaption b { font-size:12px }
@@ -155,7 +159,7 @@ footer { padding:24px 0 35px; flex-wrap:wrap }
     header, header nav { gap:9px }
 }
 @media(max-width:375px) {
-    .actions { gap:12px }
+    .hero .actions { gap:12px }
     .primary { padding:12px 10px }
     .switch button { font-size:12px; padding:8px }
     html[lang=zh] h1 { font-size:33px }

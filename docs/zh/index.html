@@ -7,7 +7,7 @@
   <title>用 AI 编程开发 Cocos Creator 3.8.8 · Cocos Creator MCP Kit</title>
   <meta name="description" content="用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 3.8.8，查场景和资源引用，改 UI 与动画，排查编译和预览。">
   <meta property="og:title" content="用 AI 编程开发 Cocos Creator 3.8.8 · Cocos Creator MCP Kit">
-  <meta property="og:description" content="用 Cloud Rail 样例理解 Cocos Creator MCP，查 cloud-rail.png 到 Board.prefab、CloudRail.scene 的引用链，再交给 AI 编程助手。">
+  <meta property="og:description" content="换掉游戏背景图，该回归哪个场景和节点？用 Codex、Claude Code 或 Cursor 在公开工程 Cloud Rail 里查一次，再展开核对答案。需要 Node.js 22+，Creator 可以关着。">
   <meta property="og:image" content="https://iceiko.github.io/cocos-creator-mcp-kit/media/kit.jpg">
   <meta property="og:image:alt" content="Cloud Rail 游戏相机实拍和动画曲线的三个采样位置。">
   <meta property="og:image:width" content="1280">
@@ -37,11 +37,13 @@
     <div class="intro">
       <p class="eyebrow">COCOS CREATOR 3.8.8　/　MCP + CLI</p>
       <h1><span id="first">用 AI 编程助手</span> <em id="second">开发 Cocos 项目</em></h1>
-      <p class="description" id="description">用 Codex、Claude Code 或 Cursor 查场景和资源引用、改 UI 和动画、读编译报错，再预览游戏。</p>
+      <p class="description" id="description">用 Codex、Claude Code 或 Cursor 查资源引用、改 UI 和动画、排查编译错误，跑浏览器和编辑器预览。</p>
+      <p class="trial" id="trial">换掉这张背景图，要回归哪个场景和节点？</p>
+      <p class="muted" id="trialNote">用 Node.js 22+ 和你的编程助手试一次。Creator 可以关着。</p>
       <div class="actions">
-        <a class="primary" id="setup" href="#connect">接入编程助手 ↓</a>
-        <a id="impact" href="impact.html">免安装试查图片引用 ↗</a>
-        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip">下载 ZIP</a>
+        <a class="primary" id="heroSample" href="?project=sample#connect">用公开样例试 MCP ↓</a>
+        <a id="setup" href="#connect">接入自己的工程 ↓</a>
+        <a id="impact" href="impact.html">免安装查图 ↗</a>
       </div>
     </div>
     <figure>
@@ -120,7 +122,10 @@
           <p id="setupPrompt"></p>
         </details>
       </div>
-      <div data-project="own"><h3 id="manual">使用已解压的 ZIP</h3><p id="manualHint"></p></div>
+      <div data-project="own">
+        <h3 id="manual">使用已解压的 ZIP</h3><p id="manualHint"></p>
+        <div class="links"><a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip">下载 ZIP</a></div>
+      </div>
       <div class="command" data-project="own">
         <code id="config"></code><button type="button" data-copy="config">复制命令</button>
       </div>
@@ -132,6 +137,10 @@
             <summary id="revealAnswer">展开核对答案</summary>
             <p><b>CloudRail</b> · Creator 3.8.8 · 1200 × 800</p>
             <p id="sampleEvidence">Board.prefab 的 cc.Sprite._spriteFrame 引用了这张图。要回归的是 CloudRail.scene 中的 Canvas/Board。</p>
+            <div class="command" id="sampleShare" hidden>
+              <p id="shareTask"></p>
+              <button type="button" data-copy="shareTask" aria-live="polite">复制试用题给同事</button>
+            </div>
           </details>
           <div class="links">
             <button type="button" id="ownProject">接入自己的工程 →</button>
