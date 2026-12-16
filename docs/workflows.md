@@ -353,6 +353,22 @@ cocos_logs {"source":"editor","contains":"PreviewInEditor","sinceMinutes":5,"lim
 cocos_editor {"op":"preview_stop_game_view"}
 ```
 
+### Why is PREVIEW false in the Game panel? · 编辑器预览为何跳过了动画？
+
+In our Creator 3.8.8 test, `if (EDITOR) return` skipped the Game panel. `if (PREVIEW)` reached the browser only among the two previews tested. For logic shared by both previews, use the following condition. `PREVIEW` also covers the simulator. [Select a condition](preview.html) · [Engine definitions](https://github.com/cocos/cocos-engine/blob/v3.8.8/cc.config.json#L641-L671)
+
+在 Creator 3.8.8 的样例中，`if (EDITOR) return` 会跳过 Game 面板。两个预览入口里，`if (PREVIEW)` 只在浏览器中命中。需要在两端预览执行时可用下面的条件，`PREVIEW` 也涵盖模拟器。[选择条件和复制排查提问](zh/preview.html) · [Game 面板画面](media/game-panel.jpg)
+
+```ts
+import { EDITOR, EDITOR_NOT_IN_PREVIEW, PREVIEW } from 'cc/env';
+
+const inPreview = PREVIEW || (EDITOR && !EDITOR_NOT_IN_PREVIEW);
+```
+
+Compare the browser console with `[Scene]` and `[PreviewInEditor]` in the editor log. The `platform` preference read `browser` even during Game panel playback in this run. Verify the actual output in each mode.
+
+对照浏览器控制台和编辑器日志里的 `[Scene]`、`[PreviewInEditor]`。本次 Game 面板播放期间，`platform` 偏好仍返回 `browser`。核对每个入口实际渲染的画面。
+
 ### Trace a slow start · 排查启动慢
 
 For an interactive project, record a separate timeline for each mode. Use a screen recording and timestamps from the current run. Mark cold and warm starts separately.

@@ -33,9 +33,9 @@ const tasks = {
     preview: {
         doc: 'preview', tools: 'cocos_editor  ·  preview_info  /  preview_open',
         en: ['Preview', 'Check the start scene and unsaved work. Try browser preview and the Game panel separately. Report the first frame you saw and any initialization errors.',
-            'The browser rendered Cloud Rail. The Game panel produced initialization logs. Visual confirmation of the Game panel is pending. The capture above comes from the game camera.'],
+            'Both previews showed NEW on the ticket and gift. In Creator 3.8.8, PREVIEW was true in the browser and false in the Game panel.'],
         zh: ['双端预览', '先核对启动场景和未保存内容。分别跑浏览器预览和编辑器 Game 面板，记录看到的首帧和初始化报错。',
-            '浏览器已显示 Cloud Rail。Game 面板已收到播放请求并输出初始化日志，画面待复核。上图来自编辑器的游戏相机。'],
+            '两个预览里，车票和礼盒都显示 NEW。Creator 3.8.8 的 PREVIEW 在浏览器中为 true，在 Game 面板中为 false。'],
     },
 };
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
@@ -158,6 +158,7 @@ function displayTask() {
     byId('tools').textContent = selected.tools;
     byId('details').href = docs(`workflows.md#${selected.doc}`);
     byId('timeline').hidden = task !== 'animation';
+    byId('previewGuide').hidden = task !== 'preview';
     for (const button of document.querySelectorAll('[data-task]')) {
         const key = button.dataset.task;
         button.textContent = tasks[key][lang][0];
@@ -227,6 +228,8 @@ function render() {
     byId('clients').setAttribute('aria-label', text.clientGroup);
     const alternate = pageLang === 'zh' ? '../' : 'zh/';
     byId('impact').href = (lang === pageLang ? '' : alternate) + 'impact.html';
+    byId('previewGuide').href = (lang === pageLang ? '' : alternate) + 'preview.html';
+    byId('previewGuide').textContent = lang === 'zh' ? '为什么 Game 面板中 PREVIEW 是 false？' : 'Why is PREVIEW false in the Game panel?';
     const language = byId('language');
     language.href = (lang === pageLang ? alternate : '') + 'index.html';
     language.hreflang = language.lang = lang === 'zh' ? 'en' : 'zh-Hans';

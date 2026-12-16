@@ -103,7 +103,9 @@ node scripts/project-tour.js --lang zh --engine "D:/Creator/3.8.8/resources/reso
 | 分别检查浏览器预览和编辑器 Game 面板预览，截一张游戏相机画面。 | [预览](docs/workflows.md#preview) · [截图](docs/workflows.md#capture) |
 | 只改车票角标，先把试跑结果给我看。保存后重开文件，核对车票和礼包两个角标。 | [试跑与保存](docs/workflows.md#verify) · [多人协作](docs/proof.md#concurrency) |
 
-在样例工程里，编辑器桥定位到了 `Canvas/Board`，检查了 12 个 UI 节点，拿到一张 1200 × 800 的游戏相机截图。浏览器预览已连通，编辑器 Game 面板已验到启动日志。[编辑器实测](docs/proof.md#editor) · [工具清单](docs/usage.md#tools) · [Prefab 回归用例](https://github.com/iceiko/cocos-creator-mcp-kit/tree/main/bench)
+**动画在浏览器能播放，Game 面板里为什么没反应？** Creator 3.8.8 实测，`PREVIEW` 在浏览器里为 true，在 Game 面板里为 false。选好运行环境，复制对应的 TypeScript 判断，也可以让 AI 找出提前返回的那一行。[对照三种环境](https://iceiko.github.io/cocos-creator-mcp-kit/zh/preview.html)
+
+在样例工程里，编辑器桥定位到了 `Canvas/Board`，检查了 12 个 UI 节点，拿到一张 1200 × 800 的游戏相机截图。浏览器和 Game 面板都显示了车票和礼盒角标。[Game 面板画面](docs/media/game-panel.jpg) · [编辑器实测](docs/proof.md#editor) · [工具清单](docs/usage.md#tools) · [Prefab 回归用例](https://github.com/iceiko/cocos-creator-mcp-kit/tree/main/bench)
 
 ## 告诉我们你的使用场景
 

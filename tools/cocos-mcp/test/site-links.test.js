@@ -11,7 +11,8 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "../../..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const local = (file) => pathToFileURL(path.join(root, "docs", file));
-const pages = ["index.html", "impact.html", "zh/index.html", "zh/impact.html"];
+const englishPages = ["index.html", "impact.html", "preview.html"];
+const pages = [...englishPages, ...englishPages.map(file => `zh/${file}`)];
 const html = Object.fromEntries(pages.map((file) => [file, read(`docs/${file}`)]));
 
 // Check the static markup that ships in the ZIP, before any page scripts run.
@@ -52,7 +53,7 @@ test("the saved-asset pages explain zero hits and link to the Git review instruc
     }
 });
 
-for (const file of ["index.html", "impact.html"]) {
+for (const file of englishPages) {
     test(`${file} translations share DOM IDs and include a Chinese heading and Cloud Rail example`, () => {
         const ids = (page) => [...page.matchAll(/\sid\s*=\s*["']([^"']+)["']/gi)].map((match) => match[1]).sort();
         const chinese = html[`zh/${file}`];
@@ -140,11 +141,43 @@ for (const [file, languages] of [["README.md", ["en"]], ["README.zh-CN.md", ["zh
     });
 }
 
-test("release manifest ships all four linked pages as one group", (t) => {
+test("preview snippets match the observed browser, Game panel and editing flags", () => {
+    // Rows are EDITOR, EDITOR_NOT_IN_PREVIEW, PREVIEW. The last row models a standard build.
+    const flags = [[false, false, true], [true, false, false], [true, true, false], [false, false, false]];
+    const expected = { both: [true, true, false, false], game: [false, true, false, false], run: [true, true, false, true] };
+    for (const file of ["preview.html", "zh/preview.html"]) {
+        const nodes = new Map();
+        for (const tag of html[file].match(/<\w+\b[^>]*>/g)) {
+            const id = attribute(tag, "id");
+            if (id) nodes.set(id, { id, href: new URL(attribute(tag, "href") || "", local(file)).href });
+        }
+        const radios = Object.keys(expected).map(id => nodes.get(id));
+        const document = {
+            documentElement: { lang: file.startsWith("zh/") ? "zh-Hans" : "en" },
+            getElementById: id => nodes.get(id), querySelectorAll: () => radios,
+        };
+        const location = new URL("?mode=unknown", local(file));
+        vm.runInNewContext(read("docs/preview.js"), { document, location, URL, URLSearchParams, clearTimeout });
+        assert.equal(nodes.get("both").checked, true);
+        for (const radio of radios) {
+            radio.onchange();
+            const snippet = nodes.get("snippet").textContent;
+            const condition = snippet.match(/^if \((.*)\) \{$/m)[1];
+            const actual = flags.map(([EDITOR, EDITOR_NOT_IN_PREVIEW, PREVIEW]) =>
+                vm.runInNewContext(condition, { EDITOR, EDITOR_NOT_IN_PREVIEW, PREVIEW }));
+            assert.deepEqual(actual, expected[radio.id]);
+            assert.equal(new URL(nodes.get("language").href).searchParams.get("mode"), radio.id);
+        }
+    }
+});
+
+test("release manifest ships the linked pages, scripts and preview frame", (t) => {
     const list = spawnSync(process.execPath, [path.join(root, "scripts/release.js"), "--list"], { encoding: "utf8", timeout: 30000 });
     if (list.stderr?.includes("Install Python 3")) return t.skip("Python 3 required for packaging tests");
     assert.equal(list.status, 0, list.stderr || String(list.error));
     const { required, optionalGroups } = JSON.parse(list.stdout);
-    assert.ok([required, ...optionalGroups].some((group) => pages.every((file) => group.includes(`docs/${file}`))),
+    const groups = [required, ...optionalGroups];
+    assert.ok(groups.some(group => [...pages, "preview.js", "preview.css"].every(file => group.includes(`docs/${file}`))),
         "English and Chinese HTML must share one release group");
+    assert.ok(groups.flat().includes("docs/media/game-panel.jpg"));
 });

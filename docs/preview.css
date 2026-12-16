@@ -1,0 +1,53 @@
+main, footer, header { max-width:1080px }
+.intro { padding:clamp(36px,5vw,70px) 0 34px }
+.intro h1 { margin-block:12px 16px; line-height:1.08; font-size:clamp(40px,5vw,66px) }
+.intro h1 em { display:inline; font-weight:inherit }
+.intro .description { max-width:62ch; margin-bottom:15px }
+.description code { color:var(--paper); font-size:.92em }
+.sample, .recipe, #diagnose { display:grid; gap:clamp(28px,5vw,60px); grid-template-columns:minmax(0,2fr) minmax(0,3fr) }
+.sample { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center }
+.sample img { aspect-ratio:1200 / 798 }
+.sample figure a { display:block; cursor:zoom-in }
+table { width:100%; margin-block:18px; border-collapse:collapse; font-size:14px; line-height:1.35 }
+th, td { text-align:right; padding:12px 4px; border-bottom:1px solid var(--rule) }
+th:first-child { text-align:left; padding-left:0; overflow-wrap:anywhere }
+th[scope=row], td { font:13px/1.5 var(--mono) }
+tbody tr:nth-child(2) td:last-child { color:var(--gold); font-weight:700 }
+.sample p, #diagnose h2 + p, .trace > p { color:var(--muted); margin-top:14px }
+fieldset { min-width:0; padding:0; margin:0; border:0 }
+legend { padding:0; font-size:clamp(21px,2vw,26px); font-weight:650; line-height:1.3 }
+.modes { margin-top:14px }
+label { display:flex; align-items:center; gap:10px; padding:10px 0; min-height:44px; cursor:pointer; color:var(--muted) }
+input[type=radio] { flex-shrink:0; width:17px; height:17px; margin:0; accent-color:var(--mint) }
+label:has(:checked) { color:var(--mint); font-weight:650 }
+.solution { background:#141d2e; border-radius:12px; border:1px solid var(--rule); padding:16px 22px 20px }
+.solution .titlebar { margin-bottom:14px; font-size:14px; color:var(--muted) }
+.solution button { color:var(--mint); border-color:#40585e; min-height:42px }
+pre { margin:0; white-space:pre-wrap }
+#snippet { color:var(--paper); display:block; overflow-wrap:anywhere }
+#scope { font-size:14px; color:var(--gold); margin-top:15px }
+#prompt { line-height:1.7; overflow-wrap:anywhere }
+.trace ol { padding-left:1.4em; max-width:80ch; margin-block:24px }
+.trace li { padding:4px 0 6px 4px }
+.trace li::marker { color:var(--gold); font-weight:700 }
+@media(max-width:960px) {
+    .sample, .recipe, #diagnose { grid-template-columns:minmax(0,1fr); gap:18px }
+    .sample figure { max-width:650px }
+    .modes { display:flex; flex-wrap:wrap; column-gap:20px; margin-top:8px }
+}
+@media(max-width:540px) {
+    .intro { padding:28px 0 20px }
+    .intro h1 { font-size:clamp(30px,7.8vw,40px); line-height:1.16 }
+    html[lang=zh-Hans] .intro h1 { font-size:clamp(21px,6.3vw,33px); line-height:1.38; letter-spacing:-.035em }
+    .intro .description { font-size:15px; margin-bottom:9px }
+    .recipe { padding-top:22px; gap:14px }
+    .modes { display:block }
+    label { font-size:15px; padding-block:6px; min-height:40px }
+    .solution { padding:10px 14px 14px }
+    .solution .titlebar { margin-bottom:10px }
+    #snippet { font-size:13px; line-height:1.5 }
+    #scope { margin-top:10px }
+    table, th[scope=row], td { font-size:12px }
+    th, td { padding:10px 3px }
+    th:first-child { max-width:31vw }
+}

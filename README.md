@@ -103,7 +103,9 @@ The script talks to the MCP server over stdio. It works on a temporary copy of C
 | Check browser and Game panel preview separately. Capture what the camera sees. | [Preview](docs/workflows.md#preview) · [Capture](docs/workflows.md#capture) |
 | Change only the rail pass badge. Show the dry run, then reopen the saved file to check both badges. | [Review and save](docs/workflows.md#verify) · [Concurrent edits](docs/proof.md#concurrency) |
 
-On the sample project, the live editor located `Canvas/Board`, checked 12 UI nodes and returned a 1200 × 800 game-camera capture. The browser preview connected. Game panel verification covers startup logs. [Editor results](docs/proof.md#editor) · [Tool reference](docs/usage.md#tools) · [Prefab regression cases](https://github.com/iceiko/cocos-creator-mcp-kit/tree/main/bench)
+**Why does an animation play in the browser and stall in the Game panel?** In our Creator 3.8.8 sample, `PREVIEW` was true in the browser and false inside the Game panel. Select where your code should run, copy a TypeScript check or ask your agent to locate an early return. [Compare preview modes](https://iceiko.github.io/cocos-creator-mcp-kit/preview.html)
+
+The live editor located `Canvas/Board`, checked 12 UI nodes and returned a 1200 × 800 game-camera capture. The browser and the Game panel both rendered the ticket and gift badges. [Game panel frame](docs/media/game-panel.jpg) · [Editor results](docs/proof.md#editor) · [Tool reference](docs/usage.md#tools) · [Prefab regression cases](https://github.com/iceiko/cocos-creator-mcp-kit/tree/main/bench)
 
 ## Share a workflow
 

@@ -60,8 +60,9 @@ OPTIONAL_GROUPS = [
         usage.md proof.md workflows.md agent-guide.md review.html
         index.html zh/index.html kit.css kit.js sitemap.xml robots.txt
         impact.html zh/impact.html impact.css impact.js impact-data.js
+        preview.html zh/preview.html preview.css preview.js
     """),
-    files("docs/media", "before.png after.png before-preview.jpg after-preview.jpg kit.jpg"),
+    files("docs/media", "before.png after.png before-preview.jpg after-preview.jpg kit.jpg game-panel.jpg"),
     files("examples/cloud-rail", """
         package.json assets/CloudRail.scene assets/CloudRail.scene.meta
         assets/cloud-rail.png assets/cloud-rail.png.meta assets/Board.prefab

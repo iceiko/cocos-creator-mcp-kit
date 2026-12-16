@@ -7,7 +7,7 @@
 | Environment · 环境 | Evidence · 检查范围 |
 | --- | --- |
 | Windows x64, Creator 3.8.8, Node.js 22.23.5 and 24.15.0 | Both sample replays, including paths with spaces and Chinese characters. 两份样例均完成回读和恢复，包含中文和空格路径。 |
-| Windows x64, Creator 3.8.8, Node.js 24.15.0 | Project bridge, Prefab reopen, game-camera captures and browser preview. The Game panel emitted initialization logs. 工程桥、重开预制体、相机实拍与浏览器预览。编辑器内预览已验证启动日志。 |
+| Windows x64, Creator 3.8.8, Node.js 24.15.0 | Project bridge, Prefab reopen, game-camera captures and rendered frames from the browser and Game panel. 工程桥、重开预制体、相机实拍，以及浏览器和 Game 面板实际渲染的画面。 |
 | Claude Code, Cursor, Codex | Created each client configuration twice in a path with spaces and Chinese characters. Each returned `created` then `unchanged`. Starting the configured stdio command returned 14 scene nodes in all three cases. Also checked project registration with `claude mcp get cocos` in Claude Code 2.1.346. 三种配置在带中文和空格的路径下都完成了创建和重复执行检查。按配置启动 stdio 均读到 14 个节点。另用 Claude Code 核对工程注册状态。 |
 | [Hosted CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml) | OS and Node.js matrix using fixtures and a simulated editor. Engine tests run when a local engine is available. 系统和 Node.js 组合测试使用夹具与模拟编辑器，真引擎测试需要本机引擎。 |
 
@@ -62,6 +62,18 @@ With `CloudRail.scene` open in Creator 3.8.8, the bridge returned 14 nodes and `
 With Creator connected, `clip_create` imported `CameraPan.anim` through the asset database. `clip_info` returned the same UUID. Frame 15 sampled at `(90, 0, 1000)`. A second create at the same URL returned `conflict`. The clip kept its SHA-256 and the scene stayed clean. [Animation calls](workflows.md#animation)
 
 编辑器在线时，`clip_create` 经资源库导入了 `CameraPan.anim`，`clip_info` 返回相同的 UUID，第 15 帧的位置为 `(90, 0, 1000)`。同名创建返回 `conflict`，片段摘要与首次保存时一致，场景保持已保存状态。[动画调用](workflows.md#animation)
+
+### Browser and Game panel · 双端预览
+
+On the same copy we upgraded the Kit from v0.5.0 to v0.5.1. After merging the new CLI path, the next `connect` returned `unchanged`. The editor still had `CloudRail.scene` open with 14 nodes. Both previews displayed `Rail pass NEW` and `Gift box NEW`.
+
+在同一份副本上把 Kit 从 v0.5.0 升到 v0.5.1，合并新版 CLI 路径，再次运行 `connect` 返回 `unchanged`。编辑器当前场景为 `CloudRail.scene`，共 14 个节点。浏览器和 Game 面板都显示 `Rail pass NEW` 和 `Gift box NEW`。
+
+A temporary diagnostic script in the test copy read `game.canvas` after the third `Director.EVENT_AFTER_DRAW` with a scene present. It produced the 1200 × 798 Game panel frame below. The browser canvas measured 1920 × 1080. First visible frame timing and interaction need a separate recording. [Compare the flags](preview.html)
+
+测试副本里的临时脚本在有场景后的第 3 次 `Director.EVENT_AFTER_DRAW` 读取 `game.canvas`，得到下方 1200 × 798 的 Game 面板画面。浏览器画布为 1920 × 1080。首个可见画面和首次交互的时间需另行录制。[对照环境变量](zh/preview.html)
+
+![Cloud Rail · Game panel · 第 3 帧](media/game-panel.jpg)
 
 <a id="concurrency"></a>
 
