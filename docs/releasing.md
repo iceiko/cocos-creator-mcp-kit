@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit · Building a release · 制作发行包
 
-[v0.4.0 release · 发行文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.4.0) · [Source · 源码](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.4.0) · [Project tour · 工程导览](proof.md#tour)
+[v0.5.0 release · 发行文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.0) · [Source · 源码](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.5.0) · [Project tour · 工程导览](proof.md#tour)
 
 Run these commands from a source checkout with Node.js 22 or 24 and Python 3. The packager uses the Python standard library offline. Users of the runtime ZIP only need Node.js and the Creator components required by their chosen workflow.
 
@@ -36,7 +36,7 @@ Use the actual filename from the previous command. `--check` rebuilds the expect
 用上一步打印的实际文件名替换下例。`--check` 会在内存中从同一份源码重建 ZIP，对比整个文件和外部校验值。检查试用包时加 `--preview`。
 
 ```sh
-npm run release -- --check build/releases/cocos-creator-mcp-kit-0.4.0.zip
+npm run release -- --check build/releases/cocos-creator-mcp-kit-0.5.0.zip
 ```
 
 Extract the ZIP into an empty directory and run the README quick start from there. Check the sample and CLI under the conditions claimed in the release notes. Record engine-dependent skips, actual Creator editor runs and browser previews. Attach both the verified ZIP and its checksum to the release for that source revision.
@@ -50,7 +50,7 @@ Use the same source revision for the ZIP and MCPB. Use `python3` where required.
 使用同一个源码版本构建 ZIP 和 MCPB。按本机环境将 `python` 换成 `python3`。
 
 ```sh
-python -B scripts/bundle.py build/releases/cocos-creator-mcp-kit-0.4.0.zip --check-registry
+python -B scripts/bundle.py build/releases/cocos-creator-mcp-kit-0.5.0.zip --check-registry
 ```
 
 The packager checks the runtime files against the source tree and writes `cocos-creator-mcp-kit.mcpb` and its SHA-256 to `build/bundles/`. For a new release, first build without `--check-registry`, then update the version, HTTPS download URL and hash in `server.json` and rerun with the flag. Download the published files and verify both hashes. [MCPB package requirements](https://modelcontextprotocol.io/registry/package-types#mcpb-packages)
@@ -61,15 +61,26 @@ For an archival rebuild, use the `v0.1.0` tag for the original ZIP. Use the firs
 
 复建历史版本时，首版 ZIP 的源码取自 `v0.1.0` 标签。首版 MCPB 使用该 ZIP 和后补的 `c8d95fd` 源码中的打包器。
 
+## Build and test the npx package · 制作并验证 npx 安装包
+
+```sh
+python -B scripts/connect-package.py build/releases/cocos-creator-mcp-kit-0.5.0.zip
+node scripts/check-connect-package.js build/connect/kit.tgz
+```
+
+The packager checks `tools/cocos-mcp/lib/installation.json` against the shared runtime in the ZIP and MCPB. It writes `kit.tgz` and `kit.tgz.sha256` to `build/connect/`. The check runs npx from a Cloud Rail copy, moves its isolated npm cache aside, then starts the configured MCP server and verifies `project_info`. Publish all three packages and their SHA-256 files on the same release. Test the public HTTPS command from a clean project copy.
+
+打包时核对 `tools/cocos-mcp/lib/installation.json` 和 ZIP、MCPB 的共用运行文件，输出 `build/connect/kit.tgz` 和 `kit.tgz.sha256`。验证程序在 Cloud Rail 副本中运行 npx，移走独立的 npm 缓存，再通过生成的客户端配置启动 MCP 并核对 `project_info`。将三个包和对应校验文件一起发布，用新的工程副本复验公开的 HTTPS 命令。
+
 ## Reproducible inputs · 可复现输入
 
 `node scripts/build-impact.js` rebuilds `docs/impact-data.js` from the skill scanner and five saved Cloud Rail files. CI compares the result byte for byte. Before making the ZIP, set `archiveSha256` in `docs/kit.js` to an empty string. The setup prompt then uses the checksum sidecar. After publishing, set it to the verified ZIP digest on the website.
 
 `node scripts/build-impact.js` 从技能扫描器和 Cloud Rail 的 5 份文件重建 `docs/impact-data.js`，CI 逐字节检查。打包时将 `docs/kit.js` 中的 `archiveSha256` 设为空字符串，提示词会给出校验文件的链接。发布后给网站补上已验证的 ZIP 摘要。
 
-To rebuild the published v0.4.0 ZIP, check out [its tag](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.4.0). The live site can advance independently. Its AI setup prompt pins the URL and digest of a published ZIP. Update the prompt after publishing each new ZIP so the archive never needs to include its own digest.
+To rebuild the published v0.5.0 ZIP, check out [its tag](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.5.0). The live site can advance independently. Its AI setup prompt pins the URL and digest of a published ZIP. Update the prompt after publishing each new ZIP so the archive never needs to include its own digest.
 
-复建已发布的 v0.4.0 ZIP 请用[对应标签](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.4.0)。在线演示页可以单独更新。AI 接入指令引用已发布的 ZIP 和摘要，因此每次正式发布 ZIP 后再同步网页指令，避免包内包含自身摘要。
+复建已发布的 v0.5.0 ZIP 请用[对应标签](https://github.com/iceiko/cocos-creator-mcp-kit/tree/v0.5.0)。在线演示页可以单独更新。AI 接入指令引用已发布的 ZIP 和摘要，因此每次正式发布 ZIP 后再同步网页指令，避免包内包含自身摘要。
 
 The source manifest in `scripts/release.py` names each included file. Add new runtime dependencies there. The guides and both languages of the web pages form one group. The media and Cloud Rail project each have their own group. Every group present needs all its listed files. The packager rejects symbolic links and junctions in the input paths.
 

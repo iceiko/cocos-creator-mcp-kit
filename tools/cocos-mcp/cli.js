@@ -26,13 +26,24 @@ async function main() {
     if (flags.version) return console.log(version);
     if (positional.length > (command === "call" ? 3 : 1)) throw new Error(`Unexpected arguments for ${command}. See --help.`);
     if (flags.local && command !== "doctor") throw new Error("Use --local only with doctor.");
-    if (flags.apply && command !== "install-bridge" && command !== "config") throw new Error("Use --apply only with config or install-bridge.");
+    if (flags.apply && !["config", "connect", "install-bridge"].includes(command)) throw new Error("Use --apply only with config, connect or install-bridge.");
     for (const [name, value] of Object.entries(flags)) {
         if (flags.local && name !== "local" && name !== "project") throw new Error(`Use doctor --local with --project only. Omit --${name}.`);
+        if (command === "connect" && !["project", "engine", "client", "apply"].includes(name)) throw new Error(`Omit --${name} for connect.`);
         if (typeof value === "string" && !value.trim()) throw new Error(`Provide a value for --${name}.`);
     }
     if (flags.engine) process.env.COCOS_MCP_ENGINE_ROOT = path.resolve(flags.engine);
+    if (command === "connect") {
+        const { connect } = require("./lib/connect");
+        const report = connect(flags.project ?? process.cwd(), flags.client, Boolean(flags.apply));
+        console.log(JSON.stringify(report, null, 2));
+        process.exitCode = report.ok ? 0 : 1;
+        return;
+    }
     if (command === "config" && flags.apply) {
+        if (/(^|[\\/])_npx[\\/]/i.test(__dirname)) {
+            throw new Error("This CLI runs from the npm cache. Use connect --client <name> --apply to install a persistent copy.");
+        }
         // Check the requested path before selectProject resolves links or chooses a default.
         const report = applyConfig(flags.project, flags.client);
         console.log(JSON.stringify(report, null, 2));

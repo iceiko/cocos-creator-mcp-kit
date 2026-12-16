@@ -41,7 +41,7 @@ const tasks = {
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
 const clientNames = { codex: 'Codex', claude: 'Claude Code', cursor: 'Cursor' };
 const release = byId('zip').href;
-const archiveSha256 = 'a58233bffae4cb8861a936b836707031b6ba0f208f05ac33c18fd7f84bf24aef';
+const archiveSha256 = '';
 
 function setupPrompt() {
     const name = clientNames[client];
@@ -50,13 +50,13 @@ function setupPrompt() {
     const config = `node tools/cocos-mcp/cli.js config --client ${client} --project "<project>"`;
     const download = `${release}\n${release}.sha256` + (archiveSha256 ? `\nSHA-256 ${archiveSha256}` : '');
     if (lang === 'zh') {
-        return `帮我把 Cocos Creator MCP Kit v0.4.0 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8 和 Node.js 22+。有多个工程时先让我选。\n` +
+        return `帮我把 Cocos Creator MCP Kit v0.5.0 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8 和 Node.js 22+。有多个工程时先让我选。\n` +
             `下载下面的 ZIP，核对摘要。仅在一致后解压到工程外的固定新目录。\n${download}\n` +
             `在解压目录用实际路径替换 <project>。先运行 ${doctor}，核对工程名和路径。通过后运行 ${config}。\n` +
             `接入时只允许在工程内新建 ${file}。目标缺失时给 config 加 --apply。已有配置时保留原文件，只展示 cocos 条目的合并建议，隐藏其他配置值。编辑器桥、全局设置、信任设置和项目资源由我管理。\n` +
             `告诉我怎样重开 ${name} 并检查 cocos。附上这段提问供我重开后使用。${strings.zh.checkPrompt}`;
     }
-    return `Connect Cocos Creator MCP Kit v0.4.0 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json and Node.js 22+. Ask me to choose if you find multiple projects.\n` +
+    return `Connect Cocos Creator MCP Kit v0.5.0 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json and Node.js 22+. Ask me to choose if you find multiple projects.\n` +
         `Download this ZIP. Only extract it after the hash matches. Use a new permanent folder outside the project.\n${download}\n` +
         `From the extracted folder, replace <project> with the actual path. Run ${doctor} and verify the project name and path. On success run ${config}.\n` +
         `During setup, the only permitted project change is creating ${file}. Add --apply to config if the destination is absent. If it exists, keep it intact and show only the proposed cocos entry. Leave the editor bridge, global settings, trust and game assets to me.\n` +
@@ -69,10 +69,11 @@ const strings = {
         description:'Use Codex, Claude Code or Cursor to inspect a scene, trace asset references, edit animation tracks and check your game in preview.',
         setup:'Connect your AI ↓', impact:'Try a sprite lookup ↗', zip:'Download ZIP', source:'· Game camera', original:'Before', edited:'After UI edit',
         ask:'What would you ask your agent?', recorded:'Recorded results · Cloud Rail', details:'See MCP calls ↗',
-        connectTitle:'Connect your assistant', intro:'Open a trusted project copy. Pick your assistant and paste the setup prompt. Node.js alone lets you check the project and trace saved asset references.',
+        connectTitle:'Connect your assistant', intro:'Choose your assistant. Run the command from a trusted Creator project root, next to package.json. Check the project name and design resolution in the result.',
+        quickNote:'This runs the GitHub release with npx, installs under ~/.cocos-creator-mcp-kit/ and creates {file} if missing. Omit --apply to preview.',
         agentScope:'Verify the ZIP and project, then create {file} if missing.',
         showSetup:'Read the setup prompt', copySetup:'Copy setup prompt',
-        manual:'Or use a terminal', manualHint:'Keep the extracted ZIP in a permanent folder. Run this command there with your project path. Omit --apply to preview the entry.',
+        manual:'Use an extracted ZIP', manualHint:'Keep the extracted ZIP in a permanent folder. Run this command there with your project path. Omit --apply to preview the entry.',
         download:'Release & SHA-256', bundle:'MCPB setup',
         clientTips: {
             codex:'Codex loads {file} in trusted projects. Reopen the project and check /mcp in the CLI.',
@@ -93,10 +94,11 @@ const strings = {
         description:'用 Codex、Claude Code 或 Cursor 查场景和资源引用、改 UI 和动画、读编译报错，再预览游戏。',
         setup:'接入编程助手 ↓', impact:'免安装试查图片引用 ↗', zip:'下载 ZIP', source:'· 游戏相机实拍', original:'改前', edited:'UI 改后',
         ask:'把开发任务交给 AI', recorded:'Cloud Rail 工程实测', details:'查看对应的 MCP 调用 ↗',
-        connectTitle:'接入编程助手', intro:'用编程助手打开可信工程的副本，选好客户端，复制接入指令发给 AI。只装 Node.js 就能查工程信息和已保存的资源引用。',
+        connectTitle:'接入编程助手', intro:'选好编程助手，在可信的 Creator 工程根目录运行命令，和 package.json 同级。用返回的工程名和设计分辨率核对工程。',
+        quickNote:'npx 会运行 GitHub 发行包，安装到 ~/.cocos-creator-mcp-kit/，缺少 {file} 时新建。去掉 --apply 可预览。',
         agentScope:'校验下载包、核对工程，缺少 {file} 时创建配置。',
         showSetup:'查看接入指令全文', copySetup:'复制接入指令',
-        manual:'也可以手动接入', manualHint:'把 ZIP 解压到固定位置。替换工程路径，在解压目录运行。去掉 --apply 可预览配置。',
+        manual:'使用已解压的 ZIP', manualHint:'把 ZIP 解压到固定位置。替换工程路径，在解压目录运行。去掉 --apply 可预览配置。',
         download:'发行说明与校验值', bundle:'导入 MCPB',
         clientTips: {
             codex:'Codex 仅在受信任工程加载 {file}。重新打开工程，在 CLI 用 /mcp 查看 cocos。',
@@ -127,7 +129,7 @@ const remote = location.protocol === 'https:' || location.protocol === 'http:';
 
 function docs(href) {
     const relative = href.replace(/^\.\.\//, '');
-    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.4.0/docs/${relative}` : docsRoot + relative;
+    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.5.0/docs/${relative}` : docsRoot + relative;
 }
 for (const link of document.querySelectorAll('[data-doc]')) link.href = docs(link.getAttribute('href'));
 
@@ -168,6 +170,10 @@ function displayFrame() {
 
 function displayClient() {
     const text = strings[lang];
+    const archive = 'https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz';
+    byId('quickCommand').textContent = `npx --yes --ignore-scripts ${archive} connect --client ${client} --apply`;
+    byId('quickNote').textContent = text.quickNote.replace('{file}', clients[client]);
+    resetCopy(document.querySelector('[data-copy="quickCommand"]'));
     byId('config').textContent = `node tools/cocos-mcp/cli.js config --client ${client} --project "D:/Games/My Project" --apply`;
     byId('configNote').textContent = text.clientTips[client].replace('{file}', clients[client]);
     byId('agentTitle').textContent = lang === 'zh' ? `让 ${clientNames[client]} 帮我接入` : `Set up with ${clientNames[client]}`;

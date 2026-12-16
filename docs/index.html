@@ -41,7 +41,7 @@
       <div class="actions">
         <a class="primary" id="setup" href="#connect">Connect your assistant ↓</a>
         <a id="impact" href="impact.html">Try a sprite lookup ↗</a>
-        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip">Download ZIP</a>
+        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip">Download ZIP</a>
       </div>
     </div>
     <figure>
@@ -88,13 +88,18 @@
     <div class="titlebar"><h2 id="connectTitle">Connect your assistant</h2><span class="muted">Node.js 22+ · Creator 3.8.8</span></div>
     <div class="steps">
       <div>
-        <p id="intro">Open a trusted project copy. Pick your assistant and paste the setup prompt. Node.js alone lets you check the project and trace saved asset references.</p>
-        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.4.0">Release &amp; SHA-256</a><a href="usage.md#bundle" data-doc id="bundle">MCPB setup</a></div>
+        <p id="intro">Choose your assistant. Run the command from a trusted Creator project root, next to package.json. Check the project name and design resolution in the result.</p>
+        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.0">Release &amp; SHA-256</a><a href="usage.md#bundle" data-doc id="bundle">MCPB setup</a></div>
       </div>
       <div class="terminal">
         <div class="switch" id="clients" role="group" aria-label="AI client">
           <button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude" aria-pressed="false">Claude Code</button><button data-client="cursor" aria-pressed="false">Cursor</button>
         </div>
+        <div class="command quick">
+          <code id="quickCommand">npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply</code>
+          <button id="quickCopy" type="button" data-copy="quickCommand" aria-live="polite">Copy command</button>
+        </div>
+        <p id="quickNote">This runs the GitHub release with npx, installs under ~/.cocos-creator-mcp-kit/ and creates .codex/config.toml if missing. Omit --apply to preview.</p>
         <div class="command setup-prompt">
           <div><h3 id="agentTitle">Set up with Codex</h3><p id="agentScope"></p></div>
           <button type="button" data-copy="setupPrompt">Copy setup prompt</button>
@@ -105,7 +110,7 @@
         </details>
         <p id="configNote"></p>
       </div>
-      <div><h3 id="manual">Or use a terminal</h3><p id="manualHint"></p></div>
+      <div><h3 id="manual">Use an extracted ZIP</h3><p id="manualHint"></p></div>
       <div class="command">
         <code id="config"></code><button type="button" data-copy="config">Copy command</button>
       </div>

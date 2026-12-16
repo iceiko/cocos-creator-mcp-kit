@@ -17,6 +17,9 @@ const help = `Cocos Creator MCP ${version}  |  Creator ${SUPPORTED}  |  Node.js 
 Usage  node tools/cocos-mcp/cli.js <command> [--project <dir>] [--engine <engine-dir>]
 
 Setup
+  connect --client <name>    Preview a persistent install for the current project or --project.
+    --apply                  Install under ~/.cocos-creator-mcp-kit/ and create a missing
+                             project config for codex, claude or cursor. Keep existing files.
   doctor                     Check project files, engine and bridge without starting services.
   doctor --local             Read only the project name, Creator version and design resolution.
                              Accepts --project <dir>. Exit 0 for Creator ${SUPPORTED}, 1 otherwise.
@@ -93,12 +96,12 @@ function doctor(projectDir, { local = false } = {}) {
     return result;
 }
 
-function config(projectDir, client) {
+function config(projectDir, client, cli = path.join(TOOL_ROOT, "cli.js")) {
     if (!CONFIG_FILES.has(client)) throw new Error("Choose --client cursor, --client claude or --client codex.");
     const project = projectInfo(projectDir);
     if (project.reason) throw new Error(project.reason);
     const command = process.execPath;
-    const args = [path.join(TOOL_ROOT, "cli.js"), "mcp", "--project", projectDir];
+    const args = [cli, "mcp", "--project", projectDir];
     const env = {};
     if (process.env.COCOS_MCP_ENGINE_ROOT) env.COCOS_MCP_ENGINE_ROOT = path.resolve(process.env.COCOS_MCP_ENGINE_ROOT);
     else if (process.env.COCOS_CREATOR_EXECUTABLE) env.COCOS_CREATOR_EXECUTABLE = path.resolve(process.env.COCOS_CREATOR_EXECUTABLE);
@@ -125,7 +128,7 @@ function regularDirectory(dir) {
     return path.relative(dir, fs.realpathSync.native(dir)) === "";
 }
 
-function applyConfig(requested, client) {
+function applyConfig(requested, client, { preview = false, cli } = {}) {
     if (!requested) throw new Error("config --apply requires an explicit --project <dir>.");
     const relative = CONFIG_FILES.get(client);
     if (!relative) throw new Error("Choose --client cursor, --client claude or --client codex.");
@@ -135,14 +138,16 @@ function applyConfig(requested, client) {
     const report = { ok: false, client, projectDir, path: file, changed: false };
     const conflict = reason => ({
         ...report, state: "conflict",
-        nextStep: `${reason} Check the destination, then rerun config --client ${client} with the same options except --apply and merge the cocos entry manually.`,
+        nextStep: cli ? `${reason} Check the destination and rerun connect.`
+            : `${reason} Check the destination, then rerun config --client ${client} with the same options except --apply and merge the cocos entry manually.`,
     });
     try {
         if (!regularDirectory(projectDir)) return conflict("Choose a regular project directory without links.");
         const pkg = fs.lstatSync(path.join(projectDir, "package.json"), { throwIfNoEntry: false });
         if (!pkg?.isFile() || pkg.nlink !== 1) return conflict("Choose a Creator project with a regular package.json.");
-        const content = Buffer.from(config(projectDir, client) + "\n");
+        const content = Buffer.from(config(projectDir, client, cli) + "\n");
         if (parent !== projectDir && !fs.lstatSync(parent, { throwIfNoEntry: false })) {
+            if (preview) return { ...report, ok: true, state: "preview" };
             try {
                 fs.mkdirSync(parent, { mode: 0o700 });
             } catch (error) {
@@ -153,6 +158,7 @@ function applyConfig(requested, client) {
         const ready = { ...report, ok: true, nextStep: "Reopen the project in your client, approve the cocos entry and call cocos_status." };
         let existing = fs.lstatSync(file, { throwIfNoEntry: false });
         if (!existing) {
+            if (preview) return { ...report, ok: true, state: "preview" };
             try {
                 // Exclusive creation also protects a file created between inspection and open.
                 fs.writeFileSync(file, content, { flag: "wx", mode: 0o600 });
@@ -164,7 +170,9 @@ function applyConfig(requested, client) {
         }
         if (!existing.isFile() || existing.nlink !== 1) return conflict("The destination must be a regular, unlinked file.");
         if (existing.size === content.length && fs.readFileSync(file).equals(content)) return { ...ready, state: "unchanged" };
-        return conflict("The existing client configuration differs.");
+        const result = conflict("The existing client configuration differs.");
+        if (cli) result.entry = content.toString().trimEnd();
+        return result;
     } catch (error) {
         return { ...report, state: "error", nextStep: error.message };
     }
@@ -177,4 +185,4 @@ function install(projectDir, apply) {
     return installBridge(projectDir, apply);
 }
 
-module.exports = { help, version, selectProject, doctor, config, applyConfig, installBridge: install };
+module.exports = { help, version, selectProject, doctor, config, applyConfig, regularDirectory, installBridge: install };

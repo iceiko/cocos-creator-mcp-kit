@@ -31,7 +31,7 @@ REQUIRED = [
     *files("scripts", "demo.js verify.js mcp-client.js cloud-rail.js project-tour.js review.js"),
     CLI,
     *files("tools/cocos-mcp/lib", """
-        component-reflect.js creator-process.js daemon.js discovery.js domain.js
+        component-reflect.js connect.js creator-process.js daemon.js discovery.js domain.js installation.json
         editor-link.js editor-ops.js errors.js front-connection.js game-capture.js headless-link.js jobs.js
         knowledge.js logs.js mcp-stdio.js message-recorder.js onboarding-bridge.js
         onboarding.js paths.js runtime-hash.js schema.js surface.js tools-scene.js tools.js ui-check.js wire.js

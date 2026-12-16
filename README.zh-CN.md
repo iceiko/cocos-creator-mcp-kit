@@ -1,12 +1,20 @@
 # Cocos Creator MCP Kit
 
-[English](README.md) · **[免安装试查图片引用](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)** · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [11 个日常开发场景](docs/workflows.md)
+[English](README.md) · **[免安装试查图片引用](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)** · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [11 个日常开发场景](docs/workflows.md)
 
 **用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
 
 **换一张图，要回归哪个场景？** 样例从 `cloud-rail.png` 追到 `Board.prefab`，再到 `CloudRail.scene` 的 `Canvas/Board`。打开网页就能核对，自己的文件也在浏览器内处理。[试查样例](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)
 
 本地 MCP 支持 **Creator 3.8.8** 工程和 **Node.js 22+**。先在可信副本里只读核对工程，服务也支持写入。[权限说明](SECURITY.md)
+
+**在工程根目录接入。** 进入含 `assets/` 和 `package.json` 的目录，按常用客户端复制命令。[选择 Codex、Claude Code 或 Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect)
+
+```sh
+npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply
+```
+
+用 Claude Code 或 Cursor 时，把 `codex` 换成 `claude` 或 `cursor`。命令运行 GitHub 发行包，把工具安装到 `~/.cocos-creator-mcp-kit/`，缺少客户端配置时新建。去掉 `--apply` 可预览。核对返回的工程名和分辨率，重开助手，让它再查一遍。[首次提问和已有配置处理](docs/usage.md#quick)
 
 [![Cloud Rail 游戏相机实拍与 CameraPan.anim 的三个采样位置，点击查看各项任务实测](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#tasks)
 
@@ -20,7 +28,7 @@
 
 选择自己的 `assets` 目录可以在本地扫描。「复制 Markdown」会带上工程路径和节点名。「复制提问」默认只把所选资源路径和引用数量写进提问，勾选后最多附上 5 条引用路径。分享前请核对全文。
 
-下载并解压发行包，在解压目录执行下面的命令。只需 Node.js 22+，预期得到 1 处直接引用、1 条间接路径。[v0.4.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.4.0)
+下载并解压发行包，在解压目录执行下面的命令。只需 Node.js 22+，预期得到 1 处直接引用、1 条间接路径。[v0.5.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.0)
 
 ```sh
 node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png
@@ -35,7 +43,7 @@ node skills/cocos-asset-impact/scripts/trace.cjs --project "D:/Games/My Project"
 日常换图可以把 **Cocos Asset Impact** 技能装进当前工程。使用支持 `gh skill` 的 GitHub CLI，`--agent` 选 `codex`、`claude-code` 或 `cursor`。[技能和命令行用法](docs/workflows.md#skill)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.4.0
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.5.0
 ```
 
 ## 接入你正在用的 AI 编程助手

@@ -40,3 +40,7 @@ jobs:
           npm run release -- --check
       - name: Build the MCP bundle and verify registry metadata on release tags
         run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B scripts/bundle.py ${{ startsWith(github.ref, 'refs/tags/v') && '--check-registry' || '' }}
+      - name: Package the npx installer and reopen Codex's MCP entry without the npm cache
+        run: |
+          ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B scripts/connect-package.py
+          node scripts/check-connect-package.js

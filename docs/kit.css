@@ -78,10 +78,11 @@ output { display:block; margin-top:8px }
 .links { margin-top:14px; gap:10px 18px }
 .command { padding:15px 16px; border:1px solid var(--rule); background:#141d2e; border-radius:11px }
 .command p, .command code { color:var(--paper) }
-.setup-prompt { border-color:#356058 }
+.quick { border-color:#356058 }
+#quickNote { margin:10px 0 18px; font-size:14px; overflow-wrap:anywhere }
 .setup-prompt p, .steps h3 + p { color:var(--muted); margin-top:5px; font-size:15px }
-.setup-prompt button { color:var(--ink); background:var(--mint); border-color:transparent }
-.setup-prompt button:hover { background:#b1f7e5 }
+.quick button { color:var(--ink); background:var(--mint); border-color:transparent }
+.quick button:hover { background:#b1f7e5 }
 details { margin-top:12px; font-size:14px }
 summary { color:var(--mint); cursor:pointer; width:fit-content }
 #setupPrompt { margin-top:8px; color:var(--paper); white-space:pre-line; overflow-wrap:anywhere; line-height:1.65 }

@@ -1,12 +1,20 @@
 # Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · **[Try a sprite lookup in your browser](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [11 workflows](docs/workflows.md)
+[简体中文](README.zh-CN.md) · **[Try a sprite lookup in your browser](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [11 workflows](docs/workflows.md)
 
 **Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Find the node behind a UI bug, edit animation tracks, check compile errors and inspect the result in preview.
 
 **Which scene should you retest after replacing a sprite?** Follow `cloud-rail.png` through `Board.prefab` to `Canvas/Board` in `CloudRail.scene`. You can also scan your own files locally in the browser. [Open the sample](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)
 
 The local MCP server supports **Creator 3.8.8** projects and **Node.js 22+**. It can write files. Start with a read-only request in a trusted project copy. [Permissions](SECURITY.md)
+
+**Connect from your project root.** In the folder with `assets/` and `package.json`, run the command for your assistant. [Choose Codex, Claude Code or Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/#connect)
+
+```sh
+npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply
+```
+
+Change `codex` to `claude` or `cursor` as needed. This runs the GitHub release, installs under `~/.cocos-creator-mcp-kit/` and creates a missing project config. Omit `--apply` to preview. Check the reported project name and resolution, reopen your assistant and ask it to read the same values. [First prompt and existing configs](docs/usage.md#quick)
 
 [![Cloud Rail game camera in Cocos Creator and three sampled positions from CameraPan.anim. Explore the recorded results.](docs/media/kit.jpg)](https://iceiko.github.io/cocos-creator-mcp-kit/#tasks)
 
@@ -20,7 +28,7 @@ Open **Preview a retest checklist** in the browser. The sample gives you a task 
 
 Choose your own `assets` folder for a local scan. **Copy Markdown** includes project paths and node names. **Copy prompt** gives your AI assistant the selected path and counts, with up to five optional reference paths. Review the text before sharing.
 
-To run the same lookup locally, download and extract the ZIP. Run this command there with Node.js 22+. Expect one direct and one indirect reference. [v0.4.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.4.0)
+To run the same lookup locally, download and extract the ZIP. Run this command there with Node.js 22+. Expect one direct and one indirect reference. [v0.5.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.0)
 
 ```sh
 node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png
@@ -35,7 +43,7 @@ node skills/cocos-asset-impact/scripts/trace.cjs --project "D:/Games/My Project"
 For repeat lookups, install the **Cocos Asset Impact** skill in your project with a GitHub CLI that supports `gh skill`. Choose `codex`, `claude-code` or `cursor`. [Skill and CLI guide](docs/workflows.md#skill)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.4.0
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.5.0
 ```
 
 ## Connect your coding assistant

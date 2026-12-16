@@ -2,9 +2,42 @@
 
 **Cocos Creator 3.8.8 · Node.js 22+**
 
-[v0.4.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
+[v0.5.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
 
 [Setup · 环境](#setup) · [Clients · 客户端](#clients) · [MCPB](#bundle) · [Upgrade · 升级](#upgrade) · [Editor bridge · 编辑器桥](#bridge) · [Commands · 命令](#commands) · [Tools · 工具](#tools) · [Troubleshooting · 排错](#trouble)
+
+<a id="quick"></a>
+
+## Connect from the game folder · 在游戏工程里接入
+
+With Node.js 22+ and npx, open a terminal at the root of a trusted Creator 3.8.8 project, beside `assets/` and `package.json`. Choose one client. Replace `codex` with `claude` for Claude Code or `cursor` for Cursor. The command runs this GitHub release under your local account. For a preview of the installation paths and entry, omit `--apply`.
+
+准备 Node.js 22+ 和 npx，在可信的 Creator 3.8.8 工程根目录打开终端，和 `assets/`、`package.json` 同级。按客户端选用 `codex`、`claude` 或 `cursor`。命令将用当前账号运行 GitHub 发行包。去掉 `--apply` 可以先查看安装路径和配置条目。
+
+```sh
+npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply
+```
+
+`connect` uses the current directory by default. Add `--project "D:/Games/My Project"` to select a different game. With `--apply` it copies the runtime to `~/.cocos-creator-mcp-kit/<version>-<digest>/`, checks the project with that copy, then creates the client file if missing. Subsequent client launches use the installed Node and Kit paths. Keep those paths local to your machine.
+
+`connect` 默认选当前目录。可加 `--project "D:/Games/My Project"` 指定其他工程。`--apply` 把运行文件安装到 `~/.cocos-creator-mcp-kit/<版本>-<摘要>/`，用安装后的程序读取工程，再按需创建客户端配置。后续启动使用本机 Node 和工具的固定路径。含本机绝对路径的配置适合在本地使用。
+
+| Result · 结果 | What to do · 接下来做什么 |
+| --- | --- |
+| `preview` | Review `projectDir`, `runtime`, `path` and `entry`. 确认工程、安装目录、配置路径与条目，按需加 `--apply` 执行。 |
+| `created` / `unchanged` | Check `name`, `creator` and `designResolution`. Reopen the project in your client and approve `cocos`. 新建或匹配现有配置成功。核对工程名、版本和设计分辨率，重开客户端并确认 `cocos`。 |
+| `conflict` | The project file is preserved. If `entry` is present, run with `--apply` to install the runtime, then merge just the suggested `cocos` entry. 现有配置已保留。运行时已安装时，可手工合并 `entry` 中的 `cocos` 部分。检查 `nextStep` 了解具体原因。 |
+| `error` | Check `nextStep` and the reported directory. 按提示检查工程位置、支持的版本和运行文件。 |
+
+After reopening, ask your assistant to confirm the project. Cloud Rail reports `CloudRail`, `3.8.8` and `1200 × 800`. A missing resolution is reported as `null`.
+
+> Read only. Call `cocos_status {"live":false}`. Verify `daemon.projectDir` against the project I opened. On a match, use `cocos_editor {"op":"project_info"}` to show the project name, Creator version and design resolution.
+
+> 只读。调用 `cocos_status {"live":false}`，核对 `daemon.projectDir` 与当前工程。匹配后调 `cocos_editor {"op":"project_info"}`，给我工程名、Creator 版本和设计分辨率。
+
+`npx` may cache a download even in preview mode. `--ignore-scripts` disables npm lifecycle scripts. To verify an archive before running it, use the ZIP below. For offline use, run the ZIP's CLI with `connect --client codex --project "D:/Games/My Project" --apply`.
+
+预览时 npx 也会缓存下载包。`--ignore-scripts` 关闭 npm 生命周期脚本。需要在运行前校验文件时可使用下方的 ZIP。离线时在解压目录运行 `node tools/cocos-mcp/cli.js connect --client codex --project "D:/Games/My Project" --apply`。
 
 <a id="setup"></a>
 
@@ -90,7 +123,7 @@ cocos_scene {"op":"asset_impact","params":{"asset":"assets/cloud-rail.png"}}
 
 ## Import an MCP bundle · 导入 MCPB
 
-If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit.mcpb.sha256)
+If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit.mcpb.sha256)
 
 客户端支持 MCPB 0.3、目录选择和 Node.js 22+ 时，可直接导入上面的 `.mcpb`，选好两个目录即可启动。请先选可信工程的副本。服务能写文件，加载工程组件时可能运行脚本。
 
@@ -99,7 +132,7 @@ If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pic
 | `project` | Creator 3.8.8 project root with `package.json` and `assets` · 包含这两项的工程根目录 |
 | `engine` | The folder containing `bin/.cache/dev/editor/loader.js` · Windows 示例为 `D:/Creator/3.8.8/resources/resources/3d/engine` |
 
-Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.4.0)
+Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.0)
 
 先用上面的 `cocos_status` 请求核对工程目录和引擎状态。复跑样例、安装编辑器桥或使用 JSON/TOML 配置的客户端，请下载完整 ZIP。导入后可在客户端的扩展设置里停用或移除该包。
 
@@ -110,6 +143,10 @@ Tested with the official MCPB SDK 2.1.2 and Node.js 22.23.5 / 24.15.0 on Windows
 <a id="upgrade"></a>
 
 ## Upgrade an existing installation · 升级已有工程
+
+For an installation made with `connect`, run the new version's command in the same project. A `conflict` with `entry` means the runtime is ready for manual merging after `--apply`. Update only the `cocos` entry. Keep the previous path for rollback. Other projects may use that version. To disconnect a project, remove its `cocos` entry and reopen the client.
+
+通过 `connect` 安装时，在原工程运行新版本的接入命令。若 `--apply` 后出现 `conflict` 并给出 `entry`，说明新版运行文件已就绪。按建议更新 `cocos` 条目，记下旧路径以便回退。其他工程可能也在使用旧版。要断开某个工程，移除其 `cocos` 条目并重开客户端。
 
 1. Finish active jobs and close the client connection. Unpack the new ZIP in a fresh folder and set `$Cli` to the new CLI path. 等待运行中的任务结束并断开客户端。把新版 ZIP 解压到新目录，更新 `$Cli`。
 2. The client entry is still `cocos`. Run `config` without `--apply` and update its absolute paths in the existing file. For MCPB, disable the old bundle in the client before importing `cocos-creator-mcp-kit.mcpb`. 客户端条目仍叫 `cocos`。执行不带 `--apply` 的 `config`，在已有配置中更新绝对路径。MCPB 已更名，先在客户端停用旧包再导入新版。

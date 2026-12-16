@@ -41,7 +41,7 @@
       <div class="actions">
         <a class="primary" id="setup" href="#connect">接入编程助手 ↓</a>
         <a id="impact" href="impact.html">免安装试查图片引用 ↗</a>
-        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip">下载 ZIP</a>
+        <a id="zip" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip">下载 ZIP</a>
       </div>
     </div>
     <figure>
@@ -88,13 +88,18 @@
     <div class="titlebar"><h2 id="connectTitle">接入编程助手</h2><span class="muted">Node.js 22+ · Creator 3.8.8</span></div>
     <div class="steps">
       <div>
-        <p id="intro">用编程助手打开可信工程的副本，选好客户端，复制接入指令发给 AI。只装 Node.js 就能查工程信息和已保存的资源引用。</p>
-        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.4.0">发行说明与校验值</a><a href="../usage.md#bundle" data-doc id="bundle">导入 MCPB</a></div>
+        <p id="intro">选好编程助手，在可信的 Creator 工程根目录运行命令，和 package.json 同级。用返回的工程名和设计分辨率核对工程。</p>
+        <div class="links"><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.0">发行说明与校验值</a><a href="../usage.md#bundle" data-doc id="bundle">导入 MCPB</a></div>
       </div>
       <div class="terminal">
         <div class="switch" id="clients" role="group" aria-label="AI 编程助手">
           <button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude" aria-pressed="false">Claude Code</button><button data-client="cursor" aria-pressed="false">Cursor</button>
         </div>
+        <div class="command quick">
+          <code id="quickCommand">npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply</code>
+          <button id="quickCopy" type="button" data-copy="quickCommand" aria-live="polite">复制命令</button>
+        </div>
+        <p id="quickNote">npx 会运行 GitHub 发行包，安装到 ~/.cocos-creator-mcp-kit/，缺少 .codex/config.toml 时新建。去掉 --apply 可预览。</p>
         <div class="command setup-prompt">
           <div><h3 id="agentTitle">让 Codex 帮我接入</h3><p id="agentScope"></p></div>
           <button type="button" data-copy="setupPrompt">复制接入指令</button>
@@ -105,7 +110,7 @@
         </details>
         <p id="configNote"></p>
       </div>
-      <div><h3 id="manual">也可以手动接入</h3><p id="manualHint"></p></div>
+      <div><h3 id="manual">使用已解压的 ZIP</h3><p id="manualHint"></p></div>
       <div class="command">
         <code id="config"></code><button type="button" data-copy="config">复制命令</button>
       </div>

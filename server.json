@@ -3,7 +3,7 @@
   "name": "io.github.iceiko/cocos-creator-mcp-kit",
   "title": "Cocos Creator MCP Kit",
   "description": "Inspect scenes, edit UI and animations, trace assets and preview games in Cocos Creator 3.8.8.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "websiteUrl": "https://iceiko.github.io/cocos-creator-mcp-kit/",
   "repository": {
     "url": "https://github.com/iceiko/cocos-creator-mcp-kit",
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit.mcpb",
-      "fileSha256": "bf09b6184054860745eac477f5488eae7c612c2a1497f181d7b1cd2dd89a1266",
+      "identifier": "https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit.mcpb",
+      "fileSha256": "dcf5db6cdbe4c3762975ef2eec1e5ad42b2d06af96d905f033993abec443be73",
       "transport": { "type": "stdio" }
     }
   ]
