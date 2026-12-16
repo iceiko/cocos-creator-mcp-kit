@@ -2,7 +2,7 @@
 
 **Cocos Creator 3.8.8 · Node.js 22+**
 
-[v0.5.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
+[v0.5.1 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
 
 [Setup · 环境](#setup) · [Clients · 客户端](#clients) · [MCPB](#bundle) · [Upgrade · 升级](#upgrade) · [Editor bridge · 编辑器桥](#bridge) · [Commands · 命令](#commands) · [Tools · 工具](#tools) · [Troubleshooting · 排错](#trouble)
 
@@ -15,7 +15,7 @@ With Node.js 22+ and npx, open a terminal at the root of a trusted Creator 3.8.8
 准备 Node.js 22+ 和 npx，在可信的 Creator 3.8.8 工程根目录打开终端，和 `assets/`、`package.json` 同级。按客户端选用 `codex`、`claude` 或 `cursor`。命令将用当前账号运行 GitHub 发行包。去掉 `--apply` 可以先查看安装路径和配置条目。
 
 ```sh
-npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply
+npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/kit.tgz connect --client codex --apply
 ```
 
 `connect` uses the current directory by default. Add `--project "D:/Games/My Project"` to select a different game. With `--apply` it copies the runtime to `~/.cocos-creator-mcp-kit/<version>-<digest>/`, checks the project with that copy, then creates the client file if missing. Subsequent client launches use the installed Node and Kit paths. Keep those paths local to your machine.
@@ -62,6 +62,10 @@ node $Cli doctor --project $Project --local
 Choose the engine folder that contains `bin/.cache/dev/editor/loader.js`. On Windows, look next to `CocosCreator.exe` under `resources/resources/3d/engine`.
 
 选择包含 `bin/.cache/dev/editor/loader.js` 的引擎目录。Windows 下从 `CocosCreator.exe` 所在目录进入 `resources/resources/3d/engine`。
+
+With npx, append `--engine "path/to/engine"` to the `connect` command. Preview first, then add `--apply`. If you see `conflict` with `entry`, merge the suggested `cocos` entry. The PowerShell examples below use the permanent ZIP folder.
+
+使用 npx 时，在 `connect` 命令末尾加 `--engine "引擎目录"`。先预览，再加 `--apply`。若提示 `conflict` 并给出 `entry`，把其中的 `cocos` 条目合并到现有配置。下方 PowerShell 示例适用于固定的 ZIP 解压目录。
 
 ```powershell
 $Engine = 'D:/Creator/3.8.8/resources/resources/3d/engine'
@@ -123,7 +127,7 @@ cocos_scene {"op":"asset_impact","params":{"asset":"assets/cloud-rail.png"}}
 
 ## Import an MCP bundle · 导入 MCPB
 
-If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit.mcpb.sha256)
+If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pickers, import the bundle and choose both folders. Use a trusted copy. The server can write files and loading project components can run code. [Download cocos-creator-mcp-kit.mcpb](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit.mcpb) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit.mcpb.sha256)
 
 客户端支持 MCPB 0.3、目录选择和 Node.js 22+ 时，可直接导入上面的 `.mcpb`，选好两个目录即可启动。请先选可信工程的副本。服务能写文件，加载工程组件时可能运行脚本。
 
@@ -132,9 +136,9 @@ If your client accepts MCPB 0.3, provides Node.js 22+ and supports directory pic
 | `project` | Creator 3.8.8 project root with `package.json` and `assets` · 包含这两项的工程根目录 |
 | `engine` | The folder containing `bin/.cache/dev/editor/loader.js` · Windows 示例为 `D:/Creator/3.8.8/resources/resources/3d/engine` |
 
-Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. For the sample replays, editor bridge installation or a client that uses JSON/TOML, use the ZIP. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.0)
+Start with the read-only `cocos_status` request above. Check `daemon.projectDir` and `headless.available`. Use the ZIP for sample replays. Both npx and the ZIP support [editor bridge installation](#bridge) and JSON/TOML configurations. [Full ZIP and checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.1)
 
-先用上面的 `cocos_status` 请求核对工程目录和引擎状态。复跑样例、安装编辑器桥或使用 JSON/TOML 配置的客户端，请下载完整 ZIP。导入后可在客户端的扩展设置里停用或移除该包。
+先用上面的 `cocos_status` 请求核对工程目录和引擎状态。复跑样例请下载完整 ZIP。安装编辑器桥和生成 JSON/TOML 配置均可用 npx 或 ZIP。导入后可在客户端的扩展设置里停用或移除该包。
 
 Tested with the official MCPB SDK 2.1.2 and Node.js 22.23.5 / 24.15.0 on Windows. The SDK expanded both paths and the server read a Prefab over stdio. Claude Desktop's graphical installer and bundled runtime still need a device test.
 
@@ -163,7 +167,7 @@ Run this from the same trusted project as `connect`. Project info and saved refe
 在执行 `connect` 的可信工程根目录运行。查工程信息和已保存的引用只需本地服务。想看当前打开的场景或启动预览时，再安装编辑器桥。
 
 ```sh
-npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz install-bridge --project .
+npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/kit.tgz install-bridge --project .
 ```
 
 Preview the files first. `--apply` installs `extensions/cocos-client-mcp-bridge` in the selected project. Repeating an identical installation returns `changed: false`. The installer stops on local changes or conflicting files.
@@ -301,6 +305,8 @@ For browser preview on the same computer, open `localUrl` from `cocos_editor` �
 | `supported: false` | Check `--project` and `package.json` → `creator.version`. 核对工程根目录，确认版本为 3.8.8。 |
 | `doctor` exits 1 with `supported: true` · 工程版本正确，后端检查未通过 | For project info and saved asset references, run `doctor --local` and continue to [client setup](#clients). For headless edits, check `loader.js` and add `--engine`. 查询工程和已保存引用时用 `doctor --local`，然后接入客户端。无头编辑时核对加载器路径，加上 `--engine`。 |
 | `editor.state: offline` | Check `bridge.state`, enable the extension and reopen the selected project. 查看桥安装状态，启用扩展并重新打开目标工程。 |
+| `editor_busy` with `retryable: false` and a process check error | Before saving offline, the daemon checks whether Creator has the project open. Check the client's PATH for PowerShell 7 (`pwsh.exe`) on Windows or `ps` on macOS/Linux. After a PATH change, finish active jobs, stop the project daemon and reopen the client. 离线保存前要确认工程是否已在 Creator 中打开。请检查客户端 PATH，Windows 需能运行 PowerShell 7 的 `pwsh.exe`，macOS 和 Linux 需能运行 `ps`。修改 PATH 后先等任务结束，再停止工程守护进程，重开客户端。 |
+| `_npx` in a client entry or `MODULE_NOT_FOUND` after cache removal | Run `connect --client … --apply` from the project root and merge the returned `cocos` entry. 在工程根目录按上方接入命令重新安装，把 `entry` 中的 `cocos` 合并到客户端配置。 |
 | `bridge.state: conflict` | Review the listed file and local edits before changing the installation. 先核对提示的文件与本地改动。 |
 | Missing project components · 项目组件缺失 | Open the project once in Creator, wait for compilation, then inspect compile errors. 在 Creator 打开工程，等编译完成后检查编译错误。 |
 | Slow first `status` · 首次状态查询较慢 | `status` waits for the live bridge. Use `doctor` for local setup or `call cocos_status '{"live":false}'` for cached state. 在线检查会等桥重连。环境检查用 `doctor`，查询缓存状态可传 `live:false`。 |

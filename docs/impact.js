@@ -56,7 +56,7 @@ function controls() {
         '在 Git 中打开图片旧版的 .meta，找到 SpriteFrame 的 UUID。在当前预制体和场景中搜索这个 UUID。若命中预制体，再用预制体自己的 UUID 找到场景实例，到 Creator 里核对 Sprite 组件。');
     el('review').textContent = t('Check old UUIDs with Git and your AI assistant ↗', '用 Git 和 AI 助手排查旧 UUID ↗');
     if (location.protocol !== 'file:') {
-        const guide = 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.5.0/docs/workflows.md';
+        const guide = 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.5.1/docs/workflows.md';
         el('skill').href = guide + '#skill';
         el('review').href = guide + '#review';
     }

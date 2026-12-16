@@ -4,7 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { CocosMcpError, ERROR_CODES } = require("./errors");
-const { createCreatorProbe } = require("./creator-process");
+const { createCreatorProbe, creatorProbeHint } = require("./creator-process");
 const { fileSize, readRange, readTail, parseEditorLog, parseCompileLog, filterEntries, clip } = require("./logs");
 const { EditorOps } = require("./editor-ops");
 const { createSceneTools, SCENE_DEFINITIONS } = require("./tools-scene");
@@ -245,6 +245,8 @@ function createTools(ctx) {
             out.reason = "Creator is running this project but its bridge has not connected; restart Creator once so it loads the extension cocos-client-mcp-bridge, or enable it in the Extension Manager";
         } else if (running === false) {
             out.reason = "Creator is not running this project";
+        } else if (probe) {
+            out.reason = `Could not check whether Creator is running this project. ${creatorProbeHint()}`;
         }
         return out;
     }

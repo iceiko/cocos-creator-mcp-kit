@@ -40,10 +40,10 @@ async function main() {
         process.exitCode = report.ok ? 0 : 1;
         return;
     }
+    if (command === "config" && /(^|[\\/])_npx[\\/]/i.test(__dirname)) {
+        throw new Error("This CLI runs from the npm cache. Replace config with connect, keeping --client, --project and --engine if set. Preview first, then add --apply to install a persistent copy. For an existing config merge only the returned cocos entry.");
+    }
     if (command === "config" && flags.apply) {
-        if (/(^|[\\/])_npx[\\/]/i.test(__dirname)) {
-            throw new Error("This CLI runs from the npm cache. Use connect --client <name> --apply to install a persistent copy.");
-        }
         // Check the requested path before selectProject resolves links or chooses a default.
         const report = applyConfig(flags.project, flags.client);
         console.log(JSON.stringify(report, null, 2));

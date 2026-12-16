@@ -3,6 +3,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { creatorProbeHint } = require("./creator-process");
 const { CocosMcpError, ERROR_CODES, toWireError } = require("./errors");
 const { clip } = require("./logs");
 const { gameCaptureCode } = require("./game-capture");
@@ -239,7 +240,7 @@ function createSceneTools(ctx) {
                     throw fail(ERROR_CODES.CONFLICT, "Creator is running this project without a connected bridge. Connect the bridge and use the editor backend, or close the project before a headless write.", retry);
                 }
                 if (running === false) return;
-                if (knownProject) throw busy("Cannot confirm whether Creator has this project open");
+                if (knownProject) throw fail(ERROR_CODES.EDITOR_BUSY, `Cannot confirm whether Creator has this project open. ${creatorProbeHint()}`);
                 // A sample copied into a clean directory can run even on hosts without process inspection.
                 return "Could not inspect Creator processes for this clean project. Keep the project closed during headless writes.";
             }

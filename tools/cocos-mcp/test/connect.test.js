@@ -132,16 +132,36 @@ test("parallel connects publish a complete runtime and a single client file", as
     assert.deepEqual(fs.readdirSync(path.dirname(reports[0].runtime)), [path.basename(reports[0].runtime)]);
 });
 
-test("config --apply rejects a transient npx path and recommends connect", t => {
+test("npx recommends connect for both preview and install and keeps the engine setting", t => {
     const { options, project, work } = sandbox(t);
     const cache = path.join(work, "_npx", "hash", "node_modules", "cocos-creator-mcp-kit");
-    for (const file of ["package.json", "tools/cocos-mcp/cli.js", "tools/cocos-mcp/lib/onboarding.js", "tools/cocos-mcp/lib/paths.js"]) {
+    for (const file of files) {
         fs.mkdirSync(path.dirname(path.join(cache, file)), { recursive: true });
         fs.copyFileSync(path.join(root, file), path.join(cache, file));
     }
-    const result = spawnSync(process.execPath, [path.join(cache, "tools/cocos-mcp/cli.js"), "config", "--client", "codex",
-        "--project", project, "--apply"], options);
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /npm cache.*connect/);
-    assert.equal(fs.existsSync(path.join(project, ".codex")), false);
+    const engine = path.join(work, "Engine 3.8.8");
+    const loader = path.join(engine, "bin/.cache/dev/editor/loader.js");
+    fs.mkdirSync(path.dirname(loader), { recursive: true });
+    fs.writeFileSync(loader, "throw new Error('Setup must not load the engine');");
+    const invoke = (...args) => spawnSync(process.execPath, [path.join(cache, "tools/cocos-mcp/cli.js"),
+        ...args, "--project", project, "--engine", engine], options);
+    const check = invoke("doctor");
+    assert.equal(check.status, 0, check.stderr);
+    assert.match(JSON.parse(check.stdout).nextStep, /connect --client.*--engine/);
+    for (const client of ["codex", "claude", "cursor"]) {
+        for (const flags of [[], ["--apply"]]) {
+            const result = invoke("config", "--client", client, ...flags);
+            assert.equal(result.status, 1);
+            assert.match(result.stderr, /npm cache.*connect.*--engine/);
+            assert.equal(result.stdout, "");
+        }
+        const preview = invoke("connect", "--client", client);
+        assert.equal(preview.status, 0, preview.stderr);
+        const plan = JSON.parse(preview.stdout);
+        assert.equal(plan.state, "preview");
+        assert.equal(fs.existsSync(plan.path), false);
+        assert.equal(fs.existsSync(plan.runtime), false);
+        assert.doesNotMatch(plan.entry, /_npx/);
+        assert.ok(plan.entry.includes(JSON.stringify(engine)));
+    }
 });

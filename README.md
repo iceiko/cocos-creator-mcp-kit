@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · **[Try a sprite lookup](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Copy the setup command](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [11 workflows](docs/workflows.md)
+[简体中文](README.zh-CN.md) · **[Try a sprite lookup](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Copy the setup command](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip) · [11 workflows](docs/workflows.md)
 
 **Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Find the node behind a UI bug, edit animation tracks, check compile errors and inspect the result in preview.
 
@@ -11,7 +11,7 @@ The local MCP server supports **Creator 3.8.8** projects and **Node.js 22+**. It
 **Connect from your project root.** In the folder with `assets/` and `package.json`, run the command for your assistant. [Choose Codex, Claude Code or Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/#connect)
 
 ```sh
-npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz connect --client codex --apply
+npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/kit.tgz connect --client codex --apply
 ```
 
 Change `codex` to `claude` or `cursor` as needed. This runs the GitHub release, installs under `~/.cocos-creator-mcp-kit/` and creates a missing project config. Omit `--apply` to preview. Check the reported project name and resolution, reopen your assistant and ask it to read the same values. [First prompt and existing configs](docs/usage.md#quick) · [Connect the open editor](https://iceiko.github.io/cocos-creator-mcp-kit/#online)
@@ -28,7 +28,7 @@ Open **Preview a retest checklist** in the browser. The sample gives you a task 
 
 Choose your own `assets` folder for a local scan. **Copy Markdown** includes project paths and node names. **Copy prompt** gives your AI assistant the selected path and counts, with up to five optional reference paths. Review the text before sharing.
 
-To run the same lookup locally, download and extract the ZIP. Run this command there with Node.js 22+. Expect one direct and one indirect reference. [v0.5.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/cocos-creator-mcp-kit-0.5.0.zip) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.0)
+To run the same lookup locally, download and extract the ZIP. Run this command there with Node.js 22+. Expect one direct and one indirect reference. [v0.5.1 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.1)
 
 ```sh
 node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png
@@ -43,7 +43,7 @@ node skills/cocos-asset-impact/scripts/trace.cjs --project "D:/Games/My Project"
 For repeat lookups, install the **Cocos Asset Impact** skill in your project with a GitHub CLI that supports `gh skill`. Choose `codex`, `claude-code` or `cursor`. [Skill and CLI guide](docs/workflows.md#skill)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.5.0
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.5.1
 ```
 
 ## Connect your coding assistant
@@ -70,10 +70,10 @@ For a copy of `examples/cloud-rail`, expect `CloudRail`, `3.8.8` and `1200 × 80
 - **Open scenes, UI checks and previews** use the editor bridge. In the same project root, preview the extension files. After checking the path, rerun with `--apply`. Reopen the project in Creator, enable **Cocos Creator MCP Bridge** in Extension Manager and ask your assistant which scene is open. [Copy the command and prompt](https://iceiko.github.io/cocos-creator-mcp-kit/#online) · [ZIP instructions](docs/usage.md#bridge)
 
   ```sh
-  npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz install-bridge --project .
+  npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/kit.tgz install-bridge --project .
   ```
 
-- **Saved scenes and animation clips in a closed project** use the local engine for editing. In the `config` command replace `--apply` with `--engine "path/to/engine"`. Merge the engine setting into the existing `cocos` entry. Loading components can run project code. `cocos_exec` requires explicit opt-in. [Engine setup](docs/usage.md#setup) · [Troubleshooting](docs/usage.md#trouble) · [Agent guide](docs/agent-guide.md)
+- **Saved scenes and animation clips in a closed project** use the local engine for editing. Add `--engine "path/to/engine"` to the `connect` command. For an existing config, merge the returned `cocos` entry after `--apply`. Loading components can run project code. `cocos_exec` requires explicit opt-in. [Engine setup](docs/usage.md#setup) · [Troubleshooting](docs/usage.md#trouble) · [Agent guide](docs/agent-guide.md)
 
 ## Run the project tour with your engine
 

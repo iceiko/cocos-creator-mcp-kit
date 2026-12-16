@@ -41,7 +41,7 @@ const tasks = {
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
 const clientNames = { codex: 'Codex', claude: 'Claude Code', cursor: 'Cursor' };
 const release = byId('zip').href;
-const archiveSha256 = '1cea560029b9957dda3061f20298d436e25ea2fa7ecb0745b2152f39d402f894';
+const archiveSha256 = '';
 
 function setupPrompt() {
     const name = clientNames[client];
@@ -50,13 +50,13 @@ function setupPrompt() {
     const config = `node tools/cocos-mcp/cli.js config --client ${client} --project "<project>"`;
     const download = `${release}\n${release}.sha256` + (archiveSha256 ? `\nSHA-256 ${archiveSha256}` : '');
     if (lang === 'zh') {
-        return `帮我把 Cocos Creator MCP Kit v0.5.0 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8 和 Node.js 22+。有多个工程时先让我选。\n` +
+        return `帮我把 Cocos Creator MCP Kit v0.5.1 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8 和 Node.js 22+。有多个工程时先让我选。\n` +
             `下载下面的 ZIP，核对摘要。仅在一致后解压到工程外的固定新目录。\n${download}\n` +
             `在解压目录用实际路径替换 <project>。先运行 ${doctor}，核对工程名和路径。通过后运行 ${config}。\n` +
             `接入时只允许在工程内新建 ${file}。目标缺失时给 config 加 --apply。已有配置时保留原文件，只展示 cocos 条目的合并建议，隐藏其他配置值。编辑器桥、全局设置、信任设置和项目资源由我管理。\n` +
             `告诉我怎样重开 ${name} 并检查 cocos。附上这段提问供我重开后使用。${strings.zh.checkPrompt}`;
     }
-    return `Connect Cocos Creator MCP Kit v0.5.0 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json and Node.js 22+. Ask me to choose if you find multiple projects.\n` +
+    return `Connect Cocos Creator MCP Kit v0.5.1 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json and Node.js 22+. Ask me to choose if you find multiple projects.\n` +
         `Download this ZIP. Only extract it after the hash matches. Use a new permanent folder outside the project.\n${download}\n` +
         `From the extracted folder, replace <project> with the actual path. Run ${doctor} and verify the project name and path. On success run ${config}.\n` +
         `During setup, the only permitted project change is creating ${file}. Add --apply to config if the destination is absent. If it exists, keep it intact and show only the proposed cocos entry. Leave the editor bridge, global settings, trust and game assets to me.\n` +
@@ -139,7 +139,7 @@ const remote = location.protocol === 'https:' || location.protocol === 'http:';
 
 function docs(href) {
     const relative = href.replace(/^\.\.\//, '');
-    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.5.0/docs/${relative}` : docsRoot + relative;
+    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.5.1/docs/${relative}` : docsRoot + relative;
 }
 for (const link of document.querySelectorAll('[data-doc]')) link.href = docs(link.getAttribute('href'));
 
@@ -180,7 +180,7 @@ function displayFrame() {
 
 function displayClient() {
     const text = strings[lang];
-    const archive = 'https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.0/kit.tgz';
+    const archive = 'https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/kit.tgz';
     byId('quickCommand').textContent = `npx --yes --ignore-scripts ${archive} connect --client ${client} --apply`;
     byId('quickNote').textContent = text.quickNote.replace('{file}', clients[client]);
     resetCopy(document.querySelector('[data-copy="quickCommand"]'));

@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
-const { createCreatorProbe } = require("../lib/creator-process");
+const { createCreatorProbe, creatorProbeHint } = require("../lib/creator-process");
 const { createFakeSceneEditor } = require("./fake-scene-editor");
 const { makeProject, startBridge, startDaemon, until } = require("./support");
 
@@ -80,15 +80,40 @@ test("an offline project with a bridge refreshes cached process information befo
     assert.equal((await call("cocos_edit", edit)).result.saved, true);
 });
 
+test("process inspection hints match the platform used by the daemon", () => {
+    assert.match(creatorProbeHint("win32"), /PowerShell 7 \(pwsh\.exe\).*PATH.*reopen the MCP client/i);
+    for (const platform of ["linux", "darwin"]) {
+        assert.match(creatorProbeHint(platform), /\bps\b.*PATH.*reopen the MCP client/i);
+    }
+    assert.match(creatorProbeHint("freebsd"), /bridge.*editor backend/);
+});
+
 test("an unknown process state blocks a previously imported project and warns on a clean offline sample", async (t) => {
     const known = await setup(t, async () => null);
     fs.mkdirSync(path.join(known.project, "library"));
-    assert.equal((await known.call("cocos_edit", edit)).error.code, "editor_busy");
+    const { error } = await known.call("cocos_edit", edit);
+    assert.equal(error.code, "editor_busy");
+    assert.equal(error.retryable, false);
+    assert.equal("retryAfterMs" in error, false);
+    assert.ok(error.message.includes(creatorProbeHint()));
+    assert.doesNotMatch(error.message, /retry after Creator is ready/);
     assert.equal(known.writes(), false);
     const sample = await setup(t, async () => null);
     const response = await sample.call("cocos_edit", edit);
     assert.equal(response.result.saved, true);
     assert.match(response.result.editorWarning, /inspect Creator/);
+});
+
+test("only a live status check diagnoses a failed process query for an offline bridge", async (t) => {
+    const { call, project } = await setup(t, async () => null);
+    const directory = path.join(project, "extensions/cocos-client-mcp-bridge");
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, "package.json"), "{}");
+    const cached = await call("cocos_status", { live: false });
+    assert.equal(cached.result.editor.reason, undefined);
+    const live = await call("cocos_status", { live: true });
+    assert.equal(live.result.editor.state, "offline");
+    assert.ok(live.result.editor.reason.includes(creatorProbeHint()));
 });
 
 test("a project becoming connected during the process check is rechecked against the editor", async (t) => {
@@ -125,6 +150,10 @@ test("unverified editor state, unresolved assets and inactive tabs keep the file
     for (intercept of cases) {
         const response = await call("cocos_edit", edit);
         assert.equal(response.error?.code, intercept.code, `${intercept.method} ${JSON.stringify(response)}`);
+        if (intercept.code === "editor_busy") {
+            assert.equal(response.error.retryable, true);
+            assert.equal(response.error.retryAfterMs, 2000);
+        }
         assert.equal(writes(), false);
     }
 });

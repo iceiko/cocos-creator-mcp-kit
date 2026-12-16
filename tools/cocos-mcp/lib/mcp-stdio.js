@@ -92,7 +92,7 @@ function runMcpStdio(options) {
                         capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
                         serverInfo: SERVER_INFO,
                         instructions:
-                            "Cocos Creator 3.8.8 tools for this project. Domain tools (cocos_editor and others) take {op, params}; op \"help\" or resource cocos://guide/<tool> lists their params. Calls that do not finish within waitMs return {status:\"running\", jobId}; poll with cocos_job. On failure read error.code and error.retryAfterMs; call cocos_status when unsure.",
+                            "Cocos Creator 3.8.8 tools for this project. Domain tools (cocos_editor and others) take {op, params}. Use op \"help\" or resource cocos://guide/<tool> for parameters. For {status:\"running\", jobId}, poll with cocos_job. On failure read error.code and error.message. Retry only when error.retryable is true, honoring error.retryAfterMs. Check cocos_status when unsure.",
                     };
                     // 预热：初始化时就连接或拉起守护进程，首个工具调用不必等
                     daemon().catch((error) => log(`daemon warm-up failed: ${error.message}`));

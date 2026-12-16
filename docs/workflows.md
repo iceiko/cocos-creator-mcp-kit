@@ -121,8 +121,8 @@ From the game's Git repository, use a GitHub CLI version that supports `gh skill
 在游戏的 Git 仓库内运行支持 `gh skill` 的 GitHub CLI。将安装命令里的 `codex` 换成目标客户端。也可以从 ZIP 复制整个[技能目录](../skills/cocos-asset-impact)到下方位置。安装前检查是否已有同名技能。
 
 ```sh
-gh skill preview iceiko/cocos-creator-mcp-kit cocos-asset-impact@v0.5.0
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.5.0
+gh skill preview iceiko/cocos-creator-mcp-kit cocos-asset-impact@v0.5.1
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.5.1
 ```
 
 | Client | `--agent` | Project path · 工程目录 |

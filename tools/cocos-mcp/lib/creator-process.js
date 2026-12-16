@@ -36,6 +36,17 @@ function listCreatorCommandLines(platform = process.platform) {
     });
 }
 
+/** A failed process check may mean a missing command, restricted access or a timeout. */
+function creatorProbeHint(platform = process.platform) {
+    if (platform !== "win32" && platform !== "linux" && platform !== "darwin") {
+        return "Process inspection is unavailable on this platform. Connect the Creator bridge and use the editor backend.";
+    }
+    const check = platform === "win32"
+        ? "Check that PowerShell 7 (pwsh.exe) is on the MCP client's PATH and Get-CimInstance can list local processes."
+        : "Check that ps is on the MCP client's PATH and can list local processes.";
+    return `${check} After a PATH change, let jobs finish, stop the project daemon (node <path-to-cli.js> stop --project <project-dir>), then reopen the MCP client.`;
+}
+
 /**
  * @param {{projectDir: string, list?: () => Promise<string[] | null>, ttlMs?: number, now?: () => number}} options
  * @returns {(options?: {fresh?: boolean}) => Promise<boolean | null>} true 正开着，false 没开，null 不知道
@@ -64,4 +75,4 @@ function createCreatorProbe({ projectDir, list = listCreatorCommandLines, ttlMs 
     };
 }
 
-module.exports = { createCreatorProbe, commandLineOpensProject, listCreatorCommandLines };
+module.exports = { createCreatorProbe, commandLineOpensProject, listCreatorCommandLines, creatorProbeHint };

@@ -23,7 +23,8 @@ Setup
   doctor                     Check project files, engine and bridge without starting services.
   doctor --local             Read only the project name, Creator version and design resolution.
                              Accepts --project <dir>. Exit 0 for Creator ${SUPPORTED}, 1 otherwise.
-  config --client <name>     Print a project-specific stdio entry for manual merging.
+  config --client <name>     Print a stdio entry from a permanent ZIP or checkout.
+                             With npx, use connect for previews and installs.
     --project <dir> --apply  Create the selected client file only when absent.
                              cursor  .cursor/mcp.json
                              claude  .mcp.json (Claude Code)
@@ -91,7 +92,7 @@ function doctor(projectDir, { local = false } = {}) {
     };
     if (project.reason) result.nextStep = project.reason;
     else if (bridge.installed) result.nextStep = "Enable Cocos Creator MCP Bridge in Extension Manager, then run status to check the live connection.";
-    else if (engine.available) result.nextStep = "Run config --client cursor, claude or codex for headless use. Preview install-bridge for live editing.";
+    else if (engine.available) result.nextStep = "Preview connect --client codex (or claude or cursor) with the same --project and --engine options. Add --apply to install. Preview install-bridge for live editing.";
     else result.nextStep = "Run doctor --local to check project files or use cocos_scene asset_impact to trace saved references with Node.js alone. Pass --engine for headless use or run install-bridge to preview editor setup.";
     return result;
 }
