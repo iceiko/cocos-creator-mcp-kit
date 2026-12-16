@@ -5,8 +5,10 @@ const params = new URLSearchParams(location.search);
 const pageLang = document.documentElement.dataset.lang;
 let lang = ['zh', 'en'].includes(params.get('lang')) ? params.get('lang') : pageLang;
 const t = (en, zh) => lang === 'zh' ? zh : en;
-const { createIndex, accepts } = globalThis.CocosAssetImpact;
+const { createIndex, accepts, imagePath } = globalThis.CocosAssetImpact;
+const { formatChecklist } = globalThis.CocosChecklist;
 let index;
+let images;
 let paths = [];
 let selected = '';
 let sample = true;
@@ -42,10 +44,12 @@ function controls() {
     el('sample').textContent = t('Cloud Rail sample', 'Cloud Rail 样例');
     el('searchLabel').textContent = t('Project assets', '工程资源');
     el('search').placeholder = t('Filter by filename or path', '输入文件名或路径');
+    el('checklistTitle').textContent = t('Preview a retest checklist', '预览回归清单');
+    el('checklistNote').textContent = t('Review project paths and node names before sharing.', '清单包含工程路径和节点名，分享前请核对。');
     el('ask').textContent = t('Plan a retest with AI', '让 AI 列回归清单');
     el('shareLabel').textContent = t('Include up to 5 reference paths and node names. Review before pasting.', '附上最多 5 条引用路径及节点名。粘贴前请核对内容。');
     el('skill').textContent = t('Install the AI skill ↗', '安装 AI 技能 ↗');
-    if (location.protocol !== 'file:') el('skill').href = 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.3/docs/workflows.md#skill';
+    if (location.protocol !== 'file:') el('skill').href = 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.4.0/docs/workflows.md#skill';
     const alternate = pageLang === 'zh' ? '../' : 'zh/';
     const home = (lang === pageLang ? '' : alternate) + 'index.html';
     el('home').href = home;
@@ -161,6 +165,7 @@ function resetCopy() {
     clearTimeout(copyTimer);
     ++copyId;
     el('copy').textContent = t('Copy prompt', '复制提问');
+    el('copyChecklist').textContent = t('Copy Markdown', '复制 Markdown');
 }
 
 // Only the sample includes matching paths by default. Quote project data separately from instructions.
@@ -200,6 +205,11 @@ function retestPrompt(trace) {
 
 function drawTrace() {
     resetCopy();
+    const checklist = el('checklistDetails');
+    checklist.open = false;
+    checklist.hidden = true;
+    checklist.ontoggle = null;
+    el('checklist').textContent = '';
     el('retest').replaceChildren();
     el('retest').hidden = true;
     el('warnings').replaceChildren();
@@ -219,6 +229,13 @@ function drawTrace() {
     const { direct, indirect } = trace;
     showRetest(trace);
     el('retest').hidden = false;
+    const missing = !sample && imagePath.test(selected) && !images.has(selected);
+    if (missing) el('warnings').append(tag('p', t('Found the .meta file only. Check the missing image.', '只找到了 .meta 文件。请检查图片是否缺失。'), 'important'));
+    checklist.hidden = false;
+    checklist.ontoggle = () => {
+        const item = { path: selected, state: 'selected', after: trace, flags: missing ? ['head-file'] : [] };
+        el('checklist').textContent = checklist.open ? formatChecklist({ items: [item], total: 1, truncated: trace.truncated }, { lang }) : '';
+    };
     el('counts').textContent = t(`${direct.length} direct · ${indirect.length} indirect`, `${direct.length} 处直接引用 · ${indirect.length} 条间接路径`);
     const rows = [...direct.map(hit => route([hit], true)), ...indirect.map(hit => route(hit.chain, false))];
     if (rows.length) el('results').replaceChildren(...rows);
@@ -229,8 +246,9 @@ function drawTrace() {
     el('prompt').textContent = retestPrompt(trace);
 }
 
-function display(next, isSample, error = '') {
+function display(next, isSample, error = '', imageFiles) {
     index = next;
+    images = imageFiles;
     sample = isSample;
     el('sharePaths').checked = sample;
     selectionError = error;
@@ -283,23 +301,27 @@ async function readFolder(files) {
         progress = `${i + group.length} / ${inputs.length}`;
         updateStatus();
     }
-    display(next, false);
+    const imageFiles = new Set(files.map(file => file.webkitRelativePath).filter(name => imagePath.test(name)));
+    display(next, false, '', imageFiles);
 }
 
-el('copy').onclick = async () => {
+async function copyText(button, content) {
+    if (!content.textContent) return;
     resetCopy();
     const token = copyId;
     try {
-        await navigator.clipboard.writeText(el('prompt').textContent);
+        await navigator.clipboard.writeText(content.textContent);
         if (token !== copyId) return;
-        el('copy').textContent = t('Copied', '已复制');
+        button.textContent = t('Copied', '已复制');
     } catch {
-        if (token !== copyId) return;
-        getSelection().selectAllChildren(el('prompt'));
-        el('copy').textContent = t('Text selected', '已选中');
+        if (token !== copyId || !content.textContent) return;
+        getSelection().selectAllChildren(content);
+        button.textContent = t('Text selected', '已选中');
     }
     copyTimer = setTimeout(resetCopy, 1600);
-};
+}
+el('copy').onclick = () => copyText(el('copy'), el('prompt'));
+el('copyChecklist').onclick = () => copyText(el('copyChecklist'), el('checklist'));
 el('language').onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

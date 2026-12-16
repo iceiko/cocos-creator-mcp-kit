@@ -1,4 +1,4 @@
 interface:
   display_name: "Cocos Asset Impact"
-  short_description: "Trace saved Cocos assets to nodes and scenes"
+  short_description: "Trace Cocos assets and plan scene retests"
   default_prompt: "Use $cocos-asset-impact to find which scenes and UI nodes reference the selected Cocos asset."

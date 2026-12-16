@@ -75,7 +75,7 @@ module.exports = defineDomain({
     name: "cocos_scene",
     group: "scene",
     description:
-        "Trace saved asset references across the project with asset_impact, even with Creator closed. In Creator: open, save, create, close or reload a scene or prefab, record undo, apply/revert/unlink instances, reset nodes and components, copy/cut/paste nodes across scenes, call component methods, list classes and locate nodes using an asset. Edits stay unsaved unless save: true.",
+        "Trace saved references with asset_impact. Use asset_review for a Markdown retest list covering one asset or images changed since a Git ref. In Creator: open, save, create, close or reload a scene or prefab, record undo, apply/revert/unlink instances, reset nodes and components, copy/cut/paste nodes across scenes, call component methods, list classes and locate nodes using an asset. Edits stay unsaved unless save: true.",
     ops: {
         asset_impact: {
             summary: "Read saved references to an asset, including its subassets, and follow them to nodes and scenes. Check warnings and truncated. Dynamic loads and unsaved changes need separate review. Works with Node.js alone.",
@@ -97,6 +97,30 @@ module.exports = defineDomain({
                 }
                 if (!result.ok) throw new CocosMcpError(ERROR_CODES.INVALID_PARAMS, result.error, { details: result.warnings });
                 return result;
+            },
+        },
+        asset_review: {
+            summary: "Draft a Markdown scene and node checklist. Supply asset for a saved reference lookup or base for a Git image comparison. With base, head defaults to the working tree. Verify warnings, dynamic loads and instance overrides separately.",
+            backend: "local",
+            skipEditorProbe: true,
+            params: obj({
+                asset: { type: "string", minLength: 1, description: "Asset path, filename or UUID. With base, restrict to one changed assets/ image path." },
+                base: { type: "string", minLength: 1, description: "Local Git revision, e.g. HEAD for uncommitted changes." },
+                head: { type: "string", minLength: 1, description: "Optional second Git revision. Requires base." },
+                lang: { type: "string", enum: ["en", "zh"], default: "en" },
+                limit: { type: "integer", minimum: 1, maximum: 500, default: 50 },
+                maxDepth: { type: "integer", minimum: 1, maximum: 16, default: 8 },
+            }),
+            async run(env, params) {
+                const { review } = require("../../../../skills/cocos-asset-impact/scripts/trace.cjs");
+                try {
+                    const report = await review(env.projectDir, params, env.job);
+                    const items = report.items.map(({ path, state, flags, stale }) => ({ path, state, flags, stale: stale?.direct.length ?? 0 }));
+                    return { ...report, items };
+                } catch (error) {
+                    if (error instanceof CocosMcpError) throw error;
+                    throw fail(ERROR_CODES.INVALID_PARAMS, error.message);
+                }
             },
         },
         open: {

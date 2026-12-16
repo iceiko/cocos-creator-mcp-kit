@@ -48,6 +48,14 @@
     <span id="local">Files stay in this tab. The scan runs locally.</span>
   </div>
   <p id="retest" aria-live="polite" aria-atomic="true">Retest cloud-rail.png in CloudRail.scene → Canvas/Board</p>
+  <details id="checklistDetails" hidden>
+    <summary id="checklistTitle">Preview a retest checklist</summary>
+    <pre id="checklist"></pre>
+    <div class="checklist-row">
+      <span id="checklistNote">Review project paths and node names before sharing.</span>
+      <button id="copyChecklist" type="button" aria-live="polite">Copy Markdown</button>
+    </div>
+  </details>
   <div class="workspace">
     <aside>
       <label for="search" id="searchLabel">Project assets</label>

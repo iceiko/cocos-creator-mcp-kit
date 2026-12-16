@@ -15,6 +15,7 @@
     const array = value => Array.isArray(value) ? value : [];
     const normalize = value => text(value)?.replace(/\\/g, "/").replace(/^(?:db:\/\/|\.\/)/, "") || "";
     const accepts = path => /\.(?:meta|prefab|scene|anim|mtl)$/i.test(normalize(path));
+    const imagePath = /\.(?:png|jpe?g|webp|bmp|tga|gif|tiff?)$/i;
     const WARNING_LIMIT = 25;
 
     function metadata(path, meta) {
@@ -221,14 +222,22 @@
             return { error: `Asset not found. Check its .meta file and path: ${key}` };
         }
 
-        function trace(input, { maxDepth = 8, limit = 200 } = {}) {
+        function trace(input, options) {
             const { asset, sub, error } = find(input);
             if (error) return { ok: false, error, warnings: summarize([]) };
+            const targets = sub ? [sub] : [asset, ...asset.subAssets];
+            if (targets.some(item => !owners.get(item.uuid))) return { ok: false, error: `Ambiguous UUID for ${asset.path}`, warnings: summarize([]) };
+            const target = { ...asset, subAssets: asset.subAssets.map(item => ({ ...item })) };
+            if (sub) target.selectedUuid = sub.uuid;
+            return follow(target, targets, options);
+        }
+
+        // A replaced .meta may leave saved references without a current owner.
+        // Start at those previous IDs and continue through the *current* document graph.
+        function follow(asset, targets, { maxDepth = 8, limit = 200 } = {}) {
             if (!Number.isInteger(maxDepth) || maxDepth < 1 || !Number.isInteger(limit) || limit < 1) {
                 return { ok: false, error: "Use positive integers for maxDepth and limit." };
             }
-            const targets = sub ? [sub] : [asset, ...asset.subAssets];
-            if (targets.some(item => !owners.get(item.uuid))) return { ok: false, error: `Ambiguous UUID for ${asset.path}`, warnings: summarize([]) };
             const notes = [{ code: "dynamic", path: null, message: "This scan covers saved UUID references. Check dynamic loads and code before deleting assets." }];
             const seen = new Set();
             function note(code, path, message) {
@@ -271,15 +280,18 @@
                 }
             }
             const stats = { files: files.size, meta: assets.size, documents: files.size - assets.size, direct: direct.length, indirect: indirect.length };
-            const target = { ...asset, subAssets: asset.subAssets.map(item => ({ ...item })) };
-            if (sub) target.selectedUuid = sub.uuid;
-            return { ok: true, target, direct, indirect, warnings: summarize(notes), stats, truncated };
+            return { ok: true, target: asset, direct, indirect, warnings: summarize(notes), stats, truncated };
         }
 
-        return { add, warn, trace, list: () => [...assets.keys()].sort() };
+        function ownerOf(uuid) {
+            if (!owners.has(uuid)) return undefined;
+            return owners.get(uuid)?.path ?? null; // null is a collision, undefined is an absent UUID.
+        }
+
+        return { add, warn, trace, ownerOf, tracePrevious: follow, list: () => [...assets.keys()].sort() };
     }
 
-    const api = { createIndex, accepts };
+    const api = { createIndex, accepts, imagePath };
     if (typeof module === "object" && module.exports) module.exports = api;
     else globalThis.CocosAssetImpact = api;
 })();

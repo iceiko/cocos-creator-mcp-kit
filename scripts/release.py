@@ -24,7 +24,10 @@ def files(directory, names):
 REQUIRED = [
     "package.json", "README.md", "README.zh-CN.md", "THIRD_PARTY_NOTICES.md", "SECURITY.md",
     "docs/releasing.md", "docs/prefab-diff.js", "CONTRIBUTING.md",
-    *files("skills/cocos-asset-impact", "SKILL.md agents/openai.yaml package.json scripts/impact.js scripts/trace.cjs"),
+    *files("skills/cocos-asset-impact", """
+        SKILL.md agents/openai.yaml package.json scripts/impact.js scripts/trace.cjs
+        scripts/checklist.js scripts/changes.cjs scripts/git-snapshot.cjs
+    """),
     *files("scripts", "demo.js verify.js mcp-client.js cloud-rail.js project-tour.js review.js"),
     CLI,
     *files("tools/cocos-mcp/lib", """

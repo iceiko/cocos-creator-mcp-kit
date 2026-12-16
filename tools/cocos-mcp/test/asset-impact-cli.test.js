@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { spawnSync } = require("node:child_process");
+const { execFileSync, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -28,23 +28,25 @@ function sandbox(t) {
     fs.mkdirSync(assets, { recursive: true });
     fs.writeFileSync(path.join(project, "package.json"), JSON.stringify({ type: "module", creator: { version: "3.8.8" } }));
     for (const name of fs.readdirSync(source)) {
-        if (/\.(meta|prefab|scene)$/.test(name)) fs.copyFileSync(path.join(source, name), path.join(assets, name));
+        if (/\.(meta|prefab|scene|png)$/.test(name)) fs.copyFileSync(path.join(source, name), path.join(assets, name));
     }
     const installed = path.join(project, ".agents/skills/cocos-asset-impact");
-    fs.mkdirSync(path.join(installed, "scripts"), { recursive: true });
-    for (const file of ["package.json", "scripts/trace.cjs", "scripts/impact.js"]) {
+    for (const file of ["SKILL.md", "package.json", "agents/openai.yaml", "scripts/trace.cjs", "scripts/impact.js",
+        "scripts/checklist.js", "scripts/changes.cjs", "scripts/git-snapshot.cjs"]) {
+        fs.mkdirSync(path.dirname(path.join(installed, file)), { recursive: true });
         fs.copyFileSync(path.join(skill, file), path.join(installed, file));
     }
-    function cli(args, exit = 0) {
+    function invoke(args, exit = 0) {
         const entry = path.join(installed, "scripts/trace.cjs");
-        const result = spawnSync(process.execPath, [entry, "--project", project, "--json", ...args], {
+        const result = spawnSync(process.execPath, [entry, "--project", project, ...args], {
             cwd: root, env, encoding: "utf8", timeout: 15000, windowsHide: true,
         });
         assert.equal(result.status, exit, result.stderr || result.stdout || String(result.error));
         assert.equal(result.stderr, "");
-        return JSON.parse(result.stdout);
+        return result.stdout;
     }
-    return { root, project, assets, cli };
+    const cli = (args, exit) => JSON.parse(invoke(["--json", ...args], exit));
+    return { root, project, assets, cli, invoke };
 }
 
 test("trace.cjs works from another cwd inside an ESM project with spaces and no engine", t => {
@@ -92,10 +94,16 @@ test("trace.cjs distinguishes ambiguous names from invalid options and lists exp
     assert.match(invalid.error, /--limit/);
 });
 
-test("cocos_scene asset_impact uses the local scanner without waiting for Creator or starting the engine", async t => {
-    const { project, cli } = sandbox(t);
+test("cocos_scene asset_impact and asset_review match the installed skill without probing Creator or starting the engine", async t => {
+    const { project, cli, invoke, assets } = sandbox(t);
     const expected = cli(["--asset", "cloud-rail.png"]);
-    const { daemon, front, call } = await startDaemon(project, { headless: { env } });
+    const asset = "assets/cloud-rail.png";
+    const checklist = invoke(["--asset", asset, "--checklist", "--lang", "zh"]).trimEnd();
+    assert.match(checklist, /^### 回归检查 .*CloudRail\.scene.*Canvas\/Board/);
+    assert.match(checklist, /- \[ \].*Board\.prefab.*cc\.Sprite\._spriteFrame/);
+    assert.equal(fs.existsSync(path.join(project, "temp")), false);
+    const creatorProbe = t.mock.fn(async () => null);
+    const { daemon, front, call } = await startDaemon(project, { headless: { env }, creatorProbe });
     try {
         const bridge = t.mock.method(daemon.link, "ensureOnline", async () => {});
         const engine = t.mock.method(daemon.headless, "start", async () => assert.fail("Unexpected engine startup"));
@@ -108,10 +116,42 @@ test("cocos_scene asset_impact uses the local scanner without waiting for Creato
         const missing = await query("missing.png");
         assert.equal(missing.error.code, "invalid_params");
         assert.match(missing.error.message, /\.meta/);
+
+        async function review(params) {
+            const reply = await call("cocos_scene", { op: "asset_review", params, waitMs: 15000 });
+            assert.equal(reply.ok, true, JSON.stringify(reply.error));
+            assert.equal(reply.result.status, "succeeded");
+            assert.equal(reply.result.op, "asset_review");
+            assert.equal(reply.result.total, 1);
+            assert.equal(reply.result.truncated, false);
+            return reply.result;
+        }
+        const selected = await review({ asset, lang: "zh" });
+        assert.deepEqual(selected.items, [{ path: asset, state: "selected", flags: [], stale: 0 }]);
+        assert.equal(selected.markdown, checklist);
+
+        const gitEnv = Object.fromEntries(Object.entries(env).filter(([key]) => !/^GIT_/i.test(key)));
+        Object.assign(gitEnv, { GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" });
+        const git = (...args) => execFileSync("git", ["-C", project, "-c", "user.name=test", "-c", "user.email=test@example.invalid", ...args],
+            { env: gitEnv, windowsHide: true, encoding: "utf8" }).trim();
+        git("init", "-q");
+        git("add", "--", "assets", "package.json");
+        git("commit", "-qm", "测试素材基线");
+        const image = path.join(assets, "cloud-rail.png");
+        fs.appendFileSync(image, "changed");
+        const index = path.join(project, ".git/index");
+        const before = [fs.readFileSync(index), fs.readFileSync(image)];
+        const changed = await review({ base: "HEAD" });
+        assert.equal(changed.base, git("rev-parse", "HEAD"));
+        assert.deepEqual(changed.items, [{ path: asset, state: "modified", flags: [], stale: 0 }]);
+        assert.match(changed.markdown, /Both versions.*CloudRail\.scene.*Canvas\/Board/);
+        assert.equal(changed.markdown, invoke(["--base", "HEAD"]).trimEnd());
+        assert.deepEqual([fs.readFileSync(index), fs.readFileSync(image)], before);
+        assert.equal(creatorProbe.mock.callCount(), 0);
         assert.equal(bridge.mock.callCount(), 0);
         assert.equal(engine.mock.callCount(), 0);
     } finally {
         front.peer.close();
-        daemon.stop("test");
+        await daemon.stop("test");
     }
 });

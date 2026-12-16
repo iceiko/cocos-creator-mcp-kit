@@ -106,6 +106,10 @@ cocos_query {"kind":"tree","find":"Badge","limit":30}
 
 **In the browser · 浏览器**
 
+Open **Preview a retest checklist** to see which scene and node to inspect. **Copy Markdown** puts the checklist on the clipboard, including paths and node names. Review these before sharing with your team.
+
+点「预览回归清单」查看场景和节点。「复制 Markdown」会把清单连同路径、节点名一起复制到剪贴板，分享给同事前请先核对。
+
 Open the explorer or double-click `docs/impact.html` in the extracted ZIP. **Copy prompt** includes the Cloud Rail example paths for a retest plan. Choose a Creator 3.8.8 project's `assets` folder to scan saved files in browser memory. For your files the prompt starts with the selected asset path and counts. You can include up to five reference paths with node names. Review the text before sending it to your AI client. [Open the explorer](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)
 
 打开查询页或双击 ZIP 解压后的 `docs/zh/impact.html`。在 Cloud Rail 样例点「复制提问」即可把引用路径交给 AI 生成回归清单。选择 Creator 3.8.8 工程下的 `assets` 目录后，页面在浏览器内存里建立索引。自己的工程默认只带所选资源路径和引用数量，勾选后最多附上 5 条引用路径与节点名。发送前请核对提问内容。[打开查询页](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)
@@ -117,8 +121,8 @@ From the game's Git repository, use a GitHub CLI version that supports `gh skill
 在游戏的 Git 仓库内运行支持 `gh skill` 的 GitHub CLI。将安装命令里的 `codex` 换成目标客户端。也可以从 ZIP 复制整个[技能目录](../skills/cocos-asset-impact)到下方位置。安装前检查是否已有同名技能。
 
 ```sh
-gh skill preview iceiko/cocos-creator-mcp-kit cocos-asset-impact@v0.3.3
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.3
+gh skill preview iceiko/cocos-creator-mcp-kit cocos-asset-impact@v0.4.0
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.4.0
 ```
 
 | Client | `--agent` | Project path · 工程目录 |
@@ -155,6 +159,38 @@ node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail -
 The scan follows serialized `__uuid__` references in `.scene`, `.prefab`, `.anim` and `.mtl` using `.meta` files. The browser shows up to 100 results. Files over 32 MiB, invalid files and unreadable paths can leave gaps. Inspect warnings, runtime loads, script references, overrides and unsaved changes before removing an asset.
 
 扫描器根据 `.meta` 解析 `.scene`、`.prefab`、`.anim` 和 `.mtl` 中的 `__uuid__` 引用。网页最多展示 100 条。单文件超过 32 MiB、内容无效或读取失败会导致缺项。删除资源前请结合警告、运行时动态加载、脚本引用、实例覆盖和未保存的改动复核。
+
+<a id="review"></a>
+
+### Review image changes · 提交前复核换图
+
+> Compare changed images and their metadata with HEAD. List the scenes and nodes to retest. Highlight current references to missing SpriteFrames. Keep the review local and read only.
+
+> 只读对照 HEAD 和工作区。列出这次改图需要回归的场景和节点，把仍在引用旧 SpriteFrame 的位置放在前面。给我一份中文 Markdown 清单。
+
+```text
+cocos_scene {"op":"asset_review","params":{"base":"HEAD","lang":"zh"}}
+```
+
+The first CLI command produces a checklist for one saved asset using Node.js alone. The next two use a trusted local Git checkout. Replace the project path and choose commits available locally. Use `--lang zh` for Chinese.
+
+第一条命令用 Node.js 生成单个资源的清单。后两条需要本地 Git 和可信的游戏工程。替换工程路径，选取本地已有的提交。省略 `--lang zh` 可输出英文。
+
+```sh
+node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png --checklist --lang zh
+node skills/cocos-asset-impact/scripts/trace.cjs --project "D:/Games/My Project" --base HEAD --lang zh
+node skills/cocos-asset-impact/scripts/trace.cjs --project "D:/Games/My Project" --base HEAD~1 --head HEAD --json
+```
+
+| Question · 要查什么 | How to read it · 怎么看 |
+| --- | --- |
+| What changed? · 哪些图变了 | `--base HEAD` includes the net effect of staged and unstaged edits plus untracked, non-ignored files. Add `--head` to compare two local commits. Git 比较工作区最终内容，包含暂存、未暂存和未被忽略的新文件。指定 `--head` 后仅比较两个提交。 |
+| Which UUIDs? · 旧引用还在吗 | Replacing a `.meta` can give the new image zero hits. `stale` follows the old IDs through **current** files. `before` shows the previous revision. 新 UUID 查到 0 条时，看 `stale` 里当前仍使用旧 UUID 的位置。`before` 里的历史记录只代表旧版。 |
+| What should I open? · 先打开哪里 | Start with the scene and node in the heading. Follow the component field back to its Prefab. Check the actual instance, overrides and dynamic loads. 按标题找到场景节点，沿组件字段核对源 Prefab，再看场景实例、属性覆盖和运行时加载。 |
+
+Git mode selects changed PNG, JPEG, WebP, BMP, TGA, GIF and TIFF paths and their `.meta` files. A move can appear as a deletion and an addition. Git filters are disabled, so LFS may add candidates. The comparison scans up to 50 changed image paths. Markdown shows up to 8 assets, 6 routes per asset and 3 steps per route. Use `--base HEAD --asset assets/ui/banner.png --json` to focus on any one changed path. Check `flags`, `warnings` and `truncated`. MCP returns a compact `items` list with direct stale counts and `markdown`.
+
+Git 模式选取改动的 PNG、JPEG、WebP、BMP、TGA、GIF、TIFF 和对应的 `.meta`。移动文件可能同时出现删除和新增。比较时关闭 Git 过滤器，LFS 可能多报候选路径。一次最多分析 50 个改动路径。Markdown 最多展示 8 个资源，每项 6 条路径，每条 3 层。用 `--base HEAD --asset assets/ui/banner.png --json` 单查任一改动路径，检查 `flags`、`warnings` 和 `truncated`。MCP 返回精简的 `items` 和 `markdown`，其中 `stale` 是当前文件中直接引用旧 UUID 的数量。
 
 **Editor · 在线**
 
@@ -355,34 +391,57 @@ Check `image.path`, `image.width` and `image.height`. Cloud Rail's game camera s
 
 **Headless · 无头**
 
-> In my closed Cloud Rail copy, dry-run changing only the ticket badge to gold SALE. Show the reviewed paths, layout notes and source hash. Wait for approval, then save with that hash and read both labels and the linked scene back.
+Close your `examples/cloud-rail` copy in Creator. Connect your assistant to that copy with the 3.8.8 engine configured. Keep the original sample for comparison. [Engine setup](usage.md#setup) · [Read-only layout check](#ui) · [Find text](#text)
 
-> 在已关闭的 Cloud Rail 副本里，只试改车票角标为金色 SALE。展示变动路径、布局提示和源文件哈希。等确认后，带上该哈希保存，再回读两个角标和关联场景。
+在 Creator 中关闭 `examples/cloud-rail` 的副本。把编程助手接到这份副本，配置 3.8.8 引擎，保留原样例供比对。[引擎配置](usage.md#setup) · [只读检查布局](#ui) · [查找文案](#text)
 
-Keep a copy of the original `Board.prefab`. Check its two labels and the `Canvas/Board` link before the edit. 保存 `Board.prefab` 的原始副本，先核对两个角标以及 `Canvas/Board` 的关联。[Node paths · 节点路径](#scene)
+### Preview the ticket change · 试改车票角标
+
+> Use cocos_status to check daemon.projectDir against my closed Cloud Rail copy and confirm headless.available. Stop if either check fails. Read both badges in Board.prefab and CloudRail.scene. Expect NEW #88eedb at all four paths. Dry-run only Board/Tickets/Badge in Board.prefab to SALE #ffbd39 with cocos_edit. Show the diff, layout notes and sourceSha256. Wait for my approval.
+
+> 用 cocos_status 核对 daemon.projectDir 指向已关闭的 Cloud Rail 副本，确认 headless.available。检查失败就停下。读取 Board.prefab 和 CloudRail.scene 里的车票、礼盒角标，确认四处都是 NEW #88eedb。用 cocos_edit 只试改 Board.prefab 中的 Board/Tickets/Badge 为 SALE #ffbd39。展示差异、布局提示和 sourceSha256，等我确认。
 
 ```text
 cocos_edit {"backend":"headless","target":"db://assets/Board.prefab","dryRun":true,"ops":[{"op":"set","node":"Board/Tickets/Badge","component":"cc.Label","props":{"string":"SALE","color":"#ffbd39"}}]}
 ```
 
-Expect `saved` to be `false`. Check `review.changes` for `_string` and `_color` on the ticket badge. Review any `layout` notes. If `review.needsReview` or `review.truncated` is true, inspect the full change in a disposable copy first.
+Expect `saved: false` and only `_string` and `_color` on the ticket in `review.changes`. If `review.needsReview` or `review.truncated` is true, inspect the full diff first. Check the label width in Creator when you reopen the project. [Layout measurements](proof.md#layout)
 
-试跑应返回 `saved` 为 `false`。核对 `review.changes` 中车票角标的 `_string` 和 `_color`，查看 `layout` 提示。若 `review.needsReview` 或 `review.truncated` 为 `true`，先在一次性副本里检查完整差异。
+试跑应返回 `saved: false`，`review.changes` 只列出车票的 `_string` 和 `_color`。若 `review.needsReview` 或 `review.truncated` 为 `true`，先检查完整差异。重开 Creator 时核对文字自动尺寸。[排版实测](proof.md#layout)
 
-After approval, repeat the same `cocos_edit` call with `dryRun` set to `false` and `expectedSha256` set to the exact `sourceSha256` from the dry run. This checks the target file's original bytes. On `conflict`, read the latest version and review a fresh dry run. After `saved` is true, read the files again.
+### Approve and check four paths · 确认保存，回读四处
 
-确认后沿用完全相同的 `cocos_edit` 操作，把 `dryRun` 设为 `false`，在同一层传入 `expectedSha256`，值取自本次试跑的 `sourceSha256`。工具按目标文件原始字节核验版本。发生 `conflict` 时读取最新内容并重新试跑。收到 `saved` 为 `true` 后再次读取文件。
+> I approve this preview. Repeat the same cocos_edit with dryRun false and expectedSha256 set to the reviewed sourceSha256. On conflict, show a fresh preview and wait. After saved is true, read the text and color of Tickets/Badge and Gifts/Badge in both Board.prefab and CloudRail.scene. Report all four paths, the Prefab link and the file check. Preserve overrides and stop on any mismatch.
+
+> 我确认这次试跑。沿用原 cocos_edit 操作，把 dryRun 设为 false，expectedSha256 取刚才的 sourceSha256。遇到 conflict，重新试跑并等我确认。收到 saved 为 true 后，分别读取 Board.prefab 和 CloudRail.scene 中 Tickets/Badge 与 Gifts/Badge 的文案和颜色。列出四条路径、Prefab 关联和文件检查结果。保留实例覆盖，遇到差异就停下报告。
+
+Run these queries before and after the edit. The hash protects the source Prefab. The scene has its own saved overrides.
+
+修改前后各跑一次以下查询。哈希核验的是源 Prefab，场景文件还保存了实例覆盖。
 
 ```text
 cocos_query {"kind":"node","target":"db://assets/Board.prefab","node":"Board/Tickets/Badge","components":["cc.Label"],"props":["string","color"]}
 cocos_query {"kind":"node","target":"db://assets/Board.prefab","node":"Board/Gifts/Badge","components":["cc.Label"],"props":["string","color"]}
+cocos_query {"kind":"node","target":"db://assets/CloudRail.scene","node":"Canvas/Board/Tickets/Badge","components":["cc.Label"],"props":["string","color"]}
+cocos_query {"kind":"node","target":"db://assets/CloudRail.scene","node":"Canvas/Board/Gifts/Badge","components":["cc.Label"],"props":["string","color"]}
 cocos_query {"kind":"tree","target":"db://assets/CloudRail.scene","node":"Canvas/Board","depth":2}
 cocos_query {"kind":"check","target":"db://assets/Board.prefab"}
 ```
 
-Verify `SALE` in `#ffbd39`, `NEW` in `#88eedb`, and the original Prefab UUID on `Canvas/Board`. Inspect `resave`, `missingScripts` and `missingAssets`. To reverse the sample, dry-run `NEW` and `#88eedb` on the ticket, save with the fresh hash, then compare with your starting copy. Check auto-sized labels in Creator after reopening the project. [Layout measurements](proof.md#layout)
+| After saving · 保存后 | Tickets/Badge · 车票 | Gifts/Badge · 礼盒 |
+| --- | --- | --- |
+| `Board.prefab` → `Board` | `SALE #ffbd39` | `NEW #88eedb` |
+| `CloudRail.scene` → `Canvas/Board` | `SALE #ffbd39` | `NEW #88eedb` |
 
-核对车票为 `SALE` 和 `#ffbd39`，礼盒为 `NEW` 和 `#88eedb`，`Canvas/Board` 仍指向原 Prefab UUID。检查 `resave`、`missingScripts` 和 `missingAssets`。复原样例时，将车票改回 `NEW` 和 `#88eedb`，重新试跑，使用新的哈希保存，再与原始副本比对。重开 Creator 检查文字自动尺寸。[排版实测](proof.md#layout)
+Check the original Prefab UUID on `Canvas/Board`, `resave: identical` and empty `missingScripts` and `missingAssets`. In a test copy with a scene override on the ticket’s `_string`, these checks all passed. Reading the ticket label revealed **gold SALE** in the source and **gold NEW** in the scene. Report the affected path and preserve the override.
+
+核对 `Canvas/Board` 的源 Prefab UUID，确认 `resave: identical`，`missingScripts` 和 `missingAssets` 都为空。我们在测试副本里给场景车票的 `_string` 加了覆盖，这些检查全部通过。查询场景实例才发现，源文件是**金色 SALE**，场景里是**金色 NEW**。遇到这种情况，报告具体路径，保留覆盖。
+
+### Restore on request · 按需复原
+
+> Restore only my ticket edit. Confirm the saved values still match the approved change. Dry-run NEW #88eedb on Board/Tickets/Badge in Board.prefab. If the diff only reverses my edit, save with this new sourceSha256 as expectedSha256. Stop on conflict. Reread all four paths and compare the Prefab’s SHA-256 with the original preview hash. Report any difference.
+
+> 只复原本次车票改动。先核对当前值与确认保存的结果一致。在 Board.prefab 的 Board/Tickets/Badge 上试改回 NEW #88eedb。确认差异只撤销本次改动后，用此次试跑的新 sourceSha256 作为 expectedSha256 保存。遇到冲突就停下。再读四处，比较复原后的 Prefab SHA-256 与首次试跑的原始哈希，报告差异。
 
 ### Compare two saved Prefabs · 复核两份 Prefab 文件
 

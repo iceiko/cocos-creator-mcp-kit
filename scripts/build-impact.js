@@ -6,14 +6,15 @@ const path = require("node:path");
 const { parseArgs } = require("node:util");
 
 const root = path.resolve(__dirname, "..");
-const reader = path.join(root, "skills/cocos-asset-impact/scripts/impact.js");
+const scripts = path.join(root, "skills/cocos-asset-impact/scripts");
 const assets = path.join(root, "examples/cloud-rail/assets");
 const output = path.join(root, "docs/impact-data.js");
 const sample = ["cloud-rail.png.meta", "Board.prefab", "Board.prefab.meta", "CloudRail.scene", "CloudRail.scene.meta"];
 
 async function build() {
-    const [source, ...files] = await Promise.all([
-        fs.readFile(reader, "utf8"),
+    const [source, checklist, ...files] = await Promise.all([
+        fs.readFile(path.join(scripts, "impact.js"), "utf8"),
+        fs.readFile(path.join(scripts, "checklist.js"), "utf8"),
         ...sample.map(async name => {
             const text = await fs.readFile(path.join(assets, name), "utf8");
             return [`assets/${name}`, JSON.parse(text.replace(/^\uFEFF/, ""))];
@@ -30,6 +31,7 @@ async function build() {
         "// Select the browser export even when the host provides a CommonJS module.",
         "(function (module) {",
         source.replace(/\r\n?/g, "\n").trimEnd(),
+        checklist.replace(/\r\n?/g, "\n").trimEnd(),
         "})();",
         `globalThis.cloudRailFiles = JSON.parse(${data});`,
         "",

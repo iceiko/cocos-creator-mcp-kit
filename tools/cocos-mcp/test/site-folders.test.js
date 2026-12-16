@@ -45,6 +45,28 @@ function file(webkitRelativePath) {
     return Object.assign(data, { webkitRelativePath });
 }
 
+test("checklist preview belongs to one selection and flags an image missing from a local folder", async () => {
+    const { elements, choose } = explorer();
+    const details = elements.checklistDetails;
+    const preview = elements.checklist;
+    assert.equal(preview.textContent, "");
+    details.open = true;
+    details.ontoggle();
+    assert.match(preview.textContent, /Canvas\/Board/);
+    await choose(file("assets/card.png.meta"));
+    assert.equal(preview.textContent, "");
+    assert.equal(details.open, false);
+    details.open = true;
+    details.ontoggle();
+    assert.match(preview.textContent, /Check the current file/);
+    assert.doesNotMatch(preview.textContent, /Canvas\/Board/);
+    assert.equal(elements.sharePaths.checked, false);
+    elements.search.value = "empty";
+    elements.search.oninput();
+    assert.equal(details.hidden, true);
+    assert.equal(preview.textContent, "");
+});
+
 test("the retest summary follows the current asset and clears the scene on empty results", async () => {
     const { elements, choose } = explorer();
     assert.match(elements.retest.textContent, /cloud-rail\.png/);

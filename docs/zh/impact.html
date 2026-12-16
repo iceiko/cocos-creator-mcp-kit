@@ -48,6 +48,14 @@
     <span id="local">文件只在当前浏览器标签页内处理。</span>
   </div>
   <p id="retest" aria-live="polite" aria-atomic="true">换掉 cloud-rail.png 后，检查 CloudRail.scene → Canvas/Board</p>
+  <details id="checklistDetails" hidden>
+    <summary id="checklistTitle">预览回归清单</summary>
+    <pre id="checklist"></pre>
+    <div class="checklist-row">
+      <span id="checklistNote">清单包含工程路径和节点名，分享前请核对。</span>
+      <button id="copyChecklist" type="button" aria-live="polite">复制 Markdown</button>
+    </div>
+  </details>
   <div class="workspace">
     <aside>
       <label for="search" id="searchLabel">工程资源</label>

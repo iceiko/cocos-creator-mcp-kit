@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit
 
-[简体中文](README.zh-CN.md) · **[Try a sprite lookup in your browser](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [11 workflows](docs/workflows.md)
+[简体中文](README.zh-CN.md) · **[Try a sprite lookup in your browser](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)** · [Set up with AI](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Download ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [11 workflows](docs/workflows.md)
 
 **Use Codex, Claude Code or Cursor to develop your Cocos Creator game.** Find the node behind a UI bug, edit animation tracks, check compile errors and inspect the result in preview.
 
@@ -14,18 +14,28 @@ Independent community project · [Interactive demo](https://iceiko.github.io/coc
 
 ## Try one sprite
 
-Use **Copy prompt** in the browser to ask your assistant for a retest plan based on the sample. When you choose your own `assets` folder, the prompt includes the selected asset path and counts. You can opt in to include up to five reference paths with node names. Review the text before pasting. Check instance overrides, dynamic loads and unsaved changes separately.
+Open **Preview a retest checklist** in the browser. The sample gives you a task you can paste into a pull request.
 
-To run the same lookup locally, download and extract the ZIP. Run this command there with Node.js 22+. Expect one direct and one indirect reference. [v0.3.3 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.3)
+- [ ] Open `CloudRail.scene` at `Canvas/Board`. Check `cc.Sprite._spriteFrame` on `Board` in `Board.prefab`, then check the instance in the scene.
+
+Choose your own `assets` folder for a local scan. **Copy Markdown** includes project paths and node names. **Copy prompt** gives your AI assistant the selected path and counts, with up to five optional reference paths. Review the text before sharing.
+
+To run the same lookup locally, download and extract the ZIP. Run this command there with Node.js 22+. Expect one direct and one indirect reference. [v0.4.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [Checksums](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.4.0)
 
 ```sh
 node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png
 ```
 
+**Checking a change before commit?** A regenerated `.meta` can leave the old SpriteFrame in a Prefab even when the new UUID has zero matches. Compare your Git working tree with `HEAD` and get a retest checklist. [Review changes with AI or Git](docs/workflows.md#review)
+
+```sh
+node skills/cocos-asset-impact/scripts/trace.cjs --project "D:/Games/My Project" --base HEAD
+```
+
 For repeat lookups, install the **Cocos Asset Impact** skill in your project with a GitHub CLI that supports `gh skill`. Choose `codex`, `claude-code` or `cursor`. [Skill and CLI guide](docs/workflows.md#skill)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.3
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.4.0
 ```
 
 ## Connect your coding assistant

@@ -6,6 +6,10 @@ Use a trusted project, engine installation and MCP client. The headless backend 
 
 只连接可信的工程、引擎和 MCP 客户端。无头后端注册组件时会加载工程已编译的脚本。Creator 可用当前用户权限运行导入的脚本与扩展。请在工程副本或版本控制中核对改动。
 
+`asset_review` with `base` and the skill's `--base` run local Git commands in the selected repository. Use a trusted Git installation and checkout. A checklist can include commit IDs, project paths, node names and component fields from either revision. Review it before pasting into a chat, issue or PR.
+
+`asset_review` 的 `base` 参数和技能的 `--base` 选项会在选定仓库运行本地 Git 命令。请使用可信的 Git 和工程副本。清单可能包含两个版本的提交号、工程路径、节点名和组件字段。粘贴到对话、工单或 PR 前请核对内容。
+
 - `cocos_exec` accepts JavaScript directly. It is disabled by default. Set `COCOS_MCP_ALLOW_EXEC=1` only in the client that needs this ability. Restart that client after changing its settings. Check `cocos_status.execEnabled` and `cocos_status.toolGroups` in the same session.
 - `cocos_exec` 直接接受 JavaScript，默认关闭。只在需要的客户端设置 `COCOS_MCP_ALLOW_EXEC=1`，重启该客户端后，在同一会话核对 `cocos_status.execEnabled` 和 `cocos_status.toolGroups`。
 - Domain operations take structured parameters. `cocos_scene` can invoke an existing component method, `cocos_ui` can attach a project script, and `cocos_asset` can create or import text assets including scripts. `cocos_refresh` may trigger recompilation. These changes can run project code even with `execEnabled` set to `false`.

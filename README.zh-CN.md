@@ -1,6 +1,6 @@
 # Cocos Creator MCP Kit
 
-[English](README.md) · **[免安装试查图片引用](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)** · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [11 个日常开发场景](docs/workflows.md)
+[English](README.md) · **[免安装试查图片引用](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)** · [让 AI 帮我接入](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [下载 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [11 个日常开发场景](docs/workflows.md)
 
 **用 Codex、Claude Code 或 Cursor 开发 Cocos Creator 游戏。** 让 AI 定位界面出错的节点和组件，改动画曲线，查编译报错，再到预览里看效果。
 
@@ -14,18 +14,28 @@
 
 ## 用一张图试试
 
-在网页点「复制提问」，把样例里的引用路径发给 AI，让它列一份回归清单。换成自己的 `assets` 目录时，提问默认包含当前资源路径和引用数量。勾选后会附上最多 5 条引用路径和节点名，粘贴前可以检查全文。实例覆盖、动态加载和未保存的改动需要另行复核。
+在网页点「预览回归清单」。样例中的检查项可以直接写进测试单。
 
-下载并解压发行包，在解压目录执行下面的命令。只需 Node.js 22+，预期得到 1 处直接引用、1 条间接路径。[v0.3.3 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.3.3/cocos-creator-mcp-kit-0.3.3.zip) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.3.3)
+- [ ] 打开 `CloudRail.scene`，找到 `Canvas/Board`。核对 `Board.prefab` 中 `Board` 节点的 `cc.Sprite._spriteFrame`，再看场景中的实例。
+
+选择自己的 `assets` 目录可以在本地扫描。「复制 Markdown」会带上工程路径和节点名。「复制提问」默认只把所选资源路径和引用数量写进提问，勾选后最多附上 5 条引用路径。分享前请核对全文。
+
+下载并解压发行包，在解压目录执行下面的命令。只需 Node.js 22+，预期得到 1 处直接引用、1 条间接路径。[v0.4.0 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.4.0/cocos-creator-mcp-kit-0.4.0.zip) · [校验文件](https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.4.0)
 
 ```sh
 node skills/cocos-asset-impact/scripts/trace.cjs --project examples/cloud-rail --asset assets/cloud-rail.png
 ```
 
+**提交前怎么查漏？** 重新生成 `.meta` 后，按新 UUID 可能查到 0 条，Prefab 里却还引用着旧 SpriteFrame。把路径换成自己的 Git 工程，对照 `HEAD` 和工作区生成回归清单。[让 AI 查本次改图](docs/workflows.md#review)
+
+```sh
+node skills/cocos-asset-impact/scripts/trace.cjs --project "D:/Games/My Project" --base HEAD --lang zh
+```
+
 日常换图可以把 **Cocos Asset Impact** 技能装进当前工程。使用支持 `gh skill` 的 GitHub CLI，`--agent` 选 `codex`、`claude-code` 或 `cursor`。[技能和命令行用法](docs/workflows.md#skill)
 
 ```sh
-gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.3.3
+gh skill install iceiko/cocos-creator-mcp-kit cocos-asset-impact --agent codex --scope project --pin v0.4.0
 ```
 
 ## 接入你正在用的 AI 编程助手

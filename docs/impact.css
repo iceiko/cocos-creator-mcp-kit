@@ -10,6 +10,11 @@ h1, html[lang=zh] h1 { margin:0 0 10px; font-size:clamp(28px,3.7vw,48px); line-h
 #status[role=alert] { color:var(--gold) }
 #retest { margin-top:18px; color:var(--muted); overflow-wrap:anywhere; font-size:15px }
 #retest b { display:block; color:var(--gold); font:600 17px/1.5 var(--mono); margin-top:3px }
+#checklistDetails { margin-top:4px }
+#checklistTitle { padding:7px 0; font-size:15px; font-weight:600 }
+#checklist { background:#141e2d; border-radius:10px; padding:16px; margin:6px 0 10px; font:14px/1.6 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere }
+.checklist-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between; color:var(--muted) }
+#copyChecklist { color:var(--mint) }
 .workspace { display:grid; grid-template-columns:minmax(220px,28%) minmax(0,1fr); gap:clamp(20px,4.5vw,70px); padding:28px 0 44px; border-bottom:1px solid var(--rule) }
 aside, article { min-width:0; padding:0; overflow-wrap:anywhere }
 label, #target { font-weight:650; font-size:20px; letter-spacing:-.02em }
@@ -65,4 +70,9 @@ input::placeholder { color:#92a2bd }
     .hop { padding:11px 12px }
     .prompt-row { flex-direction:row; gap:5px }
     .prompt-row h2 { font-size:18px }
+}
+@media(max-width:410px) {
+    #assets { gap:4px }
+    #assets button { padding:10px 6px; font-size:13px }
+    h1, html[lang=zh] h1 { text-wrap:balance }
 }

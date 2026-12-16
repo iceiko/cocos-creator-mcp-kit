@@ -17,11 +17,11 @@ const tasks = {
             '下方是引擎对 CameraPan.anim 的实际采样结果。工程导览还会把第 15 帧的位置写入场景，重启进程后回读相机坐标。'],
     },
     ui: {
-        doc: 'ui', tools: 'cocos_ui  ·  cocos_text  ·  cocos_capture',
-        en: ['UI & text', 'Find every NEW badge. Check the Board subtree for text below 16 units and touch targets below 44. Show me the paths before editing.',
-            'The search found two source labels and two scene instances. The layout check reported 0 issues across 12 nodes. Compare the game-camera captures above to see the ticket edit.'],
-        zh: ['UI 与文案', '找出所有 NEW 角标，检查 Board 下字号小于 16 的文本和小于 44 的触控区域。先列出节点路径，等我确认再修改。',
-            '命中了两个源标签和场景里的两处实例路径。布局检查扫描了 12 个节点，报告 0 个问题。上方可以切换游戏相机实拍，核对车票文案的变化。'],
+        doc: 'verify', tools: 'cocos_status  ·  cocos_edit  ·  cocos_query',
+        en: ['UI & text', 'Use cocos_status to verify my closed Cloud Rail copy and headless.available. Dry-run SALE #ffbd39 on the ticket badge in Board.prefab only. Show the diff and sourceSha256. Wait for my approval to save with that hash as expectedSha256. Read both badges’ text and color in the Prefab and CloudRail.scene. Preserve overrides and stop on mismatch. Restore only on request with a fresh dry run and hash.',
+            'The ticket read SALE in gold and the gift read NEW in mint in both files. A test with a text override caught a gold NEW in the scene.'],
+        zh: ['UI 与文案', '用 cocos_status 核对已关闭的 Cloud Rail 副本和 headless.available。只试改 Board.prefab 的车票角标为 SALE #ffbd39。展示差异和 sourceSha256，等我确认后用该哈希作为 expectedSha256 保存。分别回读 Prefab 和 CloudRail.scene 中车票、礼盒的文案和颜色。保留实例覆盖，遇到差异就停下报告。我要求复原时，重新试跑并用新哈希保存。',
+            '样例的源文件和场景里，车票都显示金色 SALE，礼盒都显示薄荷绿 NEW。给实例加上文案覆盖后，回读发现了场景里的金色 NEW。'],
     },
     compile: {
         doc: 'compile', tools: 'cocos_logs  ·  cocos_refresh',
@@ -41,7 +41,7 @@ const tasks = {
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
 const clientNames = { codex: 'Codex', claude: 'Claude Code', cursor: 'Cursor' };
 const release = byId('zip').href;
-const archiveSha256 = '0e9f9b0a365bbbde86c7c62166ad33b3994d750c69d32b27341c5f9c60ffa94e';
+const archiveSha256 = '';
 
 function setupPrompt() {
     const name = clientNames[client];
@@ -50,13 +50,13 @@ function setupPrompt() {
     const config = `node tools/cocos-mcp/cli.js config --client ${client} --project "<project>"`;
     const download = `${release}\n${release}.sha256` + (archiveSha256 ? `\nSHA-256 ${archiveSha256}` : '');
     if (lang === 'zh') {
-        return `帮我把 Cocos Creator MCP Kit v0.3.3 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8 和 Node.js 22+。有多个工程时先让我选。\n` +
+        return `帮我把 Cocos Creator MCP Kit v0.4.0 接到 ${name} 当前工程。先核对工程根目录、package.json 的 creator.version 为 3.8.8 和 Node.js 22+。有多个工程时先让我选。\n` +
             `下载下面的 ZIP，核对摘要。仅在一致后解压到工程外的固定新目录。\n${download}\n` +
             `在解压目录用实际路径替换 <project>。先运行 ${doctor}，核对工程名和路径。通过后运行 ${config}。\n` +
             `接入时只允许在工程内新建 ${file}。目标缺失时给 config 加 --apply。已有配置时保留原文件，只展示 cocos 条目的合并建议，隐藏其他配置值。编辑器桥、全局设置、信任设置和项目资源由我管理。\n` +
             `告诉我怎样重开 ${name} 并检查 cocos。附上这段提问供我重开后使用。${strings.zh.checkPrompt}`;
     }
-    return `Connect Cocos Creator MCP Kit v0.3.3 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json and Node.js 22+. Ask me to choose if you find multiple projects.\n` +
+    return `Connect Cocos Creator MCP Kit v0.4.0 to this ${name} project. Verify the root, creator.version 3.8.8 in package.json and Node.js 22+. Ask me to choose if you find multiple projects.\n` +
         `Download this ZIP. Only extract it after the hash matches. Use a new permanent folder outside the project.\n${download}\n` +
         `From the extracted folder, replace <project> with the actual path. Run ${doctor} and verify the project name and path. On success run ${config}.\n` +
         `During setup, the only permitted project change is creating ${file}. Add --apply to config if the destination is absent. If it exists, keep it intact and show only the proposed cocos entry. Leave the editor bridge, global settings, trust and game assets to me.\n` +
@@ -127,7 +127,7 @@ const remote = location.protocol === 'https:' || location.protocol === 'http:';
 
 function docs(href) {
     const relative = href.replace(/^\.\.\//, '');
-    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.3.3/docs/${relative}` : docsRoot + relative;
+    return remote ? `https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.4.0/docs/${relative}` : docsRoot + relative;
 }
 for (const link of document.querySelectorAll('[data-doc]')) link.href = docs(link.getAttribute('href'));
 

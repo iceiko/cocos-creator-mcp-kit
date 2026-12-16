@@ -25,10 +25,15 @@ Check compile.ran, compile.ok and cocos_logs. Treat ran:false as unverified.
 Attach components only after a verified compile.
 For running jobs, wait with cocos_job using the original jobId.
 
-Try cocos_edit with dryRun:true. For headless saves, repeat the ops with dryRun:false
-and pass sourceSha256 as expectedSha256. On conflict, reread and preview the new change.
-Read back saved values and links with cocos_query. For demos, perform the requested action
-in browser or gameView. Report the launch request and observed behavior separately.
+Preview the first edit with cocos_edit and dryRun:true. Show the diff and wait for approval.
+For headless saves, repeat the ops with dryRun:false and pass sourceSha256 as expectedSha256.
+On conflict, reread the file and show a fresh preview for approval.
+For Prefab edits, use cocos_query with kind:node to compare saved values on the source and
+each affected scene instance. Check sibling values and the Prefab link. Preserve overrides
+and stop on a mismatch. For a requested headless restore, preview again, use the fresh hash
+and repeat the checks.
+For demos, perform the requested action in browser or gameView.
+Report the launch request and observed behavior separately.
 Include paths, before/after values, checks, preview source and any unverified steps.
 ```
 
@@ -47,8 +52,14 @@ Include paths, before/after values, checks, preview source and any unverified st
 确认编译通过后再挂组件。
 任务仍在运行时，用原 jobId 调 cocos_job 等待。
 
-cocos_edit 先用 dryRun:true 试跑。无头保存时沿用原操作，设 dryRun:false，
-将 sourceSha256 作为 expectedSha256 传入。遇到 conflict 重新读取并试跑。
-保存后用 cocos_query 回读属性和关联。需要演示时，在指定的浏览器预览或编辑器 gameView
-里执行动作，分别记录启动请求和实际画面。汇报改动路径、前后值、验证结果、预览来源和待验证项。
+首次改动用 cocos_edit 的 dryRun:true 试跑，展示差异并等我确认。
+无头保存时沿用原操作，设 dryRun:false，将 sourceSha256 作为 expectedSha256 传入。
+遇到 conflict，重新读取文件，试跑后再让我确认。
+修改 Prefab 后，用 cocos_query 的 kind:node 分别回读源文件和各受影响的场景实例。
+核对改动属性、相邻节点和 Prefab 关联。保留实例覆盖，发现差异就停下报告。
+我要求无头复原时，重新试跑、用新哈希保存，再回读核验。
+需要演示时，在指定的浏览器预览或编辑器 gameView 里执行动作，分别记录启动请求和实际画面。
+汇报改动路径、前后值、验证结果、预览来源和待验证项。
 ```
+
+[Try a ticket edit and check both badges](workflows.md#verify) · [试改车票，回读两个角标](workflows.md#verify)
