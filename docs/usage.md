@@ -4,7 +4,7 @@
 
 [v0.5.1 ZIP](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip.sha256) · [Project tour · 工程导览](proof.md#tour) · [Daily workflows · 日常开发](workflows.md)
 
-[Setup · 环境](#setup) · [Clients · 客户端](#clients) · [MCPB](#bundle) · [Upgrade · 升级](#upgrade) · [Editor bridge · 编辑器桥](#bridge) · [Commands · 命令](#commands) · [Tools · 工具](#tools) · [Troubleshooting · 排错](#trouble)
+[Setup · 环境](#setup) · [Clients · 客户端](#clients) · [VS Code Local](#vscode) · [MCPB](#bundle) · [Upgrade · 升级](#upgrade) · [Editor bridge · 编辑器桥](#bridge) · [Commands · 命令](#commands) · [Tools · 工具](#tools) · [Troubleshooting · 排错](#trouble)
 
 ## Try Cloud Rail first · 先用样例试一次
 
@@ -19,6 +19,8 @@ Use Node.js 22+ and your assistant to trace a background image in a real Creator
 ```sh
 node tools/cocos-mcp/cli.js config --client codex --project examples/cloud-rail --apply
 ```
+
+<a id="sample-prompt"></a>
 
 > Read only. Use `cocos_status {"live":false}` to confirm `daemon.projectDir` matches the open sample. Stop on a mismatch. Use `cocos_editor` with `project_info`, then `cocos_scene` with `asset_impact` for `assets/cloud-rail.png`. Which scene and node should I retest? Show the component field and the source Prefab.
 
@@ -163,6 +165,50 @@ In a Cloud Rail copy, try the next request. For your project substitute a saved 
 ```text
 cocos_scene {"op":"asset_impact","params":{"asset":"assets/cloud-rail.png"}}
 ```
+
+<a id="vscode"></a>
+
+## VS Code Local · 在 VS Code 里试用 Cloud Rail
+
+**VS Code 1.116.0 · Local · Node.js 22+**
+
+Extract the full ZIP to a fresh folder. Creator can stay closed. Other versions and session types may read different configuration files.
+
+把发行 ZIP 完整解压到新目录，Creator 可以关着。使用其他版本或会话时，先核对该会话读取的配置位置。[Download ZIP · 下载](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip) · [SHA-256](https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/cocos-creator-mcp-kit-0.5.1.zip.sha256) · [Microsoft 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) · [Test results · 实测记录](proof.md#vscode)
+
+**Open the sample · 打开样例**
+
+From the extracted folder run `code -n examples/cloud-rail`, or open **`examples/cloud-rail`** via **File → Open Folder**. Look for `assets/`, `settings/` and `package.json` at the top of Explorer.
+
+在解压根目录运行 `code -n examples/cloud-rail`，或点 **文件 → 打开文件夹**，选 **`examples/cloud-rail`**。资源管理器顶层应有 `assets/`、`settings/` 和 `package.json`。
+
+**Create `.vscode/mcp.json` · 新建工作区配置**
+
+Create this file inside the sample. For an existing file, review it and merge only `cocos` into `servers`. The server can edit files. Review the paths and trust only a copy you control.
+
+在样例目录中创建这个文件。若文件已存在，核对后只把 `cocos` 合并到 `servers`。服务支持写入，核对路径后只为可信副本授权。
+
+```json
+{
+  "servers": {
+    "cocos": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/../../tools/cocos-mcp/cli.js", "mcp", "--project", "${workspaceFolder}"]
+    }
+  }
+}
+```
+
+Run **MCP: List Servers** from the Command Palette. Choose **cocos → Start Server** and check **Show Output** for `Discovered 16 tools`. If `cocos` is missing, check the folder you opened, `.vscode/mcp.json` and Workspace Trust. Check `node -v` in the integrated terminal if the server fails to start. Then ask your assistant to trace the background. [Read-only prompt and answer](#sample-prompt)
+
+在命令面板运行 **MCP: List Servers**，选 **cocos → Start Server**，在 **Show Output** 中核对 `Discovered 16 tools`。找不到 `cocos` 时，核对打开的目录、`.vscode/mcp.json` 和工作区信任状态。启动失败时，在集成终端运行 `node -v` 核对环境。接着让助手查背景图，先确认 `daemon.projectDir` 指向 `examples/cloud-rail`。[只读提问与答案](#sample-prompt)
+
+**Your own game · 换成自己的工程**
+
+Open a trusted Creator 3.8.8 project folder. Replace only `args[0]` with the absolute path to the extracted `tools/cocos-mcp/cli.js`, such as `D:/Tools/kit/tools/cocos-mcp/cli.js`. Keep `--project` pointing at `${workspaceFolder}`. Confirm the project before editing. [Connect the editor](#bridge)
+
+打开可信的 Creator 3.8.8 工程，把 `args[0]` 换成本机解压目录里 `tools/cocos-mcp/cli.js` 的绝对路径，例如 `D:/Tools/kit/tools/cocos-mcp/cli.js`。`--project` 后面保留 `${workspaceFolder}`。先核对工程，再让助手修改内容。[连接编辑器](#bridge)
 
 <a id="bundle"></a>
 

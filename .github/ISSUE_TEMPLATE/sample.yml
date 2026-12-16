@@ -15,6 +15,7 @@ body:
         - Codex
         - Claude Code
         - Cursor
+        - VS Code Local
         - Other · 其他
     validations:
       required: true

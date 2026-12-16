@@ -189,6 +189,25 @@ test("the published setup path previews the bridge from the same project root", 
     }
 });
 
+test("the VS Code Local snippet resolves from the sample folder to the Kit CLI and the same project", () => {
+    const guide = read("docs/usage.md");
+    const section = guide.split('<a id="vscode"></a>')[1].split('<a id="bundle"></a>')[0];
+    const config = JSON.parse(section.match(/```json\s*([\s\S]*?)```/)[1]);
+    const sample = path.join(root, "examples", "cloud-rail");
+    const entry = config.servers.cocos;
+    assert.equal(entry.type, "stdio");
+    assert.equal(entry.command, "node");
+    const args = entry.args.map(arg => arg.replace("${workspaceFolder}", () => sample));
+    assert.equal(path.resolve(args[0]), path.join(root, "tools", "cocos-mcp", "cli.js"));
+    assert.deepEqual(args.slice(1), ["mcp", "--project", sample]);
+    assert.match(section, /\.vscode\/mcp\.json/);
+    assert.match(guide, /<a id="sample-prompt"><\/a>\s*> Read only\. Use `cocos_status/);
+    for (const file of ["index.html", "zh/index.html"]) {
+        assert.ok(html[file].includes("https://github.com/iceiko/cocos-creator-mcp-kit/blob/main/docs/usage.md#vscode"));
+    }
+    for (const file of ["README.md", "README.zh-CN.md"]) assert.ok(read(file).includes("docs/usage.md#vscode"));
+});
+
 for (const [file, languages] of [["README.md", ["en"]], ["README.zh-CN.md", ["zh"]], ["docs/usage.md", ["en", "zh"]]]) {
     test(`${file} setup links select each client in the correct language`, () => {
         const found = new Set();

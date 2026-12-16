@@ -32,6 +32,21 @@ Codex 0.177.3 loaded the generated `.codex/config.toml` in a trusted Cloud Rail 
 
 在公开 ZIP 的 Cloud Rail 可信副本里，Codex 0.177.3 加载了生成的 `.codex/config.toml`。通过 app-server 临时线程列出 16 个工具和 8 个资源，4 次只读调用核对了工程、Creator 3.8.8、1200 × 800 分辨率、14 个节点、`Canvas/Camera` 和 Board 实例关联。8 个样例文件逐字节一致。测试直接调用 MCP 工具，模型对话为 0 轮。
 
+<a id="vscode"></a>
+
+### VS Code Local · Cloud Rail
+
+Windows, VS Code 1.116.0 and Node.js 24.15.0. An isolated extension test host opened `examples/cloud-rail` from the v0.5.1 ZIP. We started `cocos` from `.vscode/mcp.json` and used `vscode.lm.tools` and `vscode.lm.invokeTool` directly. The test host handled confirmations with a dedicated test profile. Model calls and Copilot chat turns totaled zero. [Reproduce the lookup](usage.md#vscode)
+
+在 Windows 上用 VS Code 1.116.0 的独立扩展测试宿主打开 v0.5.1 样例，使用 Node.js 24.15.0。测试宿主处理确认步骤，通过 VS Code 工具接口直接调用 MCP，模型调用和 Copilot 对话均为 0 次。[样例配置](usage.md#vscode)
+
+| Local workspace · 工作区 | Tools · 工具数 | Result · 实测 |
+| --- | ---: | --- |
+| `.vscode/mcp.json` with `servers` · 首开 | 16 | `cocos_status` confirmed the sample path. `project_info` returned `CloudRail`, `3.8.8`, `1200 × 800`. 核对样例路径、工程名、版本与分辨率。 |
+| Same folder and profile · 重开 | 16 | Both runs traced `cloud-rail.png` → `Board.prefab` (`cc.Sprite._spriteFrame`) → `CloudRail.scene` (`Canvas/Board`). 两次都查到相同引用，样例原有的 8 个文件逐字节一致。 |
+| Restricted Mode · 受限工作区 | 0 | Workspace Trust blocked startup. 工作区信任检查阻止了启动。 |
+| Only `.mcp.json` in the project root · 仅有根目录配置 | 0 | The 1.116.0 Local workspace test found zero `cocos` tools with `mcpServers`. 该版本 Local 测试中工具数为 0。 |
+
 <a id="tour"></a>
 
 ## Project tour · 工程导览

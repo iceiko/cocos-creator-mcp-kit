@@ -6,7 +6,7 @@
 
 **Which scene should you retest after replacing a sprite?** Follow `cloud-rail.png` through `Board.prefab` to `Canvas/Board` in `CloudRail.scene`. You can also scan your own files locally in the browser. [Open the sample](https://iceiko.github.io/cocos-creator-mcp-kit/impact.html)
 
-**Try MCP with a sample game.** Use **Node.js 22+** and your assistant to trace the background image in Cloud Rail, a **Creator 3.8.8** project. Check your agent’s answer with Creator closed. [Try Cloud Rail](https://iceiko.github.io/cocos-creator-mcp-kit/?project=sample#connect)
+**Try MCP with a sample game.** Use **Node.js 22+** and your assistant to trace the background image in Cloud Rail, a **Creator 3.8.8** project. Check your agent’s answer with Creator closed. [Try Cloud Rail](https://iceiko.github.io/cocos-creator-mcp-kit/?project=sample#connect) · [VS Code Local setup](docs/usage.md#vscode)
 
 **Connect from your project root.** The server can write files. Start in a trusted copy, next to `assets/` and `package.json`. [Choose Codex, Claude Code or Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/#connect) · [Permissions](SECURITY.md)
 
