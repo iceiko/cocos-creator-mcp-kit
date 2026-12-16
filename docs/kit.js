@@ -70,6 +70,22 @@ const strings = {
         setup:'Connect your AI ↓', impact:'Try a sprite lookup ↗', zip:'Download ZIP', source:'· Game camera', original:'Before', edited:'After UI edit',
         ask:'What would you ask your agent?', recorded:'Recorded results · Cloud Rail', details:'See MCP calls ↗',
         connectTitle:'Connect your assistant', intro:'Choose your assistant. Run the command from a trusted Creator project root, next to package.json. Check the project name and design resolution in the result.',
+        requirements:'Node.js 22+ · Creator 3.8.8', trySample:'Try MCP on Cloud Rail →', ownProject:'Connect my project →',
+        sampleZip:'Download sample ZIP', sampleRun:'Run in the extracted folder',
+        revealAnswer:'Check the answer', sampleHelp:'Report a snag on GitHub (public) ↗',
+        sampleEvidence:'Board.prefab uses the image in cc.Sprite._spriteFrame. Retest Canvas/Board in CloudRail.scene.',
+        sample: {
+            connectTitle:'Try MCP on Cloud Rail', requirements:'Node.js 22+ · Your AI assistant',
+            intro:'Find the scene that uses a background image. Extract the ZIP to a new folder and keep it there. You can leave Creator closed.',
+            quickNote:'Run beside tools/ and examples/. This creates {file} inside the sample. Check for created or unchanged.',
+            clientTips: {
+                codex:'Run cd examples/cloud-rail and open Codex there. In the trusted sample, check {file} and enter /mcp to find cocos.',
+                claude:'Run cd examples/cloud-rail, then claude mcp get cocos. For Pending approval, review {file} and approve cocos in Claude Code. Check again for Connected.',
+                cursor:'Open examples/cloud-rail in Cursor and review {file} in MCP settings. In a terminal, run cd examples/cloud-rail and agent mcp list. For needs approval, enable cocos and check for ready.',
+            },
+            check:'Ask your assistant', expected:'Once cocos connects, paste this prompt. Check the answer against the saved files. Logs go to temp/cocos-mcp/ in the sample.',
+            checkPrompt:'Read only. Call cocos_status {"live":false}. Stop unless daemon.projectDir matches the open sample. Call cocos_editor {"op":"project_info"} for the name, Creator version and design resolution. Use cocos_scene {"op":"asset_impact","params":{"asset":"assets/cloud-rail.png"}}. Which scene and node should I retest? Cite the Prefab and component field from the tool result.',
+        },
         quickNote:'This runs the GitHub release with npx, installs under ~/.cocos-creator-mcp-kit/ and creates {file} if missing. Omit --apply to preview.',
         agentScope:'Verify the ZIP and project, then create {file} if missing.',
         showSetup:'Read the setup prompt', copySetup:'Copy setup prompt',
@@ -100,6 +116,22 @@ const strings = {
         setup:'接入编程助手 ↓', impact:'免安装试查图片引用 ↗', zip:'下载 ZIP', source:'· 游戏相机实拍', original:'改前', edited:'UI 改后',
         ask:'把开发任务交给 AI', recorded:'Cloud Rail 工程实测', details:'查看对应的 MCP 调用 ↗',
         connectTitle:'接入编程助手', intro:'选好编程助手，在可信的 Creator 工程根目录运行命令，和 package.json 同级。用返回的工程名和设计分辨率核对工程。',
+        requirements:'Node.js 22+ · Creator 3.8.8', trySample:'先用公开样例试一次 MCP →', ownProject:'接入自己的工程 →',
+        sampleZip:'下载样例 ZIP', sampleRun:'在解压根目录运行',
+        revealAnswer:'展开核对答案', sampleHelp:'在 GitHub 公开反馈卡点 ↗',
+        sampleEvidence:'Board.prefab 的 cc.Sprite._spriteFrame 引用了这张图。要回归的是 CloudRail.scene 中的 Canvas/Board。',
+        sample: {
+            connectTitle:'用 Cloud Rail 试一次 MCP', requirements:'Node.js 22+ · 你的 AI 编程助手',
+            intro:'让助手找出游戏背景图用在哪个场景。把 ZIP 解压到新目录，保留这个目录。查询时 Creator 可以保持关闭。',
+            quickNote:'在含 tools/ 和 examples/ 的目录执行。命令在样例内创建 {file}。成功时返回 created 或 unchanged。',
+            clientTips: {
+                codex:'执行 cd examples/cloud-rail，在该目录打开 Codex。核对 {file} 并确认信任该样例，在 CLI 输入 /mcp 查看 cocos。',
+                claude:'执行 cd examples/cloud-rail，再运行 claude mcp get cocos。若显示 Pending approval，核对 {file}，打开 Claude Code 并批准 cocos。再查应显示 Connected。',
+                cursor:'用 Cursor 打开 examples/cloud-rail，核对 {file} 和 MCP 设置。终端用户执行 cd examples/cloud-rail，再运行 agent mcp list。若显示 needs approval，启用 cocos 后复查 ready。',
+            },
+            check:'向助手提问', expected:'连上 cocos 后发出这条提问，对照已保存的文件核对回答。日志保存在样例的 temp/cocos-mcp/。',
+            checkPrompt:'只读。先调 cocos_status {"live":false}，核对 daemon.projectDir 与当前打开的样例目录，路径不符就停下。调 cocos_editor {"op":"project_info"} 查询工程名、Creator 版本和设计分辨率。再调 cocos_scene {"op":"asset_impact","params":{"asset":"assets/cloud-rail.png"}}。换图后要回归哪个场景、哪个节点？请从工具结果指出对应的预制体和组件字段。',
+        },
         quickNote:'npx 会运行 GitHub 发行包，安装到 ~/.cocos-creator-mcp-kit/，缺少 {file} 时新建。去掉 --apply 可预览。',
         agentScope:'校验下载包、核对工程，缺少 {file} 时创建配置。',
         showSetup:'查看接入指令全文', copySetup:'复制接入指令',
@@ -132,6 +164,9 @@ const docsRoot = pageLang === 'zh' ? '../' : '';
 let lang = ['zh', 'en'].includes(params.get('lang')) ? params.get('lang') : pageLang;
 let task = Object.hasOwn(tasks, params.get('task')) ? params.get('task') : 'scene';
 let client = Object.hasOwn(clients, params.get('client')) ? params.get('client') : 'codex';
+// A previously cached homepage can load the latest script during a Pages deployment.
+const canTrySample = Boolean(byId('trySample') && byId('ownProject') && byId('sampleZip'));
+let sample = canTrySample && params.get('project') === 'sample';
 let edited = false;
 let frame = 15;
 const engine = 'D:/Creator/3.8.8/resources/resources/3d/engine';
@@ -146,7 +181,9 @@ for (const link of document.querySelectorAll('[data-doc]')) link.href = docs(lin
 function updateUrl(key, value) {
     if (!remote) return;
     const url = new URL(location.href);
-    url.searchParams.set(key, value);
+    if (value === null) url.searchParams.delete(key);
+    else url.searchParams.set(key, value);
+    if (key === 'project') url.hash = 'connect';
     history.replaceState(null, '', url);
 }
 
@@ -179,14 +216,35 @@ function displayFrame() {
     byId('position').replaceChildren(`CameraPan.anim  ·  ${frame}/30  ·  `, value);
 }
 
+function displayCommand() {
+    const command = byId('quickCommand');
+    if (!sample) {
+        const archive = 'https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/kit.tgz';
+        command.textContent = `npx --yes --ignore-scripts ${archive} connect --client ${client} --apply`;
+        return;
+    }
+    // Keep flags and paths intact on narrow screens. Copy uses the literal spaces between spans.
+    const words = ['node', 'tools/cocos-mcp/cli.js', 'config', '--client', client, '--project', 'examples/cloud-rail', '--apply'];
+    command.replaceChildren();
+    for (const word of words) {
+        const token = document.createElement('span');
+        token.textContent = word;
+        if (command.childNodes.length) command.append(' ');
+        command.append(token);
+    }
+}
+
 function displayClient() {
     const text = strings[lang];
-    const archive = 'https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/kit.tgz';
-    byId('quickCommand').textContent = `npx --yes --ignore-scripts ${archive} connect --client ${client} --apply`;
-    byId('quickNote').textContent = text.quickNote.replace('{file}', clients[client]);
+    const instructions = sample ? text.sample : text;
+    displayCommand();
+    byId('quickNote').textContent = instructions.quickNote.replace('{file}', clients[client]);
     resetCopy(document.querySelector('[data-copy="quickCommand"]'));
     byId('config').textContent = `node tools/cocos-mcp/cli.js config --client ${client} --project "D:/Games/My Project" --apply`;
-    byId('configNote').textContent = text.clientTips[client].replace('{file}', clients[client]);
+    byId('configNote').textContent = instructions.clientTips[client].replace('{file}', clients[client]);
+    const alternate = pageLang === 'zh' ? '../' : 'zh/';
+    const otherHome = (lang === pageLang ? alternate : '') + 'index.html';
+    byId('language').href = sample ? `${otherHome}?project=sample&client=${client}#connect` : otherHome;
     byId('agentTitle').textContent = lang === 'zh' ? `也可以让 ${clientNames[client]} 帮你接入` : `Or ask ${clientNames[client]} to set it up`;
     byId('agentScope').textContent = text.agentScope.replace('{file}', clients[client]);
     byId('setupPrompt').textContent = setupPrompt();
@@ -220,9 +278,13 @@ function render() {
     const text = strings[lang];
     document.documentElement.lang = lang;
     document.title = lang === 'zh' ? '用 AI 编程开发 Cocos Creator 3.8.8 · Cocos Creator MCP Kit' : 'Cocos Creator MCP Kit · Codex, Claude Code & Cursor';
-    for (const [key, value] of Object.entries(text)) {
+    for (const [key, value] of Object.entries(sample ? { ...text, ...text.sample } : text)) {
         if (typeof value === 'string' && byId(key)) byId(key).textContent = value;
     }
+    for (const section of document.querySelectorAll('[data-project]')) {
+        section.hidden = (section.dataset.project === 'sample') !== sample;
+    }
+    if (canTrySample) byId('sampleZip').href = release;
     byId('switcher').setAttribute('aria-label', text.group);
     byId('choices').setAttribute('aria-label', text.taskGroup);
     byId('clients').setAttribute('aria-label', text.clientGroup);
@@ -231,7 +293,6 @@ function render() {
     byId('previewGuide').href = (lang === pageLang ? '' : alternate) + 'preview.html';
     byId('previewGuide').textContent = lang === 'zh' ? '为什么 Game 面板中 PREVIEW 是 false？' : 'Why is PREVIEW false in the Game panel?';
     const language = byId('language');
-    language.href = (lang === pageLang ? alternate : '') + 'index.html';
     language.hreflang = language.lang = lang === 'zh' ? 'en' : 'zh-Hans';
     byId('tourCommand').textContent = `node scripts/project-tour.js --lang ${lang} --engine "${engine}"`;
     resetCopy(document.querySelector('[data-copy="tourCommand"]'));
@@ -244,6 +305,19 @@ function render() {
     displayFrame();
 }
 
+function changeProject(useSample) {
+    sample = useSample;
+    byId('sampleAnswer').open = byId('setupDetails').open = false;
+    updateUrl('project', sample ? 'sample' : null);
+    render();
+    byId('connectTitle').focus({ preventScroll: true });
+    byId('connect').scrollIntoView();
+}
+
+if (canTrySample) {
+    byId('trySample').onclick = () => changeProject(true);
+    byId('ownProject').onclick = () => changeProject(false);
+}
 byId('language').onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

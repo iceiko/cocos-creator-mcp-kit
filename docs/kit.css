@@ -74,11 +74,20 @@ article { min-width:0; padding-top:5px }
 output { display:block; margin-top:8px }
 #position span { white-space:nowrap }
 .steps > *, .tour > * { min-width:0 }
+.setup [hidden] { display:none }
+.setup p { overflow-wrap:anywhere }
+#trySample, #ownProject { color:var(--mint); border-color:#356058; text-align:left }
+#sampleRun { margin:0 0 12px }
+#sampleAnswer { margin-top:16px; font-size:15px }
+#sampleAnswer summary { font-weight:600 }
+#sampleAnswer p { margin-top:8px }
+#sampleAnswer b { color:var(--paper) }
 .terminal .switch { margin-bottom:12px }
 .links { margin-top:14px; gap:10px 18px }
 .command { padding:15px 16px; border:1px solid var(--rule); background:#141d2e; border-radius:11px }
 .command p, .command code { color:var(--paper) }
 .quick { border-color:#356058 }
+#quickCommand span { white-space:nowrap }
 #quickNote { margin:10px 0; font-size:14px; overflow-wrap:anywhere }
 .setup-prompt p, .steps h3 + p { color:var(--muted); margin-top:5px; font-size:15px }
 .quick button { color:var(--ink); background:var(--mint); border-color:transparent }

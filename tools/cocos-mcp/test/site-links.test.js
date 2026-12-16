@@ -73,37 +73,75 @@ for (const file of englishPages) {
     });
 }
 
-test("Chinese task details open the shared workflow guide before and after kit.js renders", () => {
-    const page = "zh/index.html";
-    const location = local(page);
-    const guide = read("docs/workflows.md");
-    function checkLink(href) {
-        const url = new URL(href, location);
-        assert.equal(url.protocol, "file:");
-        assert.equal(url.pathname, local("workflows.md").pathname);
-        assert.ok(url.hash && guide.includes(`id="${url.hash.slice(1)}"`), `unknown workflow ${url.hash}`);
-    }
-
-    // The task renderer overwrites the initial href. Only model the DOM used during startup.
+function renderHome(page, search = "") {
     const nodes = new Map();
+    const sections = [];
     for (const tag of html[page].match(/<\w+\b[^>]*>/g)) {
         const id = attribute(tag, "id");
-        if (id) nodes.set(id, { href: attribute(tag, "href"), style: {}, setAttribute() {}, replaceChildren() {} });
+        const node = {
+            href: attribute(tag, "href"), style: {}, dataset: { project: attribute(tag, "data-project") },
+            childNodes: [], textContent: "", setAttribute() {}, focus() {}, scrollIntoView() {},
+            replaceChildren() { this.childNodes = []; this.textContent = ""; },
+            append(child) { this.childNodes.push(child); this.textContent += child.textContent ?? child; },
+        };
+        if (id) nodes.set(id, node);
+        if (node.dataset.project) sections.push(node);
     }
     const document = {
         documentElement: { dataset: { lang: attribute(html[page].match(/<html\b[^>]*>/i)[0], "data-lang") } },
         getElementById: (id) => nodes.get(id),
-        querySelectorAll: () => [],
+        querySelectorAll: selector => selector === "[data-project]" ? sections : [],
         querySelector: () => ({ dataset: {} }),
         createElement: () => ({}),
     };
-    checkLink(nodes.get("details").href);
+    const location = new URL(search, local(page));
+    const original = nodes.get("details").href;
     vm.runInNewContext(read("docs/kit.js"), { document, location, URL, URLSearchParams, clearTimeout, navigator: { language: "en" } });
-    checkLink(nodes.get("details").href);
+    return { nodes, sections, original };
+}
+
+test("Chinese task details open the shared workflow guide before and after kit.js renders", () => {
+    const page = "zh/index.html";
+    const guide = read("docs/workflows.md");
+    const { nodes, original } = renderHome(page);
+    for (const href of [original, nodes.get("details").href]) {
+        const url = new URL(href, local(page));
+        assert.equal(url.protocol, "file:");
+        assert.equal(url.pathname, local("workflows.md").pathname);
+        assert.ok(url.hash && guide.includes(`id="${url.hash.slice(1)}"`), `unknown workflow ${url.hash}`);
+    }
 });
 
 const clients = new Map([["Codex", "codex"], ["Claude Code", "claude"], ["Cursor", "cursor"]]);
 const site = new URL("https://iceiko.github.io/cocos-creator-mcp-kit/");
+test("the public sample configures the extracted project and keeps its answer out of the prompt", () => {
+    const setup = read("docs/usage.md");
+    for (const [file, readme] of [["index.html", "README.md"], ["zh/index.html", "README.zh-CN.md"]]) {
+        const link = new URL("?project=sample#connect", new URL(file.replace("index.html", ""), site));
+        for (const doc of [setup, read(readme)]) assert.ok(doc.includes(link.href));
+        for (const client of clients.values()) {
+            const { nodes, sections } = renderHome(file, `?project=sample&client=${client}#connect`);
+            const command = `node tools/cocos-mcp/cli.js config --client ${client} --project examples/cloud-rail --apply`;
+            assert.equal(nodes.get("quickCommand").textContent, command);
+            assert.equal(nodes.get("sampleZip").href, nodes.get("zip").href);
+            assert.ok(nodes.get("language").href.endsWith(`?project=sample&client=${client}#connect`));
+            assert.match(nodes.get("configNote").textContent, /cd examples\/cloud-rail/);
+            const prompt = nodes.get("checkPrompt").textContent;
+            assert.match(prompt, /cocos_status .*"live":false.*daemon\.projectDir.*project_info.*asset_impact.*assets\/cloud-rail\.png/);
+            assert.doesNotMatch(prompt, /Canvas\/Board|Board\.prefab|CloudRail\.scene|_spriteFrame/);
+            assert.match(nodes.get("sampleEvidence").textContent, /Board\.prefab.*cc\.Sprite\._spriteFrame/);
+            assert.ok(sections.every(node => node.hidden === (node.dataset.project === "own")));
+            nodes.get("ownProject").onclick();
+            assert.ok(sections.every(node => node.hidden === (node.dataset.project === "sample")));
+            assert.ok(nodes.get("quickCommand").textContent.endsWith(` connect --client ${client} --apply`));
+            assert.doesNotMatch(nodes.get("checkPrompt").textContent, /asset_impact/);
+            nodes.get("trySample").onclick();
+            assert.equal(nodes.get("quickCommand").textContent, command);
+        }
+    }
+    assert.ok(fs.existsSync(path.join(root, ".github/ISSUE_TEMPLATE/sample.yml")));
+});
+
 test("the published setup path previews the bridge from the same project root", () => {
     const { version } = require("../../../package.json");
     const npx = `npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v${version}/kit.tgz`;
@@ -115,7 +153,7 @@ test("the published setup path previews the bridge from the same project root", 
         assert.ok(commands.indexOf(preview) > commands.indexOf(connect), file);
     }
     for (const file of ["index.html", "zh/index.html"]) {
-        assert.match(html[file], /<a id="openEditor" href="#online">/);
+        assert.match(html[file], /<a id="openEditor" href="#online" data-project="own">/);
         assert.match(html[file], /<section id="online">/);
         assert.ok(html[file].includes(`<code id="bridgeCommand">${preview}</code>`), file);
         for (const field of ["bridgeCommand", "livePrompt"]) assert.ok(html[file].includes(`data-copy="${field}"`), file);

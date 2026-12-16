@@ -1,0 +1,40 @@
+name: Cloud Rail sample · 样例试用
+description: Where did you get stuck while trying MCP? 试用 MCP 时卡在哪一步？
+title: "[Cloud Rail] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use only the sample names. Remove local paths, credentials and private project details.
+        这条反馈公开可见。请用样例名称，删去本机路径、凭据和私有工程信息。
+  - type: dropdown
+    id: client
+    attributes:
+      label: Assistant · 编程助手
+      options:
+        - Codex
+        - Claude Code
+        - Cursor
+        - Other · 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where did you get stuck? · 卡在哪一步？
+      options:
+        - Download or extract the ZIP · 下载或解压
+        - Run the command · 运行命令
+        - Open the sample or approve cocos · 打开样例或批准服务
+        - Ask the assistant · 向助手提问
+        - Check the answer · 核对答案
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What did you see? · 当时看到了什么？
+      placeholder: I opened examples/cloud-rail and the client showed Pending approval. 我打开样例后看到 Pending approval。
+      description: A short message and your OS or client version help us reproduce it. 可附一句提示文字、系统或客户端版本。
+    validations:
+      required: true

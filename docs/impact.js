@@ -63,6 +63,10 @@ function controls() {
     const alternate = pageLang === 'zh' ? '../' : 'zh/';
     const home = (lang === pageLang ? '' : alternate) + 'index.html';
     el('home').href = home;
+    if (el('sampleMcp')) {
+        el('sampleMcp').href = home + '?project=sample#connect';
+        el('sampleMcp').textContent = t('Ask your assistant to trace this sample →', '让助手在样例工程里查这张图 →');
+    }
     for (const id of ['connect', 'back']) {
         el(id).href = home + '#connect';
         el(id).textContent = t('Connect your assistant', '接入编程助手');
@@ -253,6 +257,7 @@ function drawTrace() {
     el('results').scrollTop = 0;
     warnings(trace);
     el('handoff').hidden = false;
+    if (el('sampleMcp')) el('sampleMcp').hidden = !sample || selected !== 'assets/cloud-rail.png';
     el('prompt').textContent = retestPrompt(trace);
 }
 

@@ -6,6 +6,35 @@
 
 [Setup · 环境](#setup) · [Clients · 客户端](#clients) · [MCPB](#bundle) · [Upgrade · 升级](#upgrade) · [Editor bridge · 编辑器桥](#bridge) · [Commands · 命令](#commands) · [Tools · 工具](#tools) · [Troubleshooting · 排错](#trouble)
 
+## Try Cloud Rail first · 先用样例试一次
+
+Use Node.js 22+ and your assistant to trace a background image in a real Creator project. This query reads the saved files with Creator closed. [Choose your assistant and copy the prompt](https://iceiko.github.io/cocos-creator-mcp-kit/?project=sample#connect)
+
+准备 Node.js 22+ 和编程助手，让 AI 在真实工程里查游戏背景图。查询只读已保存的文件，Creator 可以保持关闭。[选择助手并复制提问](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?project=sample#connect)
+
+1. Extract the release ZIP into a new folder. Keep that folder for the duration of the trial. 把发行 ZIP 解压到新目录，试用期间保留该目录。
+2. Run the command below next to `tools/` and `examples/`. Choose `codex`, `claude` or `cursor`. 在解压根目录执行下方命令，按助手替换 `--client` 后的值。命令会写入样例工程的客户端配置。
+3. Open **`examples/cloud-rail`** in your assistant. Review the paths and approve `cocos` for that sample. 用编程助手打开这个子目录，核对路径，批准样例的 `cocos` 服务。
+
+```sh
+node tools/cocos-mcp/cli.js config --client codex --project examples/cloud-rail --apply
+```
+
+> Read only. Use `cocos_status {"live":false}` to confirm `daemon.projectDir` matches the open sample. Stop on a mismatch. Use `cocos_editor` with `project_info`, then `cocos_scene` with `asset_impact` for `assets/cloud-rail.png`. Which scene and node should I retest? Show the component field and the source Prefab.
+
+> 只读。先调 `cocos_status {"live":false}`，核对 `daemon.projectDir` 与打开的样例目录。路径不符就停下。用 `cocos_editor` 的 `project_info` 查工程，再用 `cocos_scene` 的 `asset_impact` 查 `assets/cloud-rail.png`。换图后回归哪个场景和节点？给出组件字段和来源预制体。
+
+<details>
+<summary>Check your result · 核对答案</summary>
+
+`CloudRail` · Creator 3.8.8 · 1200 × 800
+
+`cloud-rail.png` → `Board.prefab` (`cc.Sprite._spriteFrame`) → `CloudRail.scene` (`Canvas/Board`)
+
+The MCP server records local logs under `examples/cloud-rail/temp/cocos-mcp/`. 样例的 MCP 日志保存在该目录中。
+
+</details>
+
 <a id="quick"></a>
 
 ## Connect from the game folder · 在游戏工程里接入

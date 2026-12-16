@@ -6,9 +6,9 @@
 
 **换一张图，要回归哪个场景？** 样例从 `cloud-rail.png` 追到 `Board.prefab`，再到 `CloudRail.scene` 的 `Canvas/Board`。打开网页就能核对，自己的文件也在浏览器内处理。[试查样例](https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html)
 
-本地 MCP 支持 **Creator 3.8.8** 工程和 **Node.js 22+**。先在可信副本里只读核对工程，服务也支持写入。[权限说明](SECURITY.md)
+**先用公开样例试一次 MCP。** 准备 **Node.js 22+** 和常用编程助手，让它在 **Creator 3.8.8** 工程 Cloud Rail 里查背景图。Creator 可以保持关闭，查完展开核对答案。[试用 Cloud Rail](https://iceiko.github.io/cocos-creator-mcp-kit/zh/?project=sample#connect)
 
-**在工程根目录接入。** 进入含 `assets/` 和 `package.json` 的目录，按常用客户端复制命令。[选择 Codex、Claude Code 或 Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect)
+**在工程根目录接入。** 服务支持写入，请先进入可信工程副本里含 `assets/` 和 `package.json` 的目录。[选择 Codex、Claude Code 或 Cursor](https://iceiko.github.io/cocos-creator-mcp-kit/zh/#connect) · [权限说明](SECURITY.md)
 
 ```sh
 npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/releases/download/v0.5.1/kit.tgz connect --client codex --apply

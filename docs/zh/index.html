@@ -88,13 +88,20 @@
     </div>
   </section>
   <section class="setup" id="connect">
-    <div class="titlebar"><h2 id="connectTitle">接入编程助手</h2><span class="muted">Node.js 22+ · Creator 3.8.8</span></div>
+    <div class="titlebar"><h2 id="connectTitle" tabindex="-1">接入编程助手</h2><span class="muted" id="requirements">Node.js 22+ · Creator 3.8.8</span></div>
     <div class="steps">
       <div>
         <p id="intro">选好编程助手，在可信的 Creator 工程根目录运行命令，和 package.json 同级。用返回的工程名和设计分辨率核对工程。</p>
-        <div class="links"><a id="openEditor" href="#online">连接打开的编辑器 ↓</a><a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.1">发行说明与校验值</a><a href="../usage.md#bundle" data-doc id="bundle">导入 MCPB</a></div>
+        <div class="links">
+          <button type="button" id="trySample" data-project="own" hidden>先用公开样例试一次 MCP →</button>
+          <a id="sampleZip" data-project="sample" class="primary" target="_blank" rel="noopener noreferrer" hidden>下载样例 ZIP</a>
+          <a id="openEditor" href="#online" data-project="own">连接打开的编辑器 ↓</a>
+          <a id="download" href="https://github.com/iceiko/cocos-creator-mcp-kit/releases/tag/v0.5.1">发行说明与校验值</a>
+          <a href="../usage.md#bundle" data-doc id="bundle" data-project="own">导入 MCPB</a>
+        </div>
       </div>
       <div class="terminal">
+        <h3 id="sampleRun" data-project="sample" hidden>在解压根目录运行</h3>
         <div class="switch" id="clients" role="group" aria-label="AI 编程助手">
           <button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude" aria-pressed="false">Claude Code</button><button data-client="cursor" aria-pressed="false">Cursor</button>
         </div>
@@ -104,21 +111,34 @@
         </div>
         <p id="quickNote">npx 会运行 GitHub 发行包，安装到 ~/.cocos-creator-mcp-kit/，缺少 .codex/config.toml 时新建。去掉 --apply 可预览。</p>
         <p id="configNote" aria-live="polite"></p>
-        <div class="command setup-prompt">
+        <div class="command setup-prompt" data-project="own">
           <div><h3 id="agentTitle">也可以让 Codex 帮你接入</h3><p id="agentScope"></p></div>
           <button type="button" data-copy="setupPrompt">复制接入指令</button>
         </div>
-        <details id="setupDetails">
+        <details id="setupDetails" data-project="own">
           <summary id="showSetup">查看接入指令全文</summary>
           <p id="setupPrompt"></p>
         </details>
       </div>
-      <div><h3 id="manual">使用已解压的 ZIP</h3><p id="manualHint"></p></div>
-      <div class="command">
+      <div data-project="own"><h3 id="manual">使用已解压的 ZIP</h3><p id="manualHint"></p></div>
+      <div class="command" data-project="own">
         <code id="config"></code><button type="button" data-copy="config">复制命令</button>
       </div>
       <div><h3 id="check">重开客户端后这样问</h3><p id="expected"></p></div>
-      <div class="command"><p id="checkPrompt"></p><button type="button" data-copy="checkPrompt">复制提问</button></div>
+      <div>
+        <div class="command"><p id="checkPrompt"></p><button type="button" data-copy="checkPrompt" aria-live="polite">复制提问</button></div>
+        <div id="sampleResult" data-project="sample" hidden>
+          <details id="sampleAnswer">
+            <summary id="revealAnswer">展开核对答案</summary>
+            <p><b>CloudRail</b> · Creator 3.8.8 · 1200 × 800</p>
+            <p id="sampleEvidence">Board.prefab 的 cc.Sprite._spriteFrame 引用了这张图。要回归的是 CloudRail.scene 中的 Canvas/Board。</p>
+          </details>
+          <div class="links">
+            <button type="button" id="ownProject">接入自己的工程 →</button>
+            <a id="sampleHelp" href="https://github.com/iceiko/cocos-creator-mcp-kit/issues/new?template=sample.yml" target="_blank" rel="noopener noreferrer">在 GitHub 公开反馈卡点 ↗</a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
   <section id="online">

@@ -45,6 +45,22 @@ function file(webkitRelativePath) {
     return Object.assign(data, { webkitRelativePath });
 }
 
+test("the Cloud Rail setup link stays with the built-in image, even for a local file of the same name", async () => {
+    const { elements, choose } = explorer();
+    assert.equal(elements.sampleMcp.hidden, false);
+    assert.equal(elements.sampleMcp.href, "index.html?project=sample#connect");
+    elements.language.onclick(new Event("click", { cancelable: true }));
+    assert.equal(elements.sampleMcp.href, "zh/index.html?project=sample#connect");
+    elements.search.value = "Board.prefab";
+    elements.search.oninput();
+    assert.equal(elements.sampleMcp.hidden, true);
+    await choose(file("assets/cloud-rail.png.meta"));
+    assert.equal(elements.target.textContent, "assets/cloud-rail.png");
+    assert.equal(elements.sampleMcp.hidden, true);
+    elements.sample.onclick();
+    assert.equal(elements.sampleMcp.hidden, false);
+});
+
 test("checklist preview belongs to one selection and flags an image missing from a local folder", async () => {
     const { elements, choose } = explorer();
     const details = elements.checklistDetails;
