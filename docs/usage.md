@@ -29,7 +29,21 @@ npx --yes --ignore-scripts https://github.com/iceiko/cocos-creator-mcp-kit/relea
 | `conflict` | The project file is preserved. If `entry` is present, run with `--apply` to install the runtime, then merge just the suggested `cocos` entry. 现有配置已保留。运行时已安装时，可手工合并 `entry` 中的 `cocos` 部分。检查 `nextStep` 了解具体原因。 |
 | `error` | Check `nextStep` and the reported directory. 按提示检查工程位置、支持的版本和运行文件。 |
 
-After reopening, ask your assistant to confirm the project. Cloud Rail reports `CloudRail`, `3.8.8` and `1200 × 800`. A missing resolution is reported as `null`.
+### Can my assistant see `cocos`? · 助手能看到 `cocos` 吗？
+
+`created` confirms that Kit wrote the configuration. From the project folder, check your client’s status and review the Node, Kit and project paths before approving `cocos`.
+
+`created` 表示配置已写入。在工程目录里检查客户端的连接状态，批准 `cocos` 前先核对 Node、Kit 和工程路径。
+
+| Client · 客户端 | Check · 怎样确认连接 |
+| --- | --- |
+| Codex | Reopen the trusted project and enter `/mcp` in the CLI. If `cocos` is missing, check the project folder and `.codex/config.toml`. 重开受信任的工程，在 CLI 输入 `/mcp`。找不到 `cocos` 时核对工程目录和配置路径。 |
+| Claude Code | Run `claude mcp get cocos`. For `Pending approval`, open Claude Code, approve the reviewed entry in `.mcp.json` and check again for `Connected`. 查询显示待批准时，重开 Claude Code，确认工程里的 `cocos` 服务，再查一次连接状态。 |
+| Cursor | Reopen the workspace and check `cocos` in MCP settings. In Cursor CLI, `agent mcp list` may show `needs approval`. Review `.cursor/mcp.json`, run `agent mcp enable cocos` and check for `ready`. 重开工作区，查看 MCP 设置。用 Cursor CLI 时，待批准状态下先核对配置，再启用 `cocos` 并复查。 |
+
+Ask your assistant to confirm the project. Cloud Rail reports `CloudRail`, `3.8.8` and `1200 × 800`. A missing resolution is reported as `null`.
+
+让助手确认实际连接的工程。样例应返回 `CloudRail`、`3.8.8`、`1200 × 800`。缺少设计分辨率时返回 `null`。
 
 > Read only. Call `cocos_status {"live":false}`. Verify `daemon.projectDir` against the project I opened. On a match, use `cocos_editor {"op":"project_info"}` to show the project name, Creator version and design resolution.
 
@@ -107,9 +121,7 @@ Choose one client. `config --apply` requires `--project` and creates the selecte
 
 `created` 表示已创建，`unchanged` 表示内容逐字节一致。遇到 `conflict` 先核对 `path` 和 `nextStep`。若已有普通文件，去掉 `--apply` 重跑，手工合并 `cocos` 条目。若目录或文件指向链接，请选择实际的本地路径。
 
-The client starts `mcp` over stdio. In Claude Code, run `claude mcp get cocos` from the project folder to check the entry. In Codex, use `/mcp`. Reopen the client after editing its config. [Codex MCP guide](https://developers.openai.com/codex/mcp)
-
-客户端通过 stdio 启动 `mcp`。修改配置后重新打开客户端。在工程目录执行 `claude mcp get cocos` 可核对 Claude Code 条目，Codex 可用 `/mcp`。在对话中试一次只读请求。
+The client starts `mcp` over stdio. Reopen the client after editing its config and check the connection with a read-only request. 客户端通过 stdio 启动 `mcp`。修改配置后重新打开客户端，用只读提问核对工程。[Client checks · 客户端检查](#quick) · [Codex MCP guide](https://developers.openai.com/codex/mcp)
 
 > Read only. Call `cocos_status {"live":false}`. Stop if `daemon.projectDir` differs from the open project. Call `cocos_editor {"op":"project_info"}`. Report the path, name, Creator version and design resolution.
 >

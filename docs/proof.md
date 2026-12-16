@@ -8,8 +8,19 @@
 | --- | --- |
 | Windows x64, Creator 3.8.8, Node.js 22.23.5 and 24.15.0 | Both sample replays, including paths with spaces and Chinese characters. 两份样例均完成回读和恢复，包含中文和空格路径。 |
 | Windows x64, Creator 3.8.8, Node.js 24.15.0 | Project bridge, Prefab reopen, game-camera captures and rendered frames from the browser and Game panel. 工程桥、重开预制体、相机实拍，以及浏览器和 Game 面板实际渲染的画面。 |
-| Claude Code, Cursor, Codex | Created each client configuration twice in a path with spaces and Chinese characters. Each returned `created` then `unchanged`. Starting the configured stdio command returned 14 scene nodes in all three cases. Also checked project registration with `claude mcp get cocos` in Claude Code 2.1.346. 三种配置在带中文和空格的路径下都完成了创建和重复执行检查。按配置启动 stdio 均读到 14 个节点。另用 Claude Code 核对工程注册状态。 |
+| Claude Code, Cursor, Codex | Created each client configuration twice in a path with spaces and Chinese characters. Each returned `created` then `unchanged`. Starting the configured stdio command returned 14 scene nodes in all three cases. 三种配置在带中文和空格的路径下都完成了创建和重复执行检查。按配置启动 stdio 均读到 14 个节点。 |
 | [Hosted CI](https://github.com/iceiko/cocos-creator-mcp-kit/actions/workflows/ci.yml) | OS and Node.js matrix using fixtures and a simulated editor. Engine tests run when a local engine is available. 系统和 Node.js 组合测试使用夹具与模拟编辑器，真引擎测试需要本机引擎。 |
+
+### Client approval · 客户端批准与连接
+
+We used isolated Windows profiles with Kit v0.5.1 and a Cloud Rail copy. Both CLIs exited with code 0 while awaiting approval. We checked their status text before and after enabling only `cocos`. These checks used zero model turns. [Check your client](usage.md#quick)
+
+在 Windows 隔离配置中使用 Kit v0.5.1 和 Cloud Rail 副本。两个 CLI 在待批准时的退出码都是 `0`。我们对照了单独启用 `cocos` 前后的状态文字，模型调用为 0 次。[核对客户端](usage.md#quick)
+
+| Client · 客户端 | Initial check · 首次检查 | After approval · 批准后 |
+| --- | --- | --- |
+| Claude Code 2.1.346 | `claude mcp get cocos` → `Pending approval` | `Connected` for one process. The next default check returned `Pending approval`. 单次进程连接成功，下一次默认检查回到待批准。 |
+| Cursor CLI 2026.04.17-787b533 | `agent mcp list` → `not loaded (needs approval)` | `ready` on the next launch. `agent mcp list-tools cocos` returned 16 tools. 重新启动 CLI 读到 16 个工具。 |
 
 ### Codex and Cloud Rail · Codex 工程实测
 

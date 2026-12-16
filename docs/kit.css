@@ -79,14 +79,14 @@ output { display:block; margin-top:8px }
 .command { padding:15px 16px; border:1px solid var(--rule); background:#141d2e; border-radius:11px }
 .command p, .command code { color:var(--paper) }
 .quick { border-color:#356058 }
-#quickNote { margin:10px 0 18px; font-size:14px; overflow-wrap:anywhere }
+#quickNote { margin:10px 0; font-size:14px; overflow-wrap:anywhere }
 .setup-prompt p, .steps h3 + p { color:var(--muted); margin-top:5px; font-size:15px }
 .quick button { color:var(--ink); background:var(--mint); border-color:transparent }
 .quick button:hover { background:#b1f7e5 }
 details { margin-top:12px; font-size:14px }
 summary { color:var(--mint); cursor:pointer; width:fit-content }
 #setupPrompt { margin-top:8px; color:var(--paper); white-space:pre-line; overflow-wrap:anywhere; line-height:1.65 }
-#configNote { margin-top:11px; font-size:14px; overflow-wrap:anywhere }
+#configNote { margin:0 0 18px; padding-left:12px; border-left:2px solid var(--mint); color:var(--paper); font-size:14px; overflow-wrap:anywhere }
 #bridgePreview { margin-bottom:12px }
 #bridgeApply { margin-top:12px }
 #livePrompt { overflow-wrap:anywhere }
