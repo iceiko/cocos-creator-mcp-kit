@@ -21,6 +21,8 @@ function attribute(tag, name) {
 
 for (const file of pages) {
     test(`${file} has one language anchor and local links resolve to files`, () => {
+        const nav = html[file].match(/<nav>([\s\S]*?)<\/nav>/)?.[1];
+        assert.match(nav, /<a href="https:\/\/github\.com\/iceiko\/cocos-creator-mcp-kit">GitHub ↗<\/a>/);
         const tags = html[file].match(/<(?:a|button|link|script|img)\b[^>]*>/gi);
         const switches = tags.filter((tag) => ["language", "languageLink"].includes(attribute(tag, "id")));
         assert.equal(switches.length, 1, "one language switch");
@@ -39,6 +41,16 @@ for (const file of pages) {
         }
     });
 }
+
+test("the saved-asset pages explain zero hits and link to the Git review instructions offline", () => {
+    assert.match(read("docs/workflows.md"), /<a id="review"><\/a>/);
+    for (const file of ["impact.html", "zh/impact.html"]) {
+        const section = html[file].match(/<details id="zero">([\s\S]*?)<\/details>/)?.[1];
+        assert.match(section, /SpriteFrame.*UUID/);
+        const guide = section.match(/<a id="review"[^>]*>/)?.[0];
+        assert.equal(new URL(attribute(guide, "href"), local(file)).href, local("workflows.md").href + "#review");
+    }
+});
 
 for (const file of ["index.html", "impact.html"]) {
     test(`${file} translations share DOM IDs and include a Chinese heading and Cloud Rail example`, () => {

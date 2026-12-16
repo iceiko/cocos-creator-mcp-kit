@@ -34,8 +34,8 @@ function tag(name, value, className) {
 
 function controls() {
     document.documentElement.lang = lang;
-    document.title = t('Asset references', '资源引用查询') + ' · Cocos Creator MCP Kit';
-    el('title').textContent = t('Where is this asset used?', '改了这张图，哪些场景要测？');
+    document.title = t('Find sprite references in Cocos Creator 3.8.8', 'Cocos Creator 3.8.8 图片引用查询') + ' · Cocos Creator MCP Kit';
+    el('title').textContent = t('Where is this asset used?', '换图后要测哪些场景？');
     el('explain').textContent = t('Trace references in saved Creator 3.8.8 scenes, Prefabs, animations and materials.',
         '查找 Creator 3.8.8 已保存的场景、预制体、动画和材质中的引用。');
     el('choose').textContent = t('Choose assets folder', '选择 assets 目录');
@@ -49,7 +49,17 @@ function controls() {
     el('ask').textContent = t('Plan a retest with AI', '让 AI 列回归清单');
     el('shareLabel').textContent = t('Include up to 5 reference paths and node names. Review before pasting.', '附上最多 5 条引用路径及节点名。粘贴前请核对内容。');
     el('skill').textContent = t('Install the AI skill ↗', '安装 AI 技能 ↗');
-    if (location.protocol !== 'file:') el('skill').href = 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.4.0/docs/workflows.md#skill';
+    el('zeroQuestion').textContent = t('Why are there zero references after replacing an image?', '为什么换图后查到 0 条引用？');
+    el('zeroReason').textContent = t('A new .meta can give the SpriteFrame a new UUID. The browser looks for the current IDs. Saved Prefabs and scenes can still contain the old one.',
+        '重建 .meta 可能会改变 SpriteFrame 的 UUID。网页按当前 UUID 查询，已保存的预制体和场景里可能还留着旧 UUID。');
+    el('zeroCheck').textContent = t('Find the previous SpriteFrame UUID in the image’s .meta in Git. Search for that ID in the current Prefabs and scenes. For a matching Prefab, follow its own UUID to the scene instance and check the Sprite in Creator.',
+        '在 Git 中打开图片旧版的 .meta，找到 SpriteFrame 的 UUID。在当前预制体和场景中搜索这个 UUID。若命中预制体，再用预制体自己的 UUID 找到场景实例，到 Creator 里核对 Sprite 组件。');
+    el('review').textContent = t('Check old UUIDs with Git and your AI assistant ↗', '用 Git 和 AI 助手排查旧 UUID ↗');
+    if (location.protocol !== 'file:') {
+        const guide = 'https://github.com/iceiko/cocos-creator-mcp-kit/blob/v0.4.0/docs/workflows.md';
+        el('skill').href = guide + '#skill';
+        el('review').href = guide + '#review';
+    }
     const alternate = pageLang === 'zh' ? '../' : 'zh/';
     const home = (lang === pageLang ? '' : alternate) + 'index.html';
     el('home').href = home;

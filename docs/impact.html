@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Cocos Creator asset references · Cocos Creator MCP Kit</title>
-  <meta name="description" content="Check which saved Cocos scenes, Prefabs and sprite fields use an asset. Try the included project or inspect a local assets folder in your browser.">
-  <meta property="og:title" content="Cocos Creator asset references · Cocos Creator MCP Kit">
-  <meta property="og:description" content="Trace cloud-rail.png from Board.prefab to Canvas/Board in CloudRail.scene, or inspect your saved assets locally.">
+  <title>Find sprite references in Cocos Creator 3.8.8 · Cocos Creator MCP Kit</title>
+  <meta name="description" content="Find scenes and nodes that use a Cocos Creator SpriteFrame. Scan saved assets locally in your browser, copy a retest checklist and learn how to trace a replaced UUID.">
+  <meta property="og:title" content="Which scenes use this sprite? · Cocos Creator MCP Kit">
+  <meta property="og:description" content="Trace cloud-rail.png through Board.prefab to Canvas/Board in CloudRail.scene. Copy a retest checklist or scan your own assets locally.">
   <meta property="og:image" content="https://iceiko.github.io/cocos-creator-mcp-kit/media/kit.jpg">
   <meta property="og:url" content="https://iceiko.github.io/cocos-creator-mcp-kit/impact.html">
   <meta name="twitter:card" content="summary_large_image">
@@ -79,11 +79,17 @@
         </div>
       </div>
       <div id="warnings"></div>
+      <details id="zero">
+        <summary id="zeroQuestion">Why are there zero references after replacing an image?</summary>
+        <p id="zeroReason">A new .meta can give the SpriteFrame a new UUID. The browser looks for the current IDs. Saved Prefabs and scenes can still contain the old one.</p>
+        <p id="zeroCheck">Find the previous SpriteFrame UUID in the image’s .meta in Git. Search for that ID in the current Prefabs and scenes. For a matching Prefab, follow its own UUID to the scene instance and check the Sprite in Creator.</p>
+        <a id="review" href="workflows.md#review" target="_blank" rel="noopener noreferrer">Check old UUIDs with Git and your AI assistant ↗</a>
+      </details>
       <div class="handoff" id="handoff">
         <div class="prompt-row"><h2 id="ask">Plan a retest with AI</h2><button id="copy" type="button">Copy prompt</button></div>
         <label class="share"><input type="checkbox" id="sharePaths" autocomplete="off"><span id="shareLabel">Include reference paths and node names</span></label>
         <p id="prompt"></p>
-        <a id="skill" href="workflows.md#skill">Install the AI skill ↗</a>
+        <a id="skill" href="workflows.md#skill" target="_blank" rel="noopener noreferrer">Install the AI skill ↗</a>
       </div>
     </article>
   </div>

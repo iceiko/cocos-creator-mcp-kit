@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>改了这张图，哪些场景要测？ · Cocos Creator MCP Kit</title>
-  <meta name="description" content="查找 Creator 3.8.8 已保存的场景、预制体、动画和材质中的资源引用。示例路径为 cloud-rail.png → Board.prefab → CloudRail.scene 的 Canvas/Board。">
-  <meta property="og:title" content="改了这张图，哪些场景要测？ · Cocos Creator MCP Kit">
-  <meta property="og:description" content="从 cloud-rail.png 追到 Board.prefab，再定位 CloudRail.scene 的 Canvas/Board，也可以在浏览器中检查自己的 assets。">
+  <title>Cocos Creator 3.8.8 图片引用查询 · Cocos Creator MCP Kit</title>
+  <meta name="description" content="查找 Cocos Creator 中引用 SpriteFrame 的预制体、场景和节点。在浏览器本地扫描 assets，复制换图回归清单，排查 0 条引用时残留的旧 UUID。">
+  <meta property="og:title" content="换图后要测哪些场景？ · Cocos Creator MCP Kit">
+  <meta property="og:description" content="从 cloud-rail.png 追到 Board.prefab 和 CloudRail.scene 的 Canvas/Board。可复制回归清单，也可以在浏览器中检查自己的 assets。">
   <meta property="og:image" content="https://iceiko.github.io/cocos-creator-mcp-kit/media/kit.jpg">
   <meta property="og:url" content="https://iceiko.github.io/cocos-creator-mcp-kit/zh/impact.html">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,7 +34,7 @@
 <main>
   <div class="intro-row">
     <div>
-      <h1 id="title">改了这张图，哪些场景要测？</h1>
+      <h1 id="title">换图后要测哪些场景？</h1>
       <p id="explain">查找 Creator 3.8.8 已保存的场景、预制体、动画和材质中的资源引用。</p>
     </div>
     <div class="source-buttons">
@@ -79,11 +79,17 @@
         </div>
       </div>
       <div id="warnings"></div>
+      <details id="zero">
+        <summary id="zeroQuestion">为什么换图后查到 0 条引用？</summary>
+        <p id="zeroReason">重建 .meta 可能会改变 SpriteFrame 的 UUID。网页按当前 UUID 查询，已保存的预制体和场景里可能还留着旧 UUID。</p>
+        <p id="zeroCheck">在 Git 中打开图片旧版的 .meta，找到 SpriteFrame 的 UUID。在当前预制体和场景中搜索这个 UUID。若命中预制体，再用预制体自己的 UUID 找到场景实例，到 Creator 里核对 Sprite 组件。</p>
+        <a id="review" href="../workflows.md#review" target="_blank" rel="noopener noreferrer">用 Git 和 AI 助手排查旧 UUID ↗</a>
+      </details>
       <div class="handoff" id="handoff">
         <div class="prompt-row"><h2 id="ask">让 AI 列回归清单</h2><button id="copy" type="button">复制提问</button></div>
         <label class="share"><input type="checkbox" id="sharePaths" autocomplete="off"><span id="shareLabel">附上引用路径和节点名</span></label>
         <p id="prompt"></p>
-        <a id="skill" href="../workflows.md#skill">安装 AI 技能 ↗</a>
+        <a id="skill" href="../workflows.md#skill" target="_blank" rel="noopener noreferrer">安装 AI 技能 ↗</a>
       </div>
     </article>
   </div>
