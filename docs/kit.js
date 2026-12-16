@@ -41,7 +41,7 @@ const tasks = {
 const clients = { codex: '.codex/config.toml', claude: '.mcp.json', cursor: '.cursor/mcp.json' };
 const clientNames = { codex: 'Codex', claude: 'Claude Code', cursor: 'Cursor' };
 const release = byId('zip').href;
-const archiveSha256 = '';
+const archiveSha256 = '1cea560029b9957dda3061f20298d436e25ea2fa7ecb0745b2152f39d402f894';
 
 function setupPrompt() {
     const name = clientNames[client];
@@ -176,7 +176,7 @@ function displayClient() {
     resetCopy(document.querySelector('[data-copy="quickCommand"]'));
     byId('config').textContent = `node tools/cocos-mcp/cli.js config --client ${client} --project "D:/Games/My Project" --apply`;
     byId('configNote').textContent = text.clientTips[client].replace('{file}', clients[client]);
-    byId('agentTitle').textContent = lang === 'zh' ? `让 ${clientNames[client]} 帮我接入` : `Set up with ${clientNames[client]}`;
+    byId('agentTitle').textContent = lang === 'zh' ? `也可以让 ${clientNames[client]} 帮你接入` : `Or ask ${clientNames[client]} to set it up`;
     byId('agentScope').textContent = text.agentScope.replace('{file}', clients[client]);
     byId('setupPrompt').textContent = setupPrompt();
     resetCopy(document.querySelector('[data-copy="setupPrompt"]'));
